@@ -14,6 +14,7 @@ import { IMG } from "../images.js";
 import { useQuote } from "../quote.jsx";
 import Photo from "../components/Photo.jsx";
 import SectionTitle from "../components/SectionTitle.jsx";
+import WorldExplorer from "../components/WorldExplorer.jsx";
 
 /* ───────────────────────── Hero + tabbed booking widget (Yatra / Trip.com style) ───────────────────────── */
 
@@ -112,8 +113,8 @@ function Hero() {
         <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-navy/60 to-transparent" />
 
         <div className="wrap flex min-h-[300px] flex-col items-center justify-center pb-24 pt-10 text-center text-white sm:min-h-[360px] sm:pb-28">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest ring-1 ring-white/25 backdrop-blur"><LuSparkles size={12} className="text-sun" /> Thailand, simplified</span>
-          <h1 className="mt-3 text-4xl font-extrabold leading-none tracking-tight drop-shadow-lg sm:text-6xl">Discover <span className="text-sun">Thailand</span></h1>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest ring-1 ring-white/25 backdrop-blur"><LuSparkles size={12} className="text-sun" /> Explore the world</span>
+          <h1 className="mt-3 text-4xl font-extrabold leading-none tracking-tight drop-shadow-lg sm:text-6xl">Discover the <span className="text-sun">World</span></h1>
           <p className="mt-3 text-sm font-semibold tracking-wide text-white/90 drop-shadow sm:text-lg">Flights · Hotels · Tours · Packages</p>
         </div>
       </section>
@@ -417,13 +418,13 @@ function Faq() {
 
 export default function Home() {
   useSeo({
-    title: "TripNest – Thailand flights, hotels, tours & activities",
+    title: "TripNest – Flights, hotels, tours & holidays worldwide",
     description: "Book Thailand with TripNest: island tours, yacht parties, adventures, packages and stays across Phuket, Krabi, Bangkok, Pattaya and more. Free quote in one working day.",
     jsonLd: [
-      { "@context": "https://schema.org", "@type": "TravelAgency", name: "TripNest", legalName: COMPANY.legalName, url: SITE, telephone: CONTACT.tel, email: CONTACT.email, areaServed: "Thailand" },
+      { "@context": "https://schema.org", "@type": "TravelAgency", name: "TripNest", legalName: COMPANY.legalName, url: SITE, telephone: CONTACT.tel, email: CONTACT.email, areaServed: "Worldwide" },
       { "@context": "https://schema.org", "@type": "WebSite", name: "TripNest", url: SITE },
       { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
     ],
   });
-  return (<><Hero /><Offers /><QuickServices /><Packages /><DestinationMosaic /><Activities /><Trust /><BusinessBand /><Testimonials /><Faq /><CTA /></>);
+  return (<><Hero /><Offers /><QuickServices /><Packages /><WorldExplorer /><DestinationMosaic /><Activities /><Trust /><BusinessBand /><Testimonials /><Faq /><CTA /></>);
 }

@@ -17,6 +17,7 @@ import Home from "./pages/Home.jsx";
 // Every page except Home loads on demand → smaller first download, faster first visit.
 const Destinations = lazy(() => import("./pages/Destinations.jsx"));
 const DestinationDetail = lazy(() => import("./pages/DestinationDetail.jsx"));
+const PlaceDetail = lazy(() => import("./pages/PlaceDetail.jsx"));
 const Services = lazy(() => import("./pages/Services.jsx"));
 const Business = lazy(() => import("./pages/Business.jsx"));
 const Contact = lazy(() => import("./pages/Contact.jsx"));
@@ -71,6 +72,7 @@ export default function App() {
   useCurrency(); // re-render the whole tree when the visitor switches currency
   if (path === "/admin" || path.startsWith("/admin/")) { window.location.replace("/login"); return <Loading />; }
   const detail = path.match(/^\/destinations\/([\w-]+)$/);
+  const place = path.match(/^\/explore\/([\w-]+)\/([\w-]+)\/([\w-]+)$/);
   const Page = ROUTES[path] || NotFound;
   return (
     <AuthProvider>
@@ -78,7 +80,7 @@ export default function App() {
         <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-bold">Skip to content</a>
         <Navbar path={path} />
         <main id="main" tabIndex={-1} key={path} className="animate-[fadein_.5s_ease] overflow-x-clip outline-none">
-          <Suspense fallback={<Loading />}>{detail ? <DestinationDetail id={detail[1]} /> : <Page />}</Suspense>
+          <Suspense fallback={<Loading />}>{detail ? <DestinationDetail id={detail[1]} /> : place ? <PlaceDetail countryId={place[1]} cityId={place[2]} placeSlug={place[3]} /> : <Page />}</Suspense>
         </main>
         <Footer />
         <a href={waLink()} target="_blank" rel="noreferrer" onClick={() => track("whatsapp_click", { source: "float" })} aria-label="Chat on WhatsApp" className="fixed bottom-5 right-5 z-40 hidden h-14 w-14 place-items-center rounded-full bg-teal text-white shadow-xl shadow-teal/40 transition hover:-translate-y-1 hover:bg-navy lg:grid">
