@@ -99,7 +99,8 @@
   }
 
   .card {
-    @apply bg-white rounded-xl border border-slate-300 shadow-[0_2px_12px_rgb(15,23,42,0.06)] transition-all duration-300;
+    @apply bg-white rounded-2xl border border-slate-200 transition-all duration-300;
+    box-shadow: 0 1px 2px rgba(19, 35, 79, 0.04), 0 12px 28px -20px rgba(19, 35, 79, 0.26);
   }
 
   .card-hover {
@@ -107,20 +108,42 @@
   }
 
   .btn-primary {
-    @apply bg-primary-600 border border-primary-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors duration-150 flex items-center gap-2;
+    @apply text-white px-4 py-2 rounded-[10px] text-sm font-semibold transition-all duration-200 flex items-center gap-2;
+    background-image: linear-gradient(135deg, #119a94, #0b6f6b);
+    border: 1px solid rgba(8, 90, 86, 0.55);
+    box-shadow: 0 6px 14px -8px rgba(14, 138, 133, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
+  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 10px 20px -10px rgba(14, 138, 133, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+  .btn-primary:active { transform: translateY(0) scale(.985); }
+  .btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(14, 138, 133, 0.28); }
+  .btn-primary:disabled { opacity: .55; cursor: not-allowed; transform: none; filter: none; box-shadow: none; }
 
   .btn-secondary {
-    @apply bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium border border-slate-400 hover:bg-slate-50 transition-colors duration-150 flex items-center gap-2;
+    @apply bg-white text-slate-700 px-4 py-2 rounded-[10px] text-sm font-semibold border border-slate-300 transition-all duration-200 flex items-center gap-2;
+    box-shadow: 0 1px 2px rgba(19, 35, 79, 0.05);
   }
+  .btn-secondary:hover { border-color: rgba(14, 138, 133, 0.5); color: #0b6f6b; background: #f5fbfb; transform: translateY(-1px); }
+  .btn-secondary:active { transform: translateY(0) scale(.985); }
+  .btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(14, 138, 133, 0.2); }
+  .btn-secondary:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 
   .btn-danger {
-    @apply bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors duration-150 flex items-center gap-2;
+    @apply text-white px-4 py-2 rounded-[10px] text-sm font-semibold transition-all duration-200 flex items-center gap-2;
+    background-image: linear-gradient(135deg, #ef4444, #dc2626);
+    box-shadow: 0 6px 14px -8px rgba(220, 38, 38, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
+  .btn-danger:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn-danger:active { transform: scale(.985); }
+  .btn-danger:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 
   .btn-success {
-    @apply bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors duration-150 flex items-center gap-2;
+    @apply text-white px-4 py-2 rounded-[10px] text-sm font-semibold transition-all duration-200 flex items-center gap-2;
+    background-image: linear-gradient(135deg, #16a34a, #15803d);
+    box-shadow: 0 6px 14px -8px rgba(22, 163, 74, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
+  .btn-success:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn-success:active { transform: scale(.985); }
+  .btn-success:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 
   .badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
@@ -174,8 +197,15 @@
      GLOBAL STICKY TABLE HEADERS & CONTAINERS
      ======================================================== */
   thead {
-    background-color: #f8fafc;
-    color: #475569;
+    background-color: #f5f8fb;
+    color: #66758d;
+  }
+
+  /* Plain data-table headers get the TripNest navy band (like Hotel Reservation).
+     Tables that style their own header (bg-* / text-* classes) are left alone. */
+  thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) {
+    background-color: #173567;
+    color: #ffffff;
   }
 
   th,
@@ -183,14 +213,14 @@
   .table-header,
   th.table-header,
   th[data-sort-header] {
-    background-color: #f1f5f9;
-    color: #475569;
-    box-shadow: inset 0 -1px 0 #cbd5e1;
+    background-color: inherit;
+    color: inherit;
+    box-shadow: inset 0 -1px 0 rgba(148, 163, 184, 0.28);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.09em;
     font-size: 10px;
     font-weight: 800;
-    padding: 8px 12px;
+    padding: 11px 12px;
     text-align: left;
     white-space: nowrap;
   }
@@ -340,18 +370,18 @@
   }
 
   th[data-sort-header="true"]:hover {
-    background: #e8f1ff;
-    color: #0b6f6b;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
   }
 
   th[data-sort-header="true"][aria-sort="ascending"]::after {
     content: '↑';
-    color: #0e8a85;
+    color: #5eead4;
   }
 
   th[data-sort-header="true"][aria-sort="descending"]::after {
     content: '↓';
-    color: #0e8a85;
+    color: #5eead4;
   }
 
   tbody td {
@@ -383,11 +413,12 @@
   }
 
   .table-row {
-    @apply border-b border-slate-100 hover:bg-slate-50 transition-colors duration-100;
+    @apply border-b border-slate-100 transition-colors duration-100 hover:bg-[#0e8a85]/[0.04];
   }
 
   .page-title {
-    @apply text-xl font-bold text-slate-900;
+    @apply text-[22px] font-extrabold tracking-tight leading-tight;
+    color: #13234f;
   }
 
   .section-title {
@@ -415,10 +446,10 @@
   }
 
   .modal-overlay {
-    @apply fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4;
-    background: rgba(15, 23, 42, 0.45);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
+    @apply fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-4;
+    background: rgba(11, 22, 51, 0.38);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
   }
 
   .modal-content {
@@ -757,10 +788,277 @@
 
 
 /* ── Page transitions & loading placeholders ── */
-@keyframes crm-page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes crm-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes crm-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes crm-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-.crm-page-enter { animation: crm-page-in .28s cubic-bezier(.2,.7,.2,1) both; }
+.crm-page-enter { animation: crm-page-in .22s cubic-bezier(.2,.7,.2,1) backwards; } /* no end-state fill: a lingering stacking context would trap full-screen modals under the sidebar/top bar */
 .crm-fade-in { animation: crm-fade .25s ease-out both; }
 .crm-shimmer { background: linear-gradient(90deg, #e8eef4 25%, #f6f9fc 37%, #e8eef4 63%); background-size: 200% 100%; animation: crm-shimmer 1.3s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .crm-page-enter, .crm-fade-in, .crm-shimmer { animation: none; } }
+
+/* ── Dialog form polish (applies to every modal) ───────────────────────── */
+.modal-content .form-input, .modal-content .form-select, .modal-content input.form-input, .modal-content textarea.form-input {
+  background: #f8fafd; border-color: #e1e8f2; border-radius: 10px;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.modal-content .form-input:focus, .modal-content .form-select:focus {
+  background: #fff; border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15); outline: none;
+}
+.modal-content .form-input::placeholder { color: #a3b0c2; }
+.modal-content .form-label, .modal-content label > .form-label { color: #5b6b85; font-weight: 700; letter-spacing: .015em; text-transform: none; }
+
+/* ── Page toolbars: search, filters and buttons share one refined look ─── */
+.page-actions .form-input, .page-actions .form-select, .page-actions select.form-select {
+  height: 40px; border-radius: 12px; background: #fff; border-color: #e1e8f2; font-size: 12.5px; font-weight: 600;
+  box-shadow: 0 1px 2px rgba(19, 35, 79, .05);
+}
+.page-actions .form-input:focus, .page-actions .form-select:focus { border-color: #0e8a85; box-shadow: 0 0 0 4px rgba(14, 138, 133, .1); outline: none; }
+.page-actions .btn-primary, .page-actions .btn-secondary { height: 40px; border-radius: 12px; font-size: 12.5px; padding-left: 14px; padding-right: 14px; }
+
+/* ── Dark table headers everywhere (sidebar navy) ─────────────────────────
+   Covers tables that set their own light header (bg-slate-50 / gradient). */
+main thead.bg-slate-50,
+main thead[class*="from-slate-50"],
+main thead.bg-white,
+.modal-content thead.bg-slate-50,
+.modal-content thead[class*="from-slate-50"] {
+  background: #173567 !important;
+  color: #fff !important;
+}
+main thead.bg-slate-50 tr,
+main thead[class*="from-slate-50"] tr,
+main thead.bg-white tr,
+.modal-content thead.bg-slate-50 tr {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+main thead.bg-slate-50 th,
+main thead[class*="from-slate-50"] th,
+main thead.bg-white th,
+.modal-content thead.bg-slate-50 th {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+main thead.bg-slate-50 th:hover,
+main thead[class*="from-slate-50"] th:hover { color: #fff !important; }
+main thead.bg-slate-50 th.text-\[\#0e8a85\],
+main thead[class*="from-slate-50"] th.text-\[\#0e8a85\] { color: #5eead4 !important; }
+main thead.bg-slate-50 svg.text-blue-600,
+main thead[class*="from-slate-50"] svg { color: #5eead4; }
+
+/* Header hover: soft light overlay + full white text on the navy header band */
+main thead th, .modal-content thead th { transition: background-color .15s ease, color .15s ease; }
+main thead[class*="173567"] th.cursor-pointer:hover,
+main thead[class*="13234f"] th.cursor-pointer:hover,
+main thead.bg-slate-50 th.cursor-pointer:hover,
+main thead:not([class*="bg-"]) th.cursor-pointer:hover,
+main thead:not([class*="bg-"]) th.table-header:hover,
+main thead[class*="173567"] th.group:hover {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+main thead th.cursor-pointer:hover svg { opacity: 1 !important; color: #5eead4; }
+
+/* ── Report detail pages ─────────────────────────────────────────────── */
+.report-page { background: transparent !important; min-height: 0 !important; }
+.report-page .card,
+.report-page section.card {
+  border-radius: 16px !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+}
+.report-page h2 { color: #13234f; }
+.report-page .form-select,
+.report-page select {
+  border-radius: 10px !important;
+  border-color: #e2e8f0 !important;
+  background-color: #f8fafc !important;
+  font-weight: 600;
+  color: #334155;
+}
+.report-page .form-select:focus,
+.report-page select:focus { border-color: #0e8a85 !important; box-shadow: 0 0 0 3px rgba(14, 138, 133, .14) !important; outline: none; }
+.report-page > button:first-of-type,
+.report-page header button:first-child,
+.report-page > div:first-child > button:first-child {
+  border-radius: 12px !important;
+  height: 36px !important; width: 36px !important;
+  border-color: #dbe4ee !important;
+  transition: all .2s ease;
+}
+.report-page > div:first-child > button:first-child:hover,
+.report-page header button:first-child:hover { background: #173567 !important; border-color: #173567 !important; }
+.report-page > div:first-child > button:first-child:hover svg,
+.report-page header button:first-child:hover svg { color: #fff !important; }
+.report-page tbody tr:hover { background-color: rgba(14, 138, 133, 0.05); }
+.report-page tbody td { border-color: #eef2f7; }
+.report-page thead th { background-color: #173567 !important; color: #fff !important; border-color: rgba(255,255,255,.1) !important; }
+.report-page button[class*="border-green-200"] { border-color: #bfe8e4 !important; background: #effaf9 !important; color: #0b6f6b !important; border-radius: 10px !important; }
+.report-page button[class*="border-red-200"] { border-color: #fbd0d6 !important; background: #fff1f3 !important; color: #be123c !important; border-radius: 10px !important; }
+.report-page button[class*="border-slate-200"][class*="bg-white"] { border-radius: 10px !important; }
+
+/* Accounts tables: more breathing room */
+.acct-table tbody td { padding: 13px 14px !important; vertical-align: middle; }
+.acct-table thead th { padding: 12px 14px !important; }
+
+/* ── Table rows rise in one-by-one on every page (same feel as Queries) ── */
+@keyframes crm-row-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+main tbody > tr:not(.no-row-anim) { animation: crm-row-rise .38s cubic-bezier(.2, .7, .2, 1) backwards; }
+main tbody > tr:not(.no-row-anim):nth-child(1) { animation-delay: 88ms; }
+main tbody > tr:not(.no-row-anim):nth-child(2) { animation-delay: 116ms; }
+main tbody > tr:not(.no-row-anim):nth-child(3) { animation-delay: 144ms; }
+main tbody > tr:not(.no-row-anim):nth-child(4) { animation-delay: 172ms; }
+main tbody > tr:not(.no-row-anim):nth-child(5) { animation-delay: 200ms; }
+main tbody > tr:not(.no-row-anim):nth-child(6) { animation-delay: 228ms; }
+main tbody > tr:not(.no-row-anim):nth-child(7) { animation-delay: 256ms; }
+main tbody > tr:not(.no-row-anim):nth-child(8) { animation-delay: 284ms; }
+main tbody > tr:not(.no-row-anim):nth-child(9) { animation-delay: 312ms; }
+main tbody > tr:not(.no-row-anim):nth-child(10) { animation-delay: 340ms; }
+main tbody > tr:not(.no-row-anim):nth-child(11) { animation-delay: 368ms; }
+main tbody > tr:not(.no-row-anim):nth-child(12) { animation-delay: 396ms; }
+main tbody > tr:not(.no-row-anim):nth-child(13) { animation-delay: 424ms; }
+main tbody > tr:not(.no-row-anim):nth-child(14) { animation-delay: 452ms; }
+main tbody > tr:not(.no-row-anim):nth-child(n+15) { animation-delay: 480ms; }
+@media (prefers-reduced-motion: reduce) { main tbody > tr { animation: none !important; } }
+
+/* Navy header bands: header text is always white */
+thead[class*="173567"], thead[class*="13234f"],
+thead[class*="173567"] th, thead[class*="13234f"] th,
+thead[class*="173567"] tr, thead[class*="13234f"] tr { color: #ffffff; }
+thead[class*="173567"] th, thead[class*="13234f"] th { color: #ffffff !important; }
+
+/* Plain data-table headers: force white text / transparent cells over the navy band */
+main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) th {
+  background: transparent !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ---------- Right-side drawer (replaces centred modals on Masters) ---------- */
+@keyframes crm-drawer-in { from { transform: translateX(36px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes crm-drawer-out { from { transform: none; opacity: 1; } to { transform: translateX(36px); opacity: 0; } }
+@keyframes crm-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes crm-scrim-out { from { opacity: 1; } to { opacity: 0; } }
+.crm-drawer-overlay {
+  position: fixed; inset: 0; z-index: 200; display: flex; justify-content: flex-end;
+  background: rgba(11, 22, 51, 0.36);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  animation: crm-scrim-in .2s ease-out backwards;
+}
+.crm-drawer-overlay.is-closing { animation: crm-scrim-out .2s ease-in forwards; }
+.crm-drawer {
+  display: flex; flex-direction: column; height: 100dvh; width: 100vw; max-width: 100vw;
+  max-height: none !important; overflow: hidden !important; padding: 0 !important;
+  border-radius: 0 !important; border: 0 !important; border-left: 1px solid #e2e8f0 !important;
+  box-shadow: -24px 0 60px -28px rgba(11, 22, 51, .55) !important;
+  animation: crm-drawer-in .26s cubic-bezier(.22, .8, .3, 1) backwards;
+}
+.crm-drawer.is-closing { animation: crm-drawer-out .2s ease-in forwards; }
+@media (max-width: 639px) { .crm-drawer { border-radius: 0 !important; } }
+.crm-drawer-body .form-input, .crm-drawer-body .form-select, .crm-drawer-body textarea.form-input { background: #fff; }
+@media (prefers-reduced-motion: reduce) { .crm-drawer, .crm-drawer-overlay { animation: none !important; } }
+
+/* Drawer widths as a share of the screen (35% – 45%) */
+@media (min-width: 640px) {
+  .crm-drawer.crm-drawer-md { width: 28vw; min-width: 420px; }
+  .crm-drawer.crm-drawer-lg { width: 36vw; min-width: 500px; }
+  .crm-drawer.crm-drawer-xl { width: 45vw; min-width: 580px; }
+}
+
+/* ---- One consistent field height (36px) in every drawer form ---- */
+.crm-drawer input.form-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]),
+.crm-drawer input.form-input-compact:not([type="checkbox"]):not([type="radio"]),
+.crm-drawer select.form-select, .crm-drawer .form-select {
+  height: 36px; min-height: 36px; padding-top: 0; padding-bottom: 0; font-size: 12.5px; line-height: 1.2;
+  border-radius: 10px; background-color: #fff; border-color: #dbe3ee;
+}
+.crm-drawer textarea.form-input { min-height: 64px; font-size: 13px; border-radius: 10px; background-color: #fff; border-color: #dbe3ee; padding-top: 7px; padding-bottom: 7px; }
+.crm-drawer .crm-select__control {
+  min-height: 36px !important; border-radius: 10px !important; border-color: #dbe3ee !important; background: #fff !important; box-shadow: none !important;
+}
+.crm-drawer .crm-select__control:hover { border-color: #94a3b8 !important; }
+.crm-drawer .crm-select__control--is-focused { border-color: #0e8a85 !important; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15) !important; }
+.crm-drawer .crm-select__value-container { padding: 0 10px !important; }
+.crm-drawer .crm-select__placeholder, .crm-drawer .crm-select__single-value { font-size: 13px; }
+.crm-drawer .form-input:focus, .crm-drawer .form-select:focus { border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15); outline: none; }
+/* inline inputs inside tables stay compact */
+.crm-drawer table input.form-input:not([type="checkbox"]):not([type="radio"]), .crm-drawer table select.form-select { height: 32px; min-height: 32px; }
+.crm-drawer table .crm-select__control { min-height: 32px !important; }
+.crm-drawer .form-label, .crm-drawer label > .form-label { margin-bottom: 4px; font-size: 11px; }
+.crm-drawer input.form-input::placeholder, .crm-drawer textarea.form-input::placeholder { color: #9aa8bb; font-weight: 400; }
+.crm-drawer .crm-select__control { border-radius: 9px !important; }
+
+/* Drawer forms: at most two fields per row, so nothing is squeezed */
+@media (min-width: 640px) {
+  .crm-drawer-body .grid:not(.keep-cols):is([class*="grid-cols-3"], [class*="grid-cols-4"], [class*="grid-cols-5"], [class*="grid-cols-6"], [class*="grid-cols-7"], [class*="grid-cols-8"], [class*="grid-cols-12"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 14px; row-gap: 12px;
+  }
+  .crm-drawer-body .grid:not(.keep-cols) > :is([class*="col-span-3"], [class*="col-span-4"], [class*="col-span-5"], [class*="col-span-6"], [class*="col-span-full"], [class*="col-span-12"]) {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* ---- Same 36px field style on the Settings page ---- */
+.crm-settings input.form-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]),
+.crm-settings input.form-input-compact:not([type="checkbox"]):not([type="radio"]),
+.crm-settings select.form-select, .crm-settings .form-select {
+  height: 36px; min-height: 36px; padding-top: 0; padding-bottom: 0; font-size: 12.5px; line-height: 1.2;
+  border-radius: 10px; background-color: #fff; border-color: #dbe3ee;
+}
+.crm-settings textarea.form-input { min-height: 64px; font-size: 13px; border-radius: 10px; background-color: #fff; border-color: #dbe3ee; padding-top: 7px; padding-bottom: 7px; }
+.crm-settings .crm-select__control {
+  min-height: 36px !important; border-radius: 10px !important; border-color: #dbe3ee !important; background: #fff !important; box-shadow: none !important;
+}
+.crm-settings .crm-select__control:hover { border-color: #94a3b8 !important; }
+.crm-settings .crm-select__control--is-focused { border-color: #0e8a85 !important; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15) !important; }
+.crm-settings .crm-select__value-container { padding: 0 10px !important; }
+.crm-settings .crm-select__placeholder, .crm-settings .crm-select__single-value { font-size: 13px; }
+.crm-settings .form-input:focus, .crm-settings .form-select:focus { border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15); outline: none; }
+/* inline inputs inside tables stay compact */
+.crm-settings table input.form-input:not([type="checkbox"]):not([type="radio"]), .crm-settings table select.form-select { height: 32px; min-height: 32px; }
+.crm-settings table .crm-select__control { min-height: 32px !important; }
+.crm-settings .form-label, .crm-settings label > .form-label { margin-bottom: 4px; font-size: 11px; }
+.crm-settings input.form-input::placeholder, .crm-settings textarea.form-input::placeholder { color: #9aa8bb; font-weight: 400; }
+.crm-settings .crm-select__control { border-radius: 9px !important; }
+
+
+/* ---- Existing custom dialogs shown as a right-side drawer (add class "as-drawer" to the overlay) ---- */
+@keyframes crm-drawer-in-lg { from { transform: translateX(44px); opacity: 0; } to { transform: none; opacity: 1; } }
+.as-drawer { justify-content: flex-end !important; align-items: stretch !important; padding: 0 !important; background: rgba(11, 22, 51, 0.36) !important; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: crm-scrim-in .2s ease-out backwards; }
+.as-drawer > :is(div, aside):first-of-type {
+  height: 100dvh !important; max-height: 100dvh !important; width: 42vw !important; min-width: 500px; max-width: 100vw !important; margin: 0 !important;
+  border-radius: 0 !important; border: 0 !important; border-left: 1px solid #e2e8f0 !important;
+  box-shadow: -24px 0 60px -28px rgba(11, 22, 51, .55) !important;
+  display: flex; flex-direction: column; overflow-y: auto;
+  animation: crm-drawer-in-lg .26s cubic-bezier(.22, .8, .3, 1) backwards;
+}
+.as-drawer.as-drawer-wide > :is(div, aside):first-of-type { width: 62vw !important; min-width: 640px; }
+@media (max-width: 767px) { .as-drawer > :is(div, aside):first-of-type, .as-drawer.as-drawer-wide > :is(div, aside):first-of-type { width: 100vw !important; min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .as-drawer, .as-drawer > * { animation: none !important; } }
+/* ---- One consistent field height (36px) in every drawer form ---- */
+.as-drawer input.form-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]),
+.as-drawer input.form-input-compact:not([type="checkbox"]):not([type="radio"]),
+.as-drawer select.form-select, .as-drawer .form-select {
+  height: 36px; min-height: 36px; padding-top: 0; padding-bottom: 0; font-size: 12.5px; line-height: 1.2;
+  border-radius: 10px; background-color: #fff; border-color: #dbe3ee;
+}
+.as-drawer textarea.form-input { min-height: 64px; font-size: 13px; border-radius: 10px; background-color: #fff; border-color: #dbe3ee; padding-top: 7px; padding-bottom: 7px; }
+.as-drawer .crm-select__control {
+  min-height: 36px !important; border-radius: 10px !important; border-color: #dbe3ee !important; background: #fff !important; box-shadow: none !important;
+}
+.as-drawer .crm-select__control:hover { border-color: #94a3b8 !important; }
+.as-drawer .crm-select__control--is-focused { border-color: #0e8a85 !important; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15) !important; }
+.as-drawer .crm-select__value-container { padding: 0 10px !important; }
+.as-drawer .crm-select__placeholder, .as-drawer .crm-select__single-value { font-size: 13px; }
+.as-drawer .form-input:focus, .as-drawer .form-select:focus { border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15); outline: none; }
+/* inline inputs inside tables stay compact */
+.as-drawer table input.form-input:not([type="checkbox"]):not([type="radio"]), .as-drawer table select.form-select { height: 32px; min-height: 32px; }
+.as-drawer table .crm-select__control { min-height: 32px !important; }
+.as-drawer .form-label, .as-drawer label > .form-label { margin-bottom: 4px; font-size: 11px; }
+.as-drawer input.form-input::placeholder, .as-drawer textarea.form-input::placeholder { color: #9aa8bb; font-weight: 400; }
+.as-drawer .crm-select__control { border-radius: 9px !important; }
+
+
+.as-drawer.as-drawer-narrow > :is(div, aside):first-of-type { width: 30vw !important; min-width: 420px; }
+@media (max-width: 767px) { .as-drawer.as-drawer-narrow > :is(div, aside):first-of-type { width: 100vw !important; min-width: 0; } }

@@ -3,7 +3,7 @@ import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
 
 export default function SearchableSelect({ value, onChange, options = [], placeholder = 'Select option', isMulti = false, isDisabled = false, compact = true, isCreatable = false, hasError = false, sortOptions = true }) {
-  const normalized = (Array.isArray(options) ? options : []).map((item) =>
+  const normalized = (Array.isArray(options) ? options : []).filter((item) => item !== null && item !== undefined && item !== '').map((item) =>
     typeof item === 'string' 
       ? { value: item, label: item } 
       : { value: item.value ?? item.name ?? item.id, label: item.label ?? item.name ?? item.value ?? item.id }

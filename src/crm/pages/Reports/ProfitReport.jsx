@@ -1,3 +1,4 @@
+import StatTile from '../../components/ui/StatTile';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -23,7 +24,7 @@ const trendData = [
 ];
 
 const servicePieData = [
-  { name: 'Hotel', value: 32, profit: 104928, color: '#3B82F6' },
+  { name: 'Hotel', value: 32, profit: 104928, color: '#0e8a85' },
   { name: 'Sightseeing', value: 22, profit: 72138, color: '#22C55E' },
   { name: 'Transfer', value: 16, profit: 52464, color: '#F59E0B' },
   { name: 'Meals', value: 10, profit: 32790, color: '#EF4444' },
@@ -32,7 +33,7 @@ const servicePieData = [
 ];
 
 const destPieData = [
-  { name: 'Bangkok', value: 34, profit: 111486, color: '#3B82F6' },
+  { name: 'Bangkok', value: 34, profit: 111486, color: '#0e8a85' },
   { name: 'Pattaya', value: 28, profit: 91812, color: '#22C55E' },
   { name: 'Phuket', value: 18, profit: 59022, color: '#F59E0B' },
   { name: 'Krabi', value: 10, profit: 32790, color: '#EF4444' },
@@ -91,7 +92,7 @@ export default function ProfitLossReport() {
   const [activeTab, setActiveTab] = useState('Service Wise');
   const { filters, updateFilter, generate, reset, loading, error, options, summary } = useBusinessReport();
   const trendData = summary.trends.map((item) => ({ ...item, month: item.date }));
-  const colors = ['#3B82F6', '#22C55E', '#F59E0B', '#EF4444', '#EC4899', '#8B5CF6'];
+  const colors = ['#0e8a85', '#22C55E', '#F59E0B', '#EF4444', '#EC4899', '#8B5CF6'];
   const servicePieData = summary.serviceRows.map((item, index) => ({ ...item, value: summary.totals.profit ? Math.round((item.profit / summary.totals.profit) * 100) : 0, color: colors[index % colors.length] }));
   const destPieData = summary.destinations.map((item, index) => ({ ...item, value: summary.totals.profit ? Math.round((item.profit / summary.totals.profit) * 100) : 0, color: colors[index % colors.length] }));
   const tableData = summary.serviceRows.map((item, index) => ({ ...item, sno: index + 1, service: item.name }));
@@ -113,7 +114,7 @@ export default function ProfitLossReport() {
   ];
 
   return (
-    <div className="p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen bg-[#F8FAFC]">
+    <div className="report-page p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen">
       {/* Header */}
       <div className="flex items-center gap-3">
         <button
@@ -127,7 +128,7 @@ export default function ProfitLossReport() {
             <TrendingUp size={16} className="text-blue-600" />
           </div>
           <div>
-            <h1 className="text-[17px] font-bold text-slate-900 leading-tight">Profit & Loss Report</h1>
+            <h1 className="page-title leading-tight">Profit & Loss Report</h1>
             <p className="text-[11px] text-slate-500 leading-tight">View revenue, cost, profit and margins for your business.</p>
           </div>
         </div>
@@ -165,7 +166,7 @@ export default function ProfitLossReport() {
             <FilterSelect label="Currency" options={['All', ...(options.currencies || [])]} value={filters.currency} onChange={value => updateFilter('currency', value)} />
           </div>
           <div className="flex items-end gap-1.5 flex-shrink-0 lg:ml-1 col-span-2 lg:col-span-1 [&>button]:flex-1 [&>button]:justify-center lg:[&>button]:flex-none">
-            <button onClick={generate} disabled={loading} className="flex items-center gap-1.5 px-3.5 h-8 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg text-[11.5px] font-semibold transition-colors whitespace-nowrap shadow-sm">
+            <button onClick={generate} disabled={loading} className="flex items-center gap-1.5 px-3.5 h-8 btn-primary disabled:opacity-60 text-white rounded-lg text-[11.5px] font-semibold transition-colors whitespace-nowrap shadow-sm">
               <Search size={12} /> {loading ? 'Loading...' : 'Generate Report'}
             </button>
             <button onClick={reset} className="flex items-center gap-1.5 px-3 h-8 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-lg text-[11.5px] font-medium transition-colors whitespace-nowrap shadow-sm">
@@ -177,71 +178,17 @@ export default function ProfitLossReport() {
 
       {/* KPI cards - Matching Sales Report Style */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3.5 [&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1">
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-blue-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-blue-50 text-blue-600 border border-blue-100 flex-shrink-0">
-            <DollarSign size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Sales</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">฿{summary.totals.revenue.toLocaleString()}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">Live gross sales</div>
-          </div>
-        </div>
+        <StatTile label="Total Sales" value={<>฿{summary.totals.revenue.toLocaleString()}</>} sub="Live gross sales" icon={DollarSign} tone="#0ea5e9" />
 
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-rose-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-rose-50 text-rose-500 border border-rose-100 flex-shrink-0">
-            <DollarSign size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Cost</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">฿{summary.totals.cost.toLocaleString()}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">Direct operations cost</div>
-          </div>
-        </div>
+        <StatTile label="Total Cost" value={<>฿{summary.totals.cost.toLocaleString()}</>} sub="Direct operations cost" icon={DollarSign} tone="#f43f5e" />
 
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-emerald-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-emerald-50 text-emerald-600 border border-emerald-100 flex-shrink-0">
-            <TrendingUp size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Profit</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">฿{summary.totals.profit.toLocaleString()}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">Realized net profit</div>
-          </div>
-        </div>
+        <StatTile label="Total Profit" value={<>฿{summary.totals.profit.toLocaleString()}</>} sub="Realized net profit" icon={TrendingUp} tone="#10b981" />
 
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-purple-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-purple-50 text-purple-600 border border-purple-100 flex-shrink-0">
-            <Percent size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Profit Margin</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">{summary.totals.margin}%</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">Margin performance</div>
-          </div>
-        </div>
+        <StatTile label="Profit Margin" value={<>{summary.totals.margin}%</>} sub="Margin performance" icon={Percent} tone="#8b5cf6" />
 
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-amber-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-amber-50 text-amber-600 border border-amber-100 flex-shrink-0">
-            <BookOpen size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Bookings</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">{summary.totals.bookings}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">Matching bookings</div>
-          </div>
-        </div>
+        <StatTile label="Total Bookings" value={<>{summary.totals.bookings}</>} sub="Matching bookings" icon={BookOpen} tone="#f59e0b" />
 
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-indigo-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-indigo-50 text-indigo-600 border border-indigo-100 flex-shrink-0">
-            <Users size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Pax</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">{summary.totals.pax}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">Matching passengers</div>
-          </div>
-        </div>
+        <StatTile label="Total Pax" value={<>{summary.totals.pax}</>} sub="Matching passengers" icon={Users} tone="#6366f1" />
       </div>
 
       {/* Charts Row */}
@@ -273,7 +220,7 @@ export default function ProfitLossReport() {
               <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={fmtShort} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} width={40} />
               <RechartsTooltip content={<CustomTooltip />} cursor={{fill: '#f8fafc'}} />
-              <Bar dataKey="sales" name="Sales" fill="#3B82F6" radius={[2, 2, 0, 0]} barSize={10} />
+              <Bar dataKey="sales" name="Sales" fill="#0e8a85" radius={[2, 2, 0, 0]} barSize={10} />
               <Bar dataKey="cost" name="Cost" fill="#F59E0B" radius={[2, 2, 0, 0]} barSize={10} />
               <Bar dataKey="profit" name="Profit" fill="#10B981" radius={[2, 2, 0, 0]} barSize={10} />
             </BarChart>
@@ -400,9 +347,9 @@ export default function ProfitLossReport() {
                 )}
               />
               <RechartsTooltip cursor={{ fill: '#f8fafc' }} formatter={(val) => `THB ${Number(val).toLocaleString()}`} contentStyle={{ borderRadius: '8px', fontSize: '11px' }} />
-              <Bar dataKey="profit" name="Profit" fill="#3B82F6" radius={[0, 4, 4, 0]}>
+              <Bar dataKey="profit" name="Profit" fill="#0e8a85" radius={[0, 4, 4, 0]}>
                 {topAgentProfits.map((_, i) => (
-                  <Cell key={i} fill={i === 0 ? '#10B981' : '#3B82F6'} />
+                  <Cell key={i} fill={i === 0 ? '#10B981' : '#0e8a85'} />
                 ))}
               </Bar>
             </BarChart>
@@ -475,10 +422,10 @@ export default function ProfitLossReport() {
             if (activeTab === 'Destination Wise') {
               return (
                 <table className="w-full">
-                  <thead className="bg-[#F1F5F9] sticky top-0 z-20 shadow-sm">
+                  <thead className="bg-[#173567] sticky top-0 z-20 shadow-sm">
                     <tr>
                       {['#', 'Destination', 'Profit (THB)', 'Percentage'].map(h => (
-                        <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-slate-700 px-5 py-3 whitespace-nowrap bg-[#F1F5F9] border-b border-slate-200">{h}</th>
+                        <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-white px-5 py-3 whitespace-nowrap bg-[#173567] border-b border-white/10">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -499,10 +446,10 @@ export default function ProfitLossReport() {
             if (activeTab === 'Monthly Wise') {
               return (
                 <table className="w-full">
-                  <thead className="bg-[#F1F5F9] sticky top-0 z-20 shadow-sm">
+                  <thead className="bg-[#173567] sticky top-0 z-20 shadow-sm">
                     <tr>
                       {['#', 'Month', 'Sales (THB)', 'Cost (THB)', 'Profit (THB)'].map(h => (
-                        <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-slate-700 px-5 py-3 whitespace-nowrap bg-[#F1F5F9] border-b border-slate-200">{h}</th>
+                        <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-white px-5 py-3 whitespace-nowrap bg-[#173567] border-b border-white/10">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -530,10 +477,10 @@ export default function ProfitLossReport() {
 
             return (
               <table className="w-full">
-                <thead className="bg-[#F1F5F9] sticky top-0 z-20 shadow-sm">
+                <thead className="bg-[#173567] sticky top-0 z-20 shadow-sm">
                   <tr>
                     {['#', 'Service Type', 'Bookings', 'Pax', 'Sales (THB)', 'Cost (THB)', 'Profit (THB)', 'Margin %'].map(h => (
-                      <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-slate-700 px-5 py-3 whitespace-nowrap bg-[#F1F5F9] border-b border-slate-200">
+                      <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-white px-5 py-3 whitespace-nowrap bg-[#173567] border-b border-white/10">
                         {h}
                       </th>
                     ))}

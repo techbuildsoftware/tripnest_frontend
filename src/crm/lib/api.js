@@ -30,7 +30,7 @@ export async function api(path, options = {}) {
   } catch (error) {
     if (error?.status === 401 && getToken() && typeof window !== 'undefined' && !window.location.pathname.startsWith('/crm/login')) {
       clearToken(); masterListCache.clear();
-      window.location.replace('/crm/login?reason=session-expired');
+      window.location.replace('/login');
     }
     throw error instanceof Error ? error : new Error('Request failed.');
   }

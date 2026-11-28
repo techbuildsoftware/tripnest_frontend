@@ -10,7 +10,7 @@ import { hotelRateTierDescription, usesGitHotelRate } from '../../lib/hotelRateT
 import { isHotelWeekendDate, orderedHotelRatesForDate, preferredHotelRateForDate } from '../../lib/hotelRateSelection';
 import { hotelAllocationChargeLines, hotelAllocationRateCost } from '../../lib/hotelRoomPricing';
 import { selectedVehicleCombination as vehicleCombinationForParty, vehicleCombinationFromSelections, vehicleCombinationOptions, vehicleRateId, vehicleRateName } from '../../lib/vehicleCombination';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import DateInput from '../../components/ui/DateInput';
 
@@ -1376,7 +1376,7 @@ export default function ServiceForm({ type, initialData, quotation, day, segment
                       {availableSightseeingTimings.map((timing) => <option key={timing} value={timing}>{timing}</option>)}
                     </select>
                   ) : null}
-                  <div className="mt-1 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-900">
+                  <div className="mt-1 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-[#13234f]">
                     Available on {dayName(selectedServiceDate)}: {availableSightseeingSchedule.map((timing) => `${timing.time || 'No specific show time'}${timing.openingTime || timing.closingTime ? ` (Open ${timing.openingTime || '—'} – Close ${timing.closingTime || '—'})` : ''}`).join(' · ')}
                   </div>
                 </>
@@ -1578,7 +1578,7 @@ export default function ServiceForm({ type, initialData, quotation, day, segment
             <div className="mb-1"><SectionTitle color="bg-purple-500">Inclusions</SectionTitle></div>
             <div className="flex flex-wrap gap-1.5">
               {['Lunch', 'National Park Fee', 'Hotel Transfer', 'Private Guide', 'Snorkel Equipment'].map(inc => (
-                <label key={inc} className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${(form.inclusions || []).includes(inc) ? 'border-purple-300 bg-purple-50 text-purple-700' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'}`}>
+                <label key={inc} className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${(form.inclusions || []).includes(inc) ? 'border-purple-300 bg-purple-50 text-purple-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}>
                   <input type="checkbox" checked={(form.inclusions || []).includes(inc)} onChange={e => {
                     const incls = form.inclusions || [];
                     set('inclusions', e.target.checked ? [...incls, inc] : incls.filter(i => i !== inc));
@@ -1588,7 +1588,7 @@ export default function ServiceForm({ type, initialData, quotation, day, segment
               ))}
             </div>
           </div>
-          {hidePricing ? <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-800">Sightseeing pricing is included in the combined package total.</div> : <SightseeingCostBreakdown form={form} quotation={quotation} transfer={selectedSightseeingTransfer} fmt={fmt} />}
+          {hidePricing ? <div className="rounded-lg border border-[#0e8a85]/20 bg-[#0e8a85]/[.06] px-3 py-2 text-xs font-medium text-[#13234f]">Sightseeing pricing is included in the combined package total.</div> : <SightseeingCostBreakdown form={form} quotation={quotation} transfer={selectedSightseeingTransfer} fmt={fmt} />}
         </div>
       )}
 
@@ -1674,7 +1674,7 @@ export default function ServiceForm({ type, initialData, quotation, day, segment
                         : <div className="mt-0.5 text-[10px] font-medium text-red-600">No matching active room rate for this night</div>}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${night.usesWeekendRate ? 'bg-amber-200 text-amber-900' : 'bg-blue-100 text-blue-700'}`}>{night.rateLabel}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${night.usesWeekendRate ? 'bg-amber-200 text-amber-900' : 'bg-[#0e8a85]/10 text-[#13234f]'}`}>{night.rateLabel}</span>
                       {!hidePricing && <span className="min-w-[86px] text-right font-bold text-slate-900">{night.available ? fmt(night.supplierCost) : '—'}</span>}
                     </div>
                   </div>
@@ -1755,22 +1755,22 @@ export default function ServiceForm({ type, initialData, quotation, day, segment
               </select>
             </div>
           </div>
-          <div className="rounded-xl border border-slate-300 bg-gradient-to-b from-indigo-50/70 to-white p-3 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-gradient-to-b from-[#0e8a85]/[.05] to-white p-3 shadow-sm">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <div className="mb-1"><SectionTitle color="bg-indigo-500">Room allocation for this stay</SectionTitle></div>
                     <p className="mt-0.5 text-[10px] text-slate-500">Adults auto-set DBL and EXB. CNB automatically uses the child&apos;s saved age (≤5 or &gt;5). Change SGL, CWB, CNB or INF only when this stay needs a different allocation.</p>
               </div>
-              {form.roomAllocationOverride && <span className="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700">Stay-specific</span>}
+              {form.roomAllocationOverride && <span className="rounded bg-[#0e8a85]/10 px-2 py-0.5 text-[10px] font-bold text-[#13234f]">Stay-specific</span>}
             </div>
             {childAgeSlots.length > 0 && (
-              <div className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50/70 px-2.5 py-2">
-                <span className="mr-1 text-[10px] font-bold text-blue-800">Child ages used for CNB pricing</span>
+              <div className="mb-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-[#0e8a85]/15 bg-[#0e8a85]/[.05] px-2.5 py-2">
+                <span className="mr-1 text-[10px] font-bold text-[#13234f]">Child ages used for CNB pricing</span>
                 {childAgeSlots.map(({ number, age }) => {
                   const hasAge = age !== '' && age !== null && age !== undefined && Number.isFinite(Number(age));
                   const rateBand = hasAge ? (Number(age) <= 5 ? 'CNB ≤5' : 'CNB >5') : 'Age needed';
                   return (
-                    <span key={`hotel-child-age-${number}`} className="rounded border border-blue-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
+                    <span key={`hotel-child-age-${number}`} className="rounded border border-[#0e8a85]/20 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#13234f]">
                       C{number}: {hasAge ? `${age}y` : '—'} · {rateBand}
                     </span>
                   );
@@ -1782,7 +1782,7 @@ export default function ServiceForm({ type, initialData, quotation, day, segment
                 const allocation = effectiveHotelAllocation(quotation, form.roomAllocation, form.roomAllocationOverride);
                 return (
                   <label key={field}>
-                    <span className="form-label text-[10px] text-center !font-extrabold !text-indigo-700">{label}</span>
+                    <span className="form-label text-[10px] text-center !font-extrabold !text-[#13234f]">{label}</span>
                     <input type="number" min="0" value={allocation[field] || ''} onChange={(event) => updateHotelAllocation(field, event.target.value)} className="form-input text-center font-bold" />
                   </label>
                 );
@@ -1790,12 +1790,12 @@ export default function ServiceForm({ type, initialData, quotation, day, segment
             </div>
           </div>
           {type === 'Hotel' && initialData?.linkedStay && day?.date > initialData.checkIn && day?.date < initialData.checkOut && (
-            <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs text-blue-900">
-              <input type="checkbox" checked={applyAllocationFromCurrentDay} onChange={(event) => setApplyAllocationFromCurrentDay(event.target.checked)} className="mt-0.5 rounded border-blue-300 text-primary-600 focus:ring-primary-500" />
+            <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-[#0e8a85]/20 bg-[#0e8a85]/[.06] px-3 py-2.5 text-xs text-[#13234f]">
+              <input type="checkbox" checked={applyAllocationFromCurrentDay} onChange={(event) => setApplyAllocationFromCurrentDay(event.target.checked)} className="mt-0.5 rounded border-[#0e8a85]/30 text-primary-600 focus:ring-primary-500" />
               <span><b>Apply this allocation from {formatDate(day.date)} until check-out.</b><br />The current stay will be split at this day. Earlier nights keep their original room and extra-bed allocation.</span>
             </label>
           )}
-          {hidePricing ? <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-800">Hotel price is included in the combined package total.</div> : <div className="space-y-2.5 rounded-xl border border-slate-300 bg-gradient-to-b from-slate-50 to-white p-3 shadow-sm">
+          {hidePricing ? <div className="rounded-lg border border-[#0e8a85]/20 bg-[#0e8a85]/[.06] px-3 py-2 text-xs font-medium text-[#13234f]">Hotel price is included in the combined package total.</div> : <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-3 shadow-sm">
           <SectionTitle color="bg-emerald-500">Pricing</SectionTitle>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div>
@@ -1817,11 +1817,11 @@ export default function ServiceForm({ type, initialData, quotation, day, segment
               <div className="text-sm font-extrabold text-slate-900">{fmt(displayedHotelTotalCost)}</div>
               <div className="text-[10px] text-slate-400">{hotelPricing?.complete ? `${form.nights || 1} nightly rates (Weekend / All Days by date)` : `${hasRoomAllocation(effectiveHotelAllocation(quotation, form.roomAllocation, form.roomAllocationOverride)) ? `${form.roomAllocationOverride ? 'This hotel allocation' : 'Room allocation'} (including CWB / beds)` : `${form.rooms || 1} room`} × ${form.nights || 1} nights × ${fmt(displayedHotelSupplierCost)}`}</div>
             </div>
-            <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-wide text-blue-600">Total Selling Price</div>
-              <div className="text-sm font-extrabold text-blue-700">{fmt(displayedHotelTotalSelling)}</div>
+            <div className="rounded-lg border border-[#0e8a85]/20 bg-[#0e8a85]/[.06] px-3 py-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wide text-[#0e8a85]">Total Selling Price</div>
+              <div className="text-sm font-extrabold text-[#13234f]">{fmt(displayedHotelTotalSelling)}</div>
             </div>
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5">
+            <div className="rounded-lg border border-emerald-200/60 bg-emerald-50/50 px-3 py-1.5">
               <div className="text-[10px] font-bold uppercase tracking-wide text-emerald-600">Markup ({Number(form.markup ?? defaultMarkup).toFixed(2)}%)</div>
               <div className="text-sm font-extrabold text-emerald-700">{fmt(displayedHotelTotalSelling - displayedHotelTotalCost)}</div>
               <div className="text-[10px] font-semibold text-emerald-600">Profit: {fmt(displayedHotelTotalSelling - displayedHotelTotalCost)}</div>
@@ -2060,7 +2060,7 @@ export default function ServiceForm({ type, initialData, quotation, day, segment
             </div>
           </div>
           {selectedYacht && (
-            <div className={`rounded-lg border px-3 py-2 text-xs ${yachtIsBlocked(selectedYacht, day?.date, quotation?.id) || !yachtOperatesOnDay ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}>
+            <div className={`rounded-lg border px-3 py-2 text-xs ${yachtIsBlocked(selectedYacht, day?.date, quotation?.id) || !yachtOperatesOnDay ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200/60 bg-emerald-50/50 text-emerald-800'}`}>
               {yachtIsBlocked(selectedYacht, day?.date, quotation?.id) ? 'Unavailable: this yacht has an existing active booking on this date.' : !yachtOperatesOnDay ? `Unavailable: ${selectedYacht.name} does not operate on ${yachtDay}.` : `Available on ${yachtDay}. Recommended: ${selectedYacht.recommendedPax || selectedYacht.maxCapacity} Pax · Maximum: ${selectedYacht.maxCapacity} Pax.`}
             </div>
           )}
@@ -2291,7 +2291,7 @@ export default function ServiceForm({ type, initialData, quotation, day, segment
       </Modal>
 
       {/* Footer */}
-      <div className="sticky -bottom-3 z-10 -mx-4 -mb-3 mt-3 flex justify-end gap-2 border-t border-slate-300 bg-slate-50 px-4 py-2.5">
+      <div className="sticky -bottom-3 z-10 -mx-4 -mb-3 mt-3 flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5">
         <button onClick={onCancel} className="btn-secondary !h-8 !px-4 !text-xs">Cancel</button>
         <button onClick={handleSave} className="btn-primary !h-8 !px-4 !text-xs">{initialData ? 'Save Service' : 'Add Service'}</button>
       </div>
@@ -2303,7 +2303,7 @@ function MasterRateNotice({ loading, hasMaster, rates, label, market, date }) {
   if (loading || !hasMaster) return null;
   if (rates.length > 0) {
     return (
-      <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+      <div className="rounded-lg border border-emerald-200/60 bg-emerald-50/50 px-3 py-2 text-xs text-emerald-800">
         {rates.length} active {label}{rates.length === 1 ? '' : 's'} found for {date ? formatDate(date) : 'the selected date'}{market ? ` in ${market}` : ''}. Select one to use its saved supplier and price.
       </div>
     );
@@ -2316,13 +2316,13 @@ function MasterRateNotice({ loading, hasMaster, rates, label, market, date }) {
 }
 
 function PricingFields({ form, set, fmt, profit, defaultMarkup, unitPricing = false, quantity = 1, costLocked = false, unitLabel = 'Vehicle', hidePricing = false }) {
-  if (hidePricing) return <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-800">This service is included in the combined package total.</div>;
+  if (hidePricing) return <div className="rounded-lg border border-[#0e8a85]/20 bg-[#0e8a85]/[.06] px-3 py-2 text-xs font-medium text-[#13234f]">This service is included in the combined package total.</div>;
   const normalizedQuantity = Math.max(1, Number(quantity || 1));
   const totalSupplierCost = Number(form.totalSupplierCost ?? (Number(form.supplierCost || 0) * normalizedQuantity));
   const totalSellingPrice = Number(form.totalSellingPrice ?? (Number(form.sellingPrice || 0) * normalizedQuantity));
   const markupAmount = totalSellingPrice - totalSupplierCost;
   return (
-    <div className="space-y-2.5 rounded-xl border border-slate-300 bg-gradient-to-b from-slate-50 to-white p-3 shadow-sm">
+    <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-3 shadow-sm">
       <SectionTitle color="bg-emerald-500">Pricing</SectionTitle>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div>
@@ -2341,21 +2341,21 @@ function PricingFields({ form, set, fmt, profit, defaultMarkup, unitPricing = fa
       <div className={`grid gap-2 ${unitPricing ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-2'}`}>
         {unitPricing && <>
           <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Total Supplier Cost</div><div className="text-sm font-extrabold text-slate-900">{fmt(totalSupplierCost)}</div><div className="text-[10px] text-slate-400">{normalizedQuantity} × {unitLabel.toLowerCase()} rate</div></div>
-          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-blue-600">Total Selling Price</div><div className="text-sm font-extrabold text-blue-700">{fmt(totalSellingPrice)}</div></div>
+          <div className="rounded-lg border border-[#0e8a85]/20 bg-[#0e8a85]/[.06] px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-[#0e8a85]">Total Selling Price</div><div className="text-sm font-extrabold text-[#13234f]">{fmt(totalSellingPrice)}</div></div>
         </>}
-        <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Markup ({Number(form.markup ?? defaultMarkup).toFixed(2)}%)</div><div className={`text-sm font-extrabold ${markupAmount >= 0 ? 'text-indigo-700' : 'text-red-600'}`}>{fmt(markupAmount)}</div></div>
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-emerald-600">{unitPricing ? 'Total Profit' : 'Profit'}</div><div className={`text-sm font-extrabold ${profit >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{fmt(profit)}</div></div>
+        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Markup ({Number(form.markup ?? defaultMarkup).toFixed(2)}%)</div><div className={`text-sm font-extrabold ${markupAmount >= 0 ? 'text-[#13234f]' : 'text-red-600'}`}>{fmt(markupAmount)}</div></div>
+        <div className="rounded-lg border border-emerald-200/60 bg-emerald-50/50 px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-emerald-600">{unitPricing ? 'Total Profit' : 'Profit'}</div><div className={`text-sm font-extrabold ${profit >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{fmt(profit)}</div></div>
       </div>
     </div>
   );
 }
 
-function SectionTitle({ children, color = 'bg-blue-500' }) {
+function SectionTitle({ children }) {
   return (
-    <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-      <span className={`h-3 w-1 rounded-full ${color}`} />
+    <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#13234f]/55">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#0e8a85]/60" />
       {children}
-      <span className="h-px flex-1 bg-slate-200" />
+      <span className="h-px flex-1 bg-gradient-to-r from-slate-200 to-transparent" />
     </div>
   );
 }
@@ -2365,13 +2365,13 @@ function TotalSummary({ cost, sell, markupPercent = 0 }) {
   const profit = (sell || 0) - (cost || 0);
   const tile = 'rounded-lg border px-3 py-1.5';
   return (
-    <div className="rounded-xl border border-slate-300 bg-gradient-to-b from-slate-50 to-white p-3 shadow-sm space-y-2">
+    <div className="rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-3 shadow-sm space-y-2">
       <SectionTitle color="bg-emerald-500">Summary</SectionTitle>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         <div className={`${tile} border-slate-200 bg-white`}><div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Total Cost</div><div className="text-sm font-extrabold text-slate-900">{fmt(cost)}</div></div>
-        <div className={`${tile} border-blue-200 bg-blue-50`}><div className="text-[10px] font-bold uppercase tracking-wide text-blue-600">Total Selling</div><div className="text-sm font-extrabold text-blue-700">{fmt(sell)}</div></div>
-        <div className={`${tile} border-indigo-200 bg-indigo-50`}><div className="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Markup ({Number(markupPercent || 0).toFixed(2)}%)</div><div className={`text-sm font-extrabold ${profit >= 0 ? 'text-indigo-700' : 'text-red-600'}`}>{fmt(profit)}</div></div>
-        <div className={`${tile} border-emerald-200 bg-emerald-50`}><div className="text-[10px] font-bold uppercase tracking-wide text-emerald-600">Profit</div><div className={`text-sm font-extrabold ${profit >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{fmt(profit)}</div></div>
+        <div className={`${tile} border-[#0e8a85]/20 bg-[#0e8a85]/[.06]`}><div className="text-[10px] font-bold uppercase tracking-wide text-[#0e8a85]">Total Selling</div><div className="text-sm font-extrabold text-[#13234f]">{fmt(sell)}</div></div>
+        <div className={`${tile} border-slate-200 bg-slate-50`}><div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Markup ({Number(markupPercent || 0).toFixed(2)}%)</div><div className={`text-sm font-extrabold ${profit >= 0 ? 'text-[#13234f]' : 'text-red-600'}`}>{fmt(profit)}</div></div>
+        <div className={`${tile} border-emerald-200/60 bg-emerald-50/50`}><div className="text-[10px] font-bold uppercase tracking-wide text-emerald-600">Profit</div><div className={`text-sm font-extrabold ${profit >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{fmt(profit)}</div></div>
       </div>
     </div>
   );
@@ -2394,7 +2394,7 @@ function VehicleFleetEditor({ vehicleCosts = [], selections = [], disabled = fal
     onChange(nextSelections);
   };
   return (
-    <div className={`rounded-lg border px-3 py-2.5 ${disabled ? 'border-slate-200 bg-slate-50 opacity-70' : 'border-blue-200 bg-blue-50/40'}`}>
+    <div className={`rounded-lg border px-3 py-2.5 ${disabled ? 'border-slate-200 bg-slate-50 opacity-70' : 'border-[#0e8a85]/20 bg-[#0e8a85]/[.06]/40'}`}>
       <div className="mb-2 flex items-start justify-between gap-3">
         <div>
           <div className="text-xs font-bold text-slate-800">Manual vehicle bifurcation</div>
@@ -2474,8 +2474,8 @@ function SightseeingCostBreakdown({ form, quotation, transfer, fmt }) {
   ];
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-300 shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-300 bg-gradient-to-r from-purple-50 to-white px-3 py-2">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-purple-50 to-white px-3 py-2">
         <div>
           <div className="text-xs font-extrabold text-slate-800">Sightseeing Cost Breakdown</div>
           <div className="text-[10px] text-slate-500">{form.itineraryMasterTicketPlusTransfer ? 'Variant tickets plus the selected transfer are included.' : 'Selected transfer charge only. Adult and child transfer amounts are shown separately.'}</div>
@@ -2502,11 +2502,11 @@ function SightseeingCostBreakdown({ form, quotation, transfer, fmt }) {
           <div className="px-4 py-3 text-center text-xs text-slate-500">Select a rate, passengers, or transfer to calculate the cost.</div>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-2 border-t border-slate-300 bg-slate-50 p-2.5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 border-t border-slate-200 bg-slate-50 p-2.5 lg:grid-cols-4">
         <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Total Supplier Cost</div><div className="text-sm font-extrabold text-slate-900">{fmt(totalCost)}</div></div>
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-blue-600">Total Selling Price</div><div className="text-sm font-extrabold text-blue-700">{fmt(totalSelling)}</div></div>
-        <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Markup ({Number(form.markup || 0).toFixed(2)}%)</div><div className={`text-sm font-extrabold ${totalSelling - totalCost >= 0 ? 'text-indigo-700' : 'text-red-600'}`}>{fmt(totalSelling - totalCost)}</div></div>
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-emerald-600">Profit</div><div className={`text-sm font-extrabold ${totalSelling - totalCost >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{fmt(totalSelling - totalCost)}</div></div>
+        <div className="rounded-lg border border-[#0e8a85]/20 bg-[#0e8a85]/[.06] px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-[#0e8a85]">Total Selling Price</div><div className="text-sm font-extrabold text-[#13234f]">{fmt(totalSelling)}</div></div>
+        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Markup ({Number(form.markup || 0).toFixed(2)}%)</div><div className={`text-sm font-extrabold ${totalSelling - totalCost >= 0 ? 'text-[#13234f]' : 'text-red-600'}`}>{fmt(totalSelling - totalCost)}</div></div>
+        <div className="rounded-lg border border-emerald-200/60 bg-emerald-50/50 px-3 py-1.5"><div className="text-[10px] font-bold uppercase tracking-wide text-emerald-600">Profit</div><div className={`text-sm font-extrabold ${totalSelling - totalCost >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{fmt(totalSelling - totalCost)}</div></div>
       </div>
     </div>
   );

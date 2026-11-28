@@ -1,3 +1,4 @@
+import StatTile from '../../components/ui/StatTile';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -65,7 +66,7 @@ export default function SalesReport() {
   const [trendView, setTrendView] = useState('Daily');
   const { filters, updateFilter, generate, reset, loading, error, rows, options, summary } = useBusinessReport();
   const trendData = summary.trends;
-  const colours = ['#3B82F6', '#3b82f6', '#22C55E', '#A855F7', '#EC4899', '#EAB308', '#06B6D4'];
+  const colours = ['#0e8a85', '#0e8a85', '#22C55E', '#A855F7', '#EC4899', '#EAB308', '#06B6D4'];
   const pieData = summary.destinations.map((item, index) => ({ ...item, value: summary.totals.revenue ? Math.round((item.revenue / summary.totals.revenue) * 100) : 0, color: colours[index % colours.length] }));
   const agentData = summary.agents.slice(0, 5).map((item) => ({ ...item, sales: item.revenue }));
   const servicePieData = summary.serviceRows.map((item, index) => ({
@@ -91,7 +92,7 @@ export default function SalesReport() {
   };
 
   return (
-    <div className="p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen bg-[#F8FAFC]">
+    <div className="report-page p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen">
       {/* Header */}
       <div className="flex items-center gap-3">
         <button
@@ -101,11 +102,11 @@ export default function SalesReport() {
           <ArrowLeft size={15} className="text-slate-600" />
         </button>
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shadow-sm border border-blue-100">
+          <div className="h-10 w-10 rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 flex items-center justify-center text-[#0e8a85]">
             <BarChart2 size={16} />
           </div>
           <div>
-            <h1 className="text-[17px] font-bold text-slate-900 leading-tight">Sales Report</h1>
+            <h1 className="page-title leading-tight">Sales Report</h1>
             <p className="text-[11px] text-slate-500 leading-tight">Revenue, bookings & sales trends by date, agent, destination and branch</p>
           </div>
         </div>
@@ -141,7 +142,7 @@ export default function SalesReport() {
             <FilterSelect label="Currency" options={['All', ...(options.currencies || [])]} value={filters.currency} onChange={value => updateFilter('currency', value)} />
           </div>
           <div className="flex items-end gap-1.5 flex-shrink-0 lg:ml-1 col-span-2 lg:col-span-1 [&>button]:flex-1 [&>button]:justify-center lg:[&>button]:flex-none">
-            <button onClick={generate} disabled={loading} className="flex items-center gap-1.5 px-3.5 h-8 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg text-[11.5px] font-semibold transition-colors whitespace-nowrap shadow-sm">
+            <button onClick={generate} disabled={loading} className="flex items-center gap-1.5 px-3.5 h-8 btn-primary disabled:opacity-60 text-white rounded-lg text-[11.5px] font-semibold transition-colors whitespace-nowrap shadow-sm">
               <Search size={12} /> {loading ? 'Loading...' : 'Generate Report'}
             </button>
             <button onClick={reset} className="flex items-center gap-1.5 px-3 h-8 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-lg text-[11.5px] font-medium transition-colors whitespace-nowrap shadow-sm">
@@ -153,46 +154,10 @@ export default function SalesReport() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5 [&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1">
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-blue-100/80 shadow-sm rounded-xl flex items-center gap-3">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-blue-50 text-blue-600 border border-blue-100 flex-shrink-0">
-            <DollarSign size={20} />
-          </div>
-          <div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Sales</div>
-            <div className="text-lg font-black text-slate-900 leading-tight">{money(summary.totals.revenue)}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5">Live booking revenue</div>
-          </div>
-        </div>
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-rose-100/80 shadow-sm rounded-xl flex items-center gap-3">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-rose-50 text-rose-500 border border-rose-100 flex-shrink-0">
-            <BookOpen size={20} />
-          </div>
-          <div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Bookings</div>
-            <div className="text-lg font-black text-slate-900 leading-tight">{summary.totals.bookings}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5">Matching bookings</div>
-          </div>
-        </div>
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-emerald-100/80 shadow-sm rounded-xl flex items-center gap-3">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-emerald-50 text-emerald-600 border border-emerald-100 flex-shrink-0">
-            <Users size={20} />
-          </div>
-          <div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Pax</div>
-            <div className="text-lg font-black text-slate-900 leading-tight">{summary.totals.pax}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5">Matching passengers</div>
-          </div>
-        </div>
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-amber-100/80 shadow-sm rounded-xl flex items-center gap-3">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-amber-50 text-amber-600 border border-amber-100 flex-shrink-0">
-            <Target size={20} />
-          </div>
-          <div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Average Booking Value</div>
-            <div className="text-lg font-black text-slate-900 leading-tight">{money(summary.totals.averageBooking)}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5">Per live booking</div>
-          </div>
-        </div>
+        <StatTile label="Total Sales" value={<>{money(summary.totals.revenue)}</>} sub="Live booking revenue" icon={DollarSign} tone="#0ea5e9" />
+        <StatTile label="Total Bookings" value={<>{summary.totals.bookings}</>} sub="Matching bookings" icon={BookOpen} tone="#f43f5e" />
+        <StatTile label="Total Pax" value={<>{summary.totals.pax}</>} sub="Matching passengers" icon={Users} tone="#10b981" />
+        <StatTile label="Average Booking Value" value={<>{money(summary.totals.averageBooking)}</>} sub="Per live booking" icon={Target} tone="#f59e0b" />
       </div>
 
       {/* Primary Charts Row */}
@@ -215,15 +180,15 @@ export default function SalesReport() {
             <AreaChart data={trendData} margin={{ top:10, right:10, bottom:0, left:0 }}>
               <defs>
                 <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="#3B82F6" stopOpacity={0}/>
+                  <stop offset="5%" stopColor="#0e8a85" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#0e8a85" stopOpacity={0}/>
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
               <XAxis dataKey="date" tick={{ fontSize:10, fill:'#94a3b8' }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={fmtShort} tick={{ fontSize:9, fill:'#94a3b8' }} axisLine={false} tickLine={false} width={32} />
               <RechartsTooltip content={<TrendTooltip />} />
-              <Area type="monotone" dataKey="sales" name="Sales" stroke="#3B82F6" strokeWidth={2.5} fillOpacity={1} fill="url(#colorSales)" dot={{ r:3, fill:'#fff', stroke:'#3B82F6', strokeWidth:2 }} activeDot={{ r:5 }} />
+              <Area type="monotone" dataKey="sales" name="Sales" stroke="#0e8a85" strokeWidth={2.5} fillOpacity={1} fill="url(#colorSales)" dot={{ r:3, fill:'#fff', stroke:'#0e8a85', strokeWidth:2 }} activeDot={{ r:5 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -294,9 +259,9 @@ export default function SalesReport() {
                   </div>
                 );
               }} />
-              <Bar dataKey="sales" fill="#3B82F6" radius={[0,4,4,0]}>
+              <Bar dataKey="sales" fill="#0e8a85" radius={[0,4,4,0]}>
                 {agentData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={index === 0 ? '#0e8a85' : '#93C5FD'} />
+                  <Cell key={`cell-${index}`} fill={index === 0 ? '#0e8a85' : '#8fd3cf'} />
                 ))}
               </Bar>
             </BarChart>
@@ -360,7 +325,7 @@ export default function SalesReport() {
               <YAxis tick={{ fontSize:9, fill:'#94a3b8' }} axisLine={false} tickLine={false} />
               <RechartsTooltip contentStyle={{ borderRadius: '8px', fontSize: '11px' }} />
               <Bar dataKey="bookings" name="Bookings" fill="#10B981" radius={[3, 3, 0, 0]} barSize={9} />
-              <Bar dataKey="pax" name="Pax" fill="#3B82F6" radius={[3, 3, 0, 0]} barSize={9} />
+              <Bar dataKey="pax" name="Pax" fill="#0e8a85" radius={[3, 3, 0, 0]} barSize={9} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -377,9 +342,9 @@ export default function SalesReport() {
               <XAxis dataKey="name" tick={{ fontSize:10, fill:'#94a3b8' }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={fmtShort} tick={{ fontSize:9, fill:'#94a3b8' }} axisLine={false} tickLine={false} />
               <RechartsTooltip formatter={(val) => `THB ${Number(val).toLocaleString()}`} contentStyle={{ borderRadius: '8px', fontSize: '11px' }} />
-              <Bar dataKey="revenue" name="Revenue" fill="#6366F1" radius={[4, 4, 0, 0]} barSize={18}>
+              <Bar dataKey="revenue" name="Revenue" fill="#173567" radius={[4, 4, 0, 0]} barSize={18}>
                 {branchData.map((_, idx) => (
-                  <Cell key={idx} fill={idx === 0 ? '#4F46E5' : '#818CF8'} />
+                  <Cell key={idx} fill={idx === 0 ? '#173567' : '#7f98c9'} />
                 ))}
               </Bar>
             </BarChart>
@@ -408,10 +373,10 @@ export default function SalesReport() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="sticky top-0 z-20 bg-[#F1F5F9] shadow-sm">
+            <thead className="sticky top-0 z-20 bg-[#173567] shadow-sm">
               <tr>
                 {['Travel Date','Booking No.','Agent','Client Name','Destination','Service Type','Pax','Revenue (THB)','Cost (THB)','Profit (THB)','Margin %'].map(h => (
-                  <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-slate-700 px-4 py-3 bg-[#F1F5F9] border-b border-slate-200 whitespace-nowrap">
+                  <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-white px-4 py-3 bg-[#173567] border-b border-white/10 whitespace-nowrap">
                     {h}
                   </th>
                 ))}
@@ -419,7 +384,7 @@ export default function SalesReport() {
             </thead>
             <tbody>
               {tableData.map((row, idx) => (
-                <tr key={idx} className="border-b border-slate-100 hover:bg-blue-50/50 transition-colors">
+                <tr key={idx} className="border-b border-slate-100 hover:bg-[#0e8a85]/[0.05] transition-colors">
                   <td className="px-4 py-2.5 text-[12px] text-slate-600 whitespace-nowrap">{dateLabel(row.date)}</td>
                   <td className="px-4 py-2.5 text-[12px] font-medium text-blue-600 cursor-pointer hover:underline">{row.booking}</td>
                   <td className="px-4 py-2.5 text-[12px] text-slate-700">{row.agent}</td>

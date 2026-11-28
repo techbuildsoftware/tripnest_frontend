@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react"; 
+import FileField from '../../components/ui/FileField';
 import {
   ArrowLeft,
   Edit,
@@ -20,7 +21,7 @@ import {
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
-import Modal from "../../components/ui/Modal";
+import Modal from '../../components/ui/Drawer';
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import SearchableSelect from "../../components/ui/SearchableSelect";
 import StatusBadge from "../../components/ui/StatusBadge";
@@ -353,13 +354,13 @@ export default function SupplierMaster() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => navigate("/masters")}
+            onClick={() => navigate("/app/masters")}
             className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-600"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="text-base font-bold text-slate-900">
+            <h1 className="page-title leading-tight">
               Supplier Master
             </h1>
             <p className="text-[10px] text-slate-500">
@@ -424,7 +425,7 @@ export default function SupplierMaster() {
             <div className="card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="min-w-[900px] w-full text-sm">
-                  <thead className="bg-slate-900 text-xs uppercase text-white">
+                  <thead className="bg-[#173567] text-xs uppercase text-white">
                     <tr>
                       {[
                         "Supplier",
@@ -528,7 +529,7 @@ export default function SupplierMaster() {
           </>
         }
       >
-        <div className="-mx-6 -my-4 space-y-3 bg-slate-50 p-4">
+        <div className="-mx-5 -my-4 space-y-3 bg-slate-50 p-4">
           <div className="grid grid-cols-1 gap-2 rounded-xl border border-slate-300 bg-white p-3 sm:grid-cols-2 md:grid-cols-4">
             <label className="relative">
               <span className="form-label mb-0.5 text-[10px]">Supplier name *</span>
@@ -635,21 +636,7 @@ export default function SupplierMaster() {
             </label>
             <div className="flex flex-col gap-1">
               <span className="form-label mb-0 text-[10px]">Supplier Image</span>
-              {(() => {
-                const existingUrl = typeof form.image === 'string' ? form.image : form.image?.url;
-                return existingUrl && !attachments.image && (
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <img src={existingUrl} alt="Current supplier" className="h-6 w-6 rounded border border-slate-200 object-cover" />
-                    <a href={existingUrl} target="_blank" rel="noreferrer" className="text-[10px] text-blue-600 hover:underline truncate">View current image</a>
-                  </div>
-                )
-              })()}
-              <input
-                className={`form-input p-0.5 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold cursor-pointer transition-colors ${attachments.image || form.image ? 'file:bg-green-100 file:text-green-700 hover:file:bg-green-200 bg-green-50/50 border-green-200' : 'file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100'}`}
-                type="file"
-                accept="image/*"
-                onChange={e => setAttachments(v => ({ ...v, image: e.target.files?.[0] || null }))}
-              />
+              <FileField accept="image/*" existing={(typeof form.image === 'string' ? form.image : form.image?.url) ? { url: typeof form.image === 'string' ? form.image : form.image.url, name: 'Current image' } : null} onChange={e => setAttachments(v => ({ ...v, image: e.target.files?.[0] || null }))} />
             </div>
             <label className="sm:col-span-2 md:col-span-4">
               <span className="form-label mb-0.5 text-[10px]">Notes</span>

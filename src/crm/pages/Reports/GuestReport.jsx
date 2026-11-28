@@ -1,3 +1,4 @@
+import StatTile from '../../components/ui/StatTile';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -9,7 +10,7 @@ import {
   UserCheck, HeartHandshake, Compass, Globe, SlidersHorizontal } from 'lucide-react';
 import { dateLabel, TravelDateRange, useBusinessReport } from './businessReportData';
 
-const COLORS = ['#3B82F6', '#22C55E', '#F59E0B', '#A855F7', '#EC4899', '#06B6D4', '#94A3B8'];
+const COLORS = ['#0e8a85', '#22C55E', '#F59E0B', '#A855F7', '#EC4899', '#06B6D4', '#94A3B8'];
 const groupedGuests = (guests, field, fallback) => Object.values(guests.reduce((groups, guest) => {
   const name = guest[field] || fallback;
   groups[name] ||= { name, guests: 0 };
@@ -79,11 +80,11 @@ export default function GuestReport() {
   }, {})).sort((a, b) => b.guests - a.guests).slice(0, 6);
   const guestStatusBreakdown = [
     { name: 'New Guests', value: totalGuests ? Math.round((newGuests.length / totalGuests) * 100) : 0, color: '#10B981' },
-    { name: 'Repeat Guests', value: totalGuests ? Math.round((repeatGuests.length / totalGuests) * 100) : 0, color: '#3B82F6' }
+    { name: 'Repeat Guests', value: totalGuests ? Math.round((repeatGuests.length / totalGuests) * 100) : 0, color: '#0e8a85' }
   ];
 
   return (
-    <div className="p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen bg-[#F8FAFC]">
+    <div className="report-page p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen">
       {/* Header */}
       <div className="flex items-center gap-3">
         <button
@@ -132,7 +133,7 @@ export default function GuestReport() {
             <FilterSelect label="Travel Type" options={['All', ...travelTypes]} value={filters.travelType} onChange={(value) => updateFilter('travelType', value)} />
           </div>
           <div className="flex items-end gap-1.5 flex-shrink-0 lg:ml-1 col-span-2 lg:col-span-1 [&>button]:flex-1 [&>button]:justify-center lg:[&>button]:flex-none">
-            <button onClick={generate} disabled={loading} className="flex items-center gap-1.5 px-3.5 h-8 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11.5px] font-semibold transition-colors disabled:opacity-60 whitespace-nowrap shadow-sm">
+            <button onClick={generate} disabled={loading} className="flex items-center gap-1.5 px-3.5 h-8 btn-primary text-white rounded-lg text-[11.5px] font-semibold transition-colors disabled:opacity-60 whitespace-nowrap shadow-sm">
               <Search size={12} /> {loading ? 'Loading...' : 'Generate Report'}
             </button>
             <button onClick={reset} className="flex items-center gap-1.5 px-3 h-8 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-lg text-[11.5px] font-medium transition-colors whitespace-nowrap shadow-sm">
@@ -144,60 +145,15 @@ export default function GuestReport() {
 
       {/* KPI cards - Matching Sales Report Style */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3.5 [&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1">
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-blue-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-blue-50 text-blue-600 border border-blue-100 flex-shrink-0">
-            <Users size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Guests</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">{totalGuests}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">Matching travellers</div>
-          </div>
-        </div>
+        <StatTile label="Total Guests" value={<>{totalGuests}</>} sub="Matching travellers" icon={Users} tone="#0ea5e9" />
 
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-emerald-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-emerald-50 text-emerald-600 border border-emerald-100 flex-shrink-0">
-            <UserCheck size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">New Guests</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">{newGuests.length}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">First-time visitors</div>
-          </div>
-        </div>
+        <StatTile label="New Guests" value={<>{newGuests.length}</>} sub="First-time visitors" icon={UserCheck} tone="#10b981" />
 
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-purple-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-purple-50 text-purple-600 border border-purple-100 flex-shrink-0">
-            <HeartHandshake size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Repeat Guests</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">{repeatGuests.length}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">Multiple bookings</div>
-          </div>
-        </div>
+        <StatTile label="Repeat Guests" value={<>{repeatGuests.length}</>} sub="Multiple bookings" icon={HeartHandshake} tone="#8b5cf6" />
 
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-amber-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-amber-50 text-amber-600 border border-amber-100 flex-shrink-0">
-            <Globe size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Top Nationality</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">{topNationality?.name || '—'}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">{topNationality ? `${topNationality.value}% of travellers` : 'No demographic'}</div>
-          </div>
-        </div>
+        <StatTile label="Top Nationality" value={<>{topNationality?.name || '—'}</>} sub={<>{topNationality ? `${topNationality.value}% of travellers` : 'No demographic'}</>} icon={Globe} tone="#f59e0b" />
 
-        <div className="card p-2.5 sm:p-3.5 bg-white border border-rose-100/80 shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center bg-rose-50 text-rose-500 border border-rose-100 flex-shrink-0">
-            <Users size={20} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Family Groups</div>
-            <div className="text-lg font-black text-slate-900 leading-tight truncate">{familyGuests?.guests || 0}</div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">{familyGuests ? `${familyGuests.value}% of bookings` : 'Standard groups'}</div>
-          </div>
-        </div>
+        <StatTile label="Family Groups" value={<>{familyGuests?.guests || 0}</>} sub={<>{familyGuests ? `${familyGuests.value}% of bookings` : 'Standard groups'}</>} icon={Users} tone="#f43f5e" />
       </div>
 
       {/* Charts Row */}
@@ -246,7 +202,7 @@ export default function GuestReport() {
               <Bar dataKey="guests" name="Guests" radius={[2, 2, 0, 0]} barSize={24}>
                  {
                     destData.map((entry, index) => {
-                        const colors = ['#3B82F6', '#22C55E', '#F59E0B', '#A855F7', '#EC4899', '#94A3B8'];
+                        const colors = ['#0e8a85', '#22C55E', '#F59E0B', '#A855F7', '#EC4899', '#94A3B8'];
                         return <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
                     })
                   }
@@ -303,15 +259,15 @@ export default function GuestReport() {
             <AreaChart data={guestMonthlyTrend} margin={{ top: 10, right: 10, bottom: 0, left: -20 }}>
               <defs>
                 <linearGradient id="colorGuests" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="#3B82F6" stopOpacity={0}/>
+                  <stop offset="5%" stopColor="#0e8a85" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#0e8a85" stopOpacity={0}/>
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
               <XAxis dataKey="date" tick={{ fontSize: 9, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 9, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <RechartsTooltip contentStyle={{ borderRadius: '8px', fontSize: '11px' }} />
-              <Area type="monotone" dataKey="guests" name="Guests" stroke="#3B82F6" strokeWidth={2} fill="url(#colorGuests)" dot={{ r: 3, fill: '#3B82F6' }} activeDot={{ r: 5 }} />
+              <Area type="monotone" dataKey="guests" name="Guests" stroke="#0e8a85" strokeWidth={2} fill="url(#colorGuests)" dot={{ r: 3, fill: '#0e8a85' }} activeDot={{ r: 5 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -406,10 +362,10 @@ export default function GuestReport() {
             if (activeTab === 'Nationality Wise') {
               return (
                 <table className="w-full">
-                  <thead className="bg-[#F1F5F9] sticky top-0 z-20 shadow-sm">
+                  <thead className="bg-[#173567] sticky top-0 z-20 shadow-sm">
                     <tr>
                       {['#', 'Nationality', 'Total Guests', 'Percentage'].map(h => (
-                        <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-slate-700 px-4 py-3 whitespace-nowrap bg-[#F1F5F9] border-b border-slate-200">{h}</th>
+                        <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-white px-4 py-3 whitespace-nowrap bg-[#173567] border-b border-white/10">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -430,10 +386,10 @@ export default function GuestReport() {
             if (activeTab === 'Destination Wise') {
               return (
                 <table className="w-full">
-                  <thead className="bg-[#F1F5F9] sticky top-0 z-20 shadow-sm">
+                  <thead className="bg-[#173567] sticky top-0 z-20 shadow-sm">
                     <tr>
                       {['#', 'Destination', 'Total Guests'].map(h => (
-                        <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-slate-700 px-4 py-3 whitespace-nowrap bg-[#F1F5F9] border-b border-slate-200">{h}</th>
+                        <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-white px-4 py-3 whitespace-nowrap bg-[#173567] border-b border-white/10">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -461,10 +417,10 @@ export default function GuestReport() {
 
             return (
               <table className="w-full">
-                <thead className="bg-[#F1F5F9] sticky top-0 z-20 shadow-sm">
+                <thead className="bg-[#173567] sticky top-0 z-20 shadow-sm">
                   <tr>
                     {['#', 'Guest Name', 'Nationality', 'Passport No.', 'Agent', 'Destination', 'Travel Date', 'Pax', 'Booking No.', 'Travel Type', 'Status', 'Action'].map(h => (
-                      <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-slate-700 px-4 py-3 whitespace-nowrap bg-[#F1F5F9] border-b border-slate-200">
+                      <th key={h} className="text-left text-[11px] font-bold uppercase tracking-wider text-white px-4 py-3 whitespace-nowrap bg-[#173567] border-b border-white/10">
                         {h}
                       </th>
                     ))}

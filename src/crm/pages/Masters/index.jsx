@@ -5,7 +5,7 @@ import {
   Settings as SettingsIcon, Hotel, MapPin, Ship, UserCheck,
   MessageSquare, Star, FileText, FileCheck, ThumbsUp, Banknote,
   Landmark, Receipt, Tag, Plane, UtensilsCrossed, Truck,
-  LayoutGrid, List,
+  LayoutGrid, List, Database, Layers,
 } from 'lucide-react';
 import { apiClient } from '../../lib/api';
 import PageLoader from '../../components/ui/PageLoader';
@@ -13,101 +13,107 @@ import { getCachedMasterSummary, loadMasterSummary } from '../../lib/masterSumma
 
 const masterCategories = [
   {
-    category: 'SALES', 
-    color: 'border-l-blue-500',
+    category: 'SALES',
+    hex: '#0e8a85',
+    color: '',
     bg: 'bg-blue-50',
     textColor: 'text-blue-700',
     borderColor: 'border-blue-200',
     dot: 'bg-blue-500',
     items: [
-      { label: 'Agents',       path: '/masters/agents',       icon: Users,          count: 0, desc: 'Travel agents & B2B partners' },
-      { label: 'B2C',          path: '/masters/b2c',          icon: UserCheck,      count: 0, desc: 'Direct customers' },
-      { label: 'Lead Source',  path: '/masters/lead-sources', icon: Tag,            count: 0, desc: 'Marketing & referral channels' },
-      { label: 'Market',       path: '/masters/markets',      icon: Globe,          count: 0, desc: 'Geographic markets' },
-      { label: 'Query Type',   path: '/masters/query-types',  icon: MessageSquare,  count: 0, desc: 'Types of customer queries' },
-      { label: 'Markup Categories', path: '/masters/markup-categories', icon: Tag, count: 0, desc: 'Agent markup percentage rules' },
+      { label: 'Agents',       path: '/app/masters/agents',       icon: Users,          count: 0, desc: 'Travel agents & B2B partners' },
+      { label: 'B2C',          path: '/app/masters/b2c',          icon: UserCheck,      count: 0, desc: 'Direct customers' },
+      { label: 'Lead Source',  path: '/app/masters/lead-sources', icon: Tag,            count: 0, desc: 'Marketing & referral channels' },
+      { label: 'Market',       path: '/app/masters/markets',      icon: Globe,          count: 0, desc: 'Geographic markets' },
+      { label: 'Query Type',   path: '/app/masters/query-types',  icon: MessageSquare,  count: 0, desc: 'Types of customer queries' },
+      { label: 'Markup Categories', path: '/app/masters/markup-categories', icon: Tag, count: 0, desc: 'Agent markup percentage rules' },
     ]
   },
   {
     category: 'HOTELS',
-    color: 'border-l-purple-500',
+    hex: '#8b5cf6',
+    color: '',
     bg: 'bg-purple-50',
     textColor: 'text-purple-700',
     borderColor: 'border-purple-200',
     dot: 'bg-purple-500',
     items: [
-      { label: 'Hotels',         path: '/masters/hotels',           icon: Building2, count: 0, desc: 'Hotel database & rates' },
-      { label: 'Suppliers',      path: '/masters/suppliers',        icon: Truck,     count: 0, desc: 'Hotel and service suppliers' },
-      { label: 'Hotel Category', path: '/masters/hotel-categories', icon: Hotel,     count: 0, desc: '3-star, 4-star, 5-star, etc.' },
-      { label: 'Room Type',      path: '/masters/room-types',       icon: Hotel,     count: 0, desc: 'Room type configurations' },
-      // { label: 'Room Category',  path: '/masters/room-categories',  icon: Hotel,     count: 0, desc: 'Room classifications for hotel rates' },
-      { label: 'Meal Plan',      path: '/masters/meal-plans',       icon: Utensils,  count: 0, desc: 'Breakfast, HB, FB, etc.' },
-      { label: 'Amenities',      path: '/masters/amenities',        icon: Star,      count: 0, desc: 'Hotel amenities & facilities' },
+      { label: 'Hotels',         path: '/app/masters/hotels',           icon: Building2, count: 0, desc: 'Hotel database & rates' },
+      { label: 'Suppliers',      path: '/app/masters/suppliers',        icon: Truck,     count: 0, desc: 'Hotel and service suppliers' },
+      { label: 'Hotel Category', path: '/app/masters/hotel-categories', icon: Hotel,     count: 0, desc: '3-star, 4-star, 5-star, etc.' },
+      { label: 'Room Type',      path: '/app/masters/room-types',       icon: Hotel,     count: 0, desc: 'Room type configurations' },
+      // { label: 'Room Category',  path: '/app/masters/room-categories',  icon: Hotel,     count: 0, desc: 'Room classifications for hotel rates' },
+      { label: 'Meal Plan',      path: '/app/masters/meal-plans',       icon: Utensils,  count: 0, desc: 'Breakfast, HB, FB, etc.' },
+      { label: 'Amenities',      path: '/app/masters/amenities',        icon: Star,      count: 0, desc: 'Hotel amenities & facilities' },
     ]
   },
   {
     category: 'OPERATIONS',
-    color: 'border-l-green-500',
+    hex: '#10b981',
+    color: '',
     bg: 'bg-green-50',
     textColor: 'text-green-700',
     borderColor: 'border-green-200',
     dot: 'bg-green-500',
     items: [
-      { label: 'Transfers',     path: '/masters/transfers',      icon: Car,       count: 0, desc: 'Transfer routes & pricing' },
-      { label: 'Destination',   path: '/masters/destinations',   icon: MapPin,    count: 0, desc: 'Thai destinations' },
-      { label: 'Location',      path: '/masters/locations',      icon: MapPin,    count: 0, desc: 'Specific locations & landmarks' },
-      { label: 'Airports',      path: '/masters/airports',       icon: Plane,     count: 0, desc: 'Flight arrival & departure airports' },
-      { label: 'Vehicles',      path: '/masters/vehicles',       icon: Car,       count: 0, desc: 'Vehicle types & capacity' },
-      { label: 'Drivers',       path: '/masters/drivers',        icon: Users,     count: 0, desc: 'Driver database' },
-      { label: 'Guides',        path: '/masters/guides',         icon: UserCheck, count: 0, desc: 'Tour guides' },
-      { label: 'Ferry Classes', path: '/masters/ferry-classes',  icon: Ship,      count: 0, desc: 'Ferry class types' },
-      { label: 'Yacht',         path: '/masters/yacht',          icon: Ship,      count: 0, desc: 'Manage yachts, boat charters, rates & availability' },
+      { label: 'Transfers',     path: '/app/masters/transfers',      icon: Car,       count: 0, desc: 'Transfer routes & pricing' },
+      { label: 'Destination',   path: '/app/masters/destinations',   icon: MapPin,    count: 0, desc: 'Thai destinations' },
+      { label: 'Location',      path: '/app/masters/locations',      icon: MapPin,    count: 0, desc: 'Specific locations & landmarks' },
+      { label: 'Airports',      path: '/app/masters/airports',       icon: Plane,     count: 0, desc: 'Flight arrival & departure airports' },
+      { label: 'Vehicles',      path: '/app/masters/vehicles',       icon: Car,       count: 0, desc: 'Vehicle types & capacity' },
+      { label: 'Drivers',       path: '/app/masters/drivers',        icon: Users,     count: 0, desc: 'Driver database' },
+      { label: 'Guides',        path: '/app/masters/guides',         icon: UserCheck, count: 0, desc: 'Tour guides' },
+      { label: 'Ferry Classes', path: '/app/masters/ferry-classes',  icon: Ship,      count: 0, desc: 'Ferry class types' },
+      { label: 'Yacht',         path: '/app/masters/yacht',          icon: Ship,      count: 0, desc: 'Manage yachts, boat charters, rates & availability' },
     ]
   },
   {
     category: 'ACTIVITIES',
-    color: 'border-l-orange-500',
+    hex: '#f59e0b',
+    color: '',
     bg: 'bg-orange-50',
     textColor: 'text-orange-700',
     borderColor: 'border-orange-200',
     dot: 'bg-orange-500',
     items: [
       // Legacy sightseeing list is retained in source but intentionally hidden.
-      // { label: 'Sightseeing (Legacy)', path: '/masters/sightseeing-legacy', icon: Globe, count: 0, desc: 'Legacy tours & activities' },
-      { label: 'Sightseeing',      path: '/masters/sightseeing',      icon: Globe,           count: 0, desc: 'Complete sightseeing setup, pricing & voucher flow' },
-      { label: 'Restaurants',      path: '/masters/restaurants',      icon: Utensils,        count: 0, desc: 'Restaurant database' },
-      { label: 'Restaurant Types', path: '/masters/restaurant-types', icon: UtensilsCrossed, count: 0, desc: 'Cuisine & dining categories' },
-      { label: 'Visa',             path: '/masters/visa',             icon: FileCheck,       count: 0, desc: 'Visa service providers' },
-      { label: 'Travel Insurance', path: '/masters/travel-insurance', icon: FileText,        count: 0, desc: 'Travel insurance plans' },
+      // { label: 'Sightseeing (Legacy)', path: '/app/masters/sightseeing-legacy', icon: Globe, count: 0, desc: 'Legacy tours & activities' },
+      { label: 'Sightseeing',      path: '/app/masters/sightseeing',      icon: Globe,           count: 0, desc: 'Complete sightseeing setup, pricing & voucher flow' },
+      { label: 'Restaurants',      path: '/app/masters/restaurants',      icon: Utensils,        count: 0, desc: 'Restaurant database' },
+      { label: 'Restaurant Types', path: '/app/masters/restaurant-types', icon: UtensilsCrossed, count: 0, desc: 'Cuisine & dining categories' },
+      { label: 'Visa',             path: '/app/masters/visa',             icon: FileCheck,       count: 0, desc: 'Visa service providers' },
+      { label: 'Travel Insurance', path: '/app/masters/travel-insurance', icon: FileText,        count: 0, desc: 'Travel insurance plans' },
     ]
   },
   {
     category: 'FINANCE',
-    color: 'border-l-cyan-500',
+    hex: '#0ea5e9',
+    color: '',
     bg: 'bg-cyan-50',
     textColor: 'text-cyan-700',
     borderColor: 'border-cyan-200',
     dot: 'bg-cyan-500',
     items: [
-      { label: 'Currency',      path: '/masters/currencies',    icon: Banknote, count: 0, desc: 'THB, USD, INR, EUR...' },
-      { label: 'Banks',         path: '/masters/banks',         icon: Landmark, count: 0, desc: 'Bank accounts' },
-      { label: 'Expense Types', path: '/masters/expense-types', icon: Receipt,  count: 0, desc: 'Expense categories' },
+      { label: 'Currency',      path: '/app/masters/currencies',    icon: Banknote, count: 0, desc: 'THB, USD, INR, EUR...' },
+      { label: 'Banks',         path: '/app/masters/banks',         icon: Landmark, count: 0, desc: 'Bank accounts' },
+      { label: 'Expense Types', path: '/app/masters/expense-types', icon: Receipt,  count: 0, desc: 'Expense categories' },
     ]
   },
   {
     category: 'SYSTEM',
-    color: 'border-l-slate-500',
+    hex: '#64748b',
+    color: '',
     bg: 'bg-slate-50',
     textColor: 'text-slate-700',
     borderColor: 'border-slate-300',
     dot: 'bg-slate-500',
     items: [
-      { label: 'Itinerary',         path: '/masters/itinerary',         icon: SettingsIcon, count: 0, desc: 'Reusable itinerary templates' },
-      { label: 'Arrival/Departure', path: '/masters/arrival-departure', icon: Plane,        count: 0, desc: 'Arrival & departure templates' },
-      { label: 'Documents',         path: '/masters/documents',         icon: FileText,     count: 0, desc: 'Document templates' },
-      { label: 'Guest Documents',   path: '/masters/guest-documents',   icon: FileCheck,    count: 0, desc: 'Guest document types' },
-      { label: 'Feedback Types',    path: '/masters/feedback-types',    icon: ThumbsUp,     count: 0, desc: 'Guest feedback categories' },
-      { label: 'Terms & Conditions', path: '/masters/terms-conditions', icon: FileText, count: 0, desc: 'Reusable rich-text document terms' },
+      { label: 'Itinerary',         path: '/app/masters/itinerary',         icon: SettingsIcon, count: 0, desc: 'Reusable itinerary templates' },
+      { label: 'Arrival/Departure', path: '/app/masters/arrival-departure', icon: Plane,        count: 0, desc: 'Arrival & departure templates' },
+      { label: 'Documents',         path: '/app/masters/documents',         icon: FileText,     count: 0, desc: 'Document templates' },
+      { label: 'Guest Documents',   path: '/app/masters/guest-documents',   icon: FileCheck,    count: 0, desc: 'Guest document types' },
+      { label: 'Feedback Types',    path: '/app/masters/feedback-types',    icon: ThumbsUp,     count: 0, desc: 'Guest feedback categories' },
+      { label: 'Terms & Conditions', path: '/app/masters/terms-conditions', icon: FileText, count: 0, desc: 'Reusable rich-text document terms' },
     ]
   },
 ];
@@ -115,6 +121,7 @@ const masterCategories = [
 export default function Masters() {
   const navigate  = useNavigate();
   const [search,  setSearch]  = useState('');
+  const [group, setGroup] = useState('ALL');
   const [viewMode, setViewMode] = useState(() => localStorage.getItem('masters-view') || 'cards');
   const [counts, setCounts] = useState(() => getCachedMasterSummary() || {});
   const [countsLoading, setCountsLoading] = useState(() => !getCachedMasterSummary());
@@ -151,161 +158,127 @@ export default function Masters() {
   };
 
   const categoriesWithCounts = masterCategories.map(cat => ({ ...cat, items: cat.items.map(item => ({ ...item, count: counts[item.path] ?? 0 })) }));
-  const filtered = search
-    ? categoriesWithCounts.map(cat => ({
-        ...cat,
-        items: cat.items.filter(item => item.label.toLowerCase().includes(search.toLowerCase()))
-      })).filter(cat => cat.items.length > 0)
-    : categoriesWithCounts;
+  const totalMasters = categoriesWithCounts.reduce((n, c) => n + c.items.length, 0);
+  const totalRecords = categoriesWithCounts.reduce((n, c) => n + c.items.reduce((m, i) => m + Number(i.count || 0), 0), 0);
+  const q = search.trim().toLowerCase();
+  const filtered = categoriesWithCounts
+    .filter(cat => group === 'ALL' || cat.category === group)
+    .map(cat => ({ ...cat, items: q ? cat.items.filter(item => item.label.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q)) : cat.items }))
+    .filter(cat => cat.items.length > 0);
+  const title = (c) => c.charAt(0) + c.slice(1).toLowerCase();
 
   return (
-    <div className="p-4 space-y-4 bg-slate-50 min-h-[calc(100vh-48px)]">
+    <div className="space-y-4 p-3 sm:p-5 lg:p-6">
+      <style>{`
+        @keyframes mst-rise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+        .mst-in { animation: mst-rise .45s cubic-bezier(.2,.7,.2,1) backwards }
+        @media (prefers-reduced-motion: reduce) { .mst-in { animation: none } }
+      `}</style>
 
-      {/* ── Header row ── */}
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Back + Title */}
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <button
-            onClick={() => navigate('/')}
-            className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm"
-            title="Go Back to Dashboard"
-          >
-            <ArrowLeft className="w-4 h-4" />
+      {/* Header */}
+      <div className="mst-in flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3 sm:flex-none">
+          <button onClick={() => navigate('/app/dashboard')} title="Back to dashboard" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-[#173567] hover:bg-[#173567] hover:text-white">
+            <ArrowLeft className="h-4 w-4" />
           </button>
-          <div>
-            <h1 className="text-base font-bold text-slate-900 leading-none">Masters</h1>
-            <p className="text-[10px] text-slate-500 mt-0.5 leading-none">Manage all reference data and configuration</p>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><Database className="h-5 w-5" /></span>
+          <div className="min-w-0">
+            <h1 className="page-title">Masters</h1>
+            <p className="text-xs text-slate-500 sm:text-[13px]">Manage all reference data and configuration</p>
           </div>
         </div>
 
-        {/* Search – centred, grows */}
-        <div className="flex-1 min-w-[200px] flex justify-center">
+        <div className="order-3 flex w-full min-w-[220px] flex-1 justify-center sm:order-none sm:w-auto">
           <div className="relative w-full max-w-md">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder='Search masters... (e.g. "hotel", "agent")'
-              className="w-full bg-white border border-slate-200 rounded-md py-1.5 pl-8 pr-3 text-xs focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 shadow-sm transition-all"
-            />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder='Search masters… (e.g. "hotel", "agent")'
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-[13px] shadow-sm outline-none transition focus:border-[#0e8a85] focus:ring-2 focus:ring-[#0e8a85]/15" />
           </div>
         </div>
 
-        {/* View toggle */}
-        <div className="flex items-center gap-0 rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden flex-shrink-0">
-          <button
-            onClick={() => switchView('cards')}
-            title="Card view"
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold transition-all duration-150 rounded-l-[5px]
-              ${viewMode === 'cards'
-                ? 'bg-[#DFF2FE] text-[#0069a8] ring-1 ring-inset ring-blue-300'
-                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'}`}
-          >
-            <LayoutGrid className="w-3 h-3" />
-            <span className="hidden sm:inline text-[11px]">Cards</span>
-          </button>
-          <div className="w-px h-5 bg-slate-200" />
-          <button
-            onClick={() => switchView('rows')}
-            title="Row view"
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold transition-all duration-150 rounded-r-[5px]
-              ${viewMode === 'rows'
-                ? 'bg-[#DFF2FE] text-[#0069a8] ring-1 ring-inset ring-blue-300'
-                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'}`}
-          >
-            <List className="w-3 h-3" />
-            <span className="hidden sm:inline text-[11px]">Rows</span>
-          </button>
+        <div className="ml-auto flex items-center gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
+            <span className="inline-flex items-center gap-2 rounded-xl border border-[#0e8a85]/25 bg-[#0e8a85]/10 px-3 py-1.5 text-xs font-bold text-[#0b6f6b]"><Layers size={13} /><b className="text-sm font-extrabold text-slate-800">{totalMasters}</b>masters</span>
+            <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600"><Database size={13} /><b className="text-sm font-extrabold text-slate-800">{totalRecords.toLocaleString()}</b>records</span>
+          </div>
+          <div className="flex gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+            {[['cards', LayoutGrid, 'Cards'], ['rows', List, 'Rows']].map(([mode, Ic, label]) => (
+              <button key={mode} onClick={() => switchView(mode)} title={`${label} view`} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold transition-all ${viewMode === mode ? 'bg-[#173567] text-white shadow-sm' : 'text-slate-500 hover:bg-white hover:text-[#13234f]'}`}>
+                <Ic className="h-3.5 w-3.5" /><span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* ── Category sections ── */}
+      {/* Group tabs */}
+      <div className="mst-in flex max-w-full gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ animationDelay: '60ms' }}>
+        {[{ category: 'ALL', items: { length: totalMasters } }, ...categoriesWithCounts].map((cat) => {
+          const active = group === cat.category;
+          return (
+            <button key={cat.category} onClick={() => setGroup(cat.category)}
+              className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-bold transition-all ${active ? 'border-[#173567] bg-[#173567] text-white shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-[#0e8a85]/40 hover:text-[#13234f]'}`}>
+              {cat.category === 'ALL' ? 'All masters' : title(cat.category)}
+              <span className={`rounded-full px-1.5 py-px text-[10px] font-extrabold ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{cat.items.length}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Sections */}
       {countsLoading ? <div className="card"><PageLoader label="Loading master data…" minHeight="min-h-[420px]" /></div> : <div className="space-y-5">
-        {filtered.map(cat => (
-          <div key={cat.category}>
-            {/* Section heading */}
-            <div className="flex items-center gap-2 mb-2.5">
-              <div className={`h-4 w-1 rounded-full ${cat.dot}`} />
-              <h2 className={`text-[11px] font-bold tracking-widest uppercase ${cat.textColor}`}>
-                {cat.category}
-              </h2>
-              <span className={`ml-1 rounded-full px-2 py-px text-[10px] font-semibold ${cat.bg} ${cat.textColor}`}>
-                {cat.items.length}
-              </span>
-            </div>
-
-            {/* ── CARDS view ── */}
-            {viewMode === 'cards' && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-                {cat.items.map(item => (
-                  <button
-                    key={item.label}
-                    onClick={() => handleNavigate(item.path)}
-                    className="card p-4 text-left card-hover group"
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <div className={`w-8 h-8 rounded-lg ${cat.bg} border ${cat.borderColor} flex items-center justify-center`}>
-                        <item.icon className={`w-4 h-4 ${cat.textColor}`} />
-                      </div>
-                      <div className={`min-w-[24px] h-6 flex items-center justify-center text-[11px] font-bold ${cat.textColor} ${cat.bg} border ${cat.borderColor} px-1.5 rounded-full`}>
-                        {item.count}
-                      </div>
-                    </div>
-                    <div className="font-semibold text-slate-900 text-sm">{item.label}</div>
-                    <div className="text-xs text-slate-400 mt-0.5 truncate">{item.desc}</div>
-                    <div className="flex items-center gap-1 mt-2 text-xs text-slate-400 group-hover:text-blue-600 transition-colors">
-                      <span>Manage</span>
-                      <ChevronRight className="w-3 h-3" />
-                    </div>
-                  </button>
-                ))}
+        {filtered.map((cat, ci) => {
+          const records = cat.items.reduce((n, i) => n + Number(i.count || 0), 0);
+          return (
+            <section key={cat.category} className="mst-in" style={{ animationDelay: `${100 + ci * 60}ms` }}>
+              <div className="mb-2 flex items-center gap-2.5">
+                <h2 className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#13234f]">{cat.category}</h2>
+                <span className="rounded-full bg-slate-100 px-2 py-px text-[10px] font-extrabold text-slate-500">{cat.items.length}</span>
+                <span className="text-[11px] font-medium text-slate-400">{records.toLocaleString()} records</span>
+                <span className="h-px flex-1 bg-slate-200" />
               </div>
-            )}
 
-            {/* ── ROWS view ── */}
-            {viewMode === 'rows' && (
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm divide-y divide-slate-100">
-                {cat.items.map((item, idx) => (
-                  <button
-                    key={item.label}
-                    onClick={() => handleNavigate(item.path)}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-slate-50 group transition-colors"
-                  >
-                    {/* Icon */}
-                    <div className={`flex-shrink-0 w-7 h-7 rounded-lg ${cat.bg} border ${cat.borderColor} flex items-center justify-center`}>
-                      <item.icon className={`w-3.5 h-3.5 ${cat.textColor}`} />
-                    </div>
+              {viewMode === 'cards' && (
+                <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1600px]:grid-cols-5">
+                  {cat.items.map((item, i) => (
+                    <button key={item.label} onClick={() => handleNavigate(item.path)}
+                      className="mst-in group relative flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left shadow-[0_1px_2px_rgba(15,23,42,.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0e8a85]/50 hover:shadow-md"
+                      style={{ animationDelay: `${140 + ci * 60 + i * 20}ms` }}>
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#0e8a85]/10 text-[#0e8a85] transition-colors duration-200 group-hover:bg-[#0e8a85] group-hover:text-white"><item.icon className="h-[18px] w-[18px]" strokeWidth={2.1} /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13.5px] font-bold text-[#13234f]">{item.label}</span>
+                        <span className="block truncate text-[11.5px] text-slate-400" title={item.desc}>{item.desc}</span>
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-0.5">
+                        <span className="min-w-[26px] rounded-md bg-slate-100 px-1.5 py-0.5 text-center text-[11px] font-extrabold text-slate-700">{item.count}</span>
+                        <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[#0e8a85]" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
 
-                    {/* Index */}
-                    <span className="flex-shrink-0 w-5 text-[10px] font-bold text-slate-300 text-center">{idx + 1}</span>
-
-                    {/* Label */}
-                    <span className="flex-1 font-semibold text-slate-800 text-[13px] truncate">{item.label}</span>
-
-                    {/* Description */}
-                    <span className="hidden md:block flex-1 text-xs text-slate-400 truncate">{item.desc}</span>
-
-                    {/* Count badge */}
-                    <div className={`flex-shrink-0 min-w-[24px] h-6 flex items-center justify-center text-[10px] font-bold ${cat.textColor} ${cat.bg} border ${cat.borderColor} px-1.5 rounded-full`}>
-                      {item.count}
-                    </div>
-
-                    {/* Manage arrow */}
-                    <span className="flex-shrink-0 flex items-center gap-0.5 text-[11px] text-slate-400 group-hover:text-blue-600 transition-colors font-medium">
-                      Manage <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
+              {viewMode === 'rows' && (
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,.05)]">
+                  {cat.items.map((item, idx) => (
+                    <button key={item.label} onClick={() => handleNavigate(item.path)}
+                      className="mst-in group flex w-full items-center gap-3 border-b border-slate-100 px-4 py-2 text-left transition-colors last:border-b-0 hover:bg-[#0e8a85]/[0.04]" style={{ animationDelay: `${120 + idx * 25}ms` }}>
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#0e8a85]/10 text-[#0e8a85]"><item.icon className="h-4 w-4" strokeWidth={2.1} /></span>
+                      <span className="flex-1 truncate text-[13px] font-bold text-slate-800">{item.label}</span>
+                      <span className="hidden flex-1 truncate text-xs text-slate-400 md:block">{item.desc}</span>
+                      <span className="min-w-[28px] shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-center text-[11px] font-extrabold text-slate-700">{item.count}</span>
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-[#0e8a85]" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          );
+        })}
       </div>}
 
-      {filtered.length === 0 && (
-        <div className="py-12 text-center text-slate-400 text-sm">
-          No masters found for &quot;{search}&quot;
-        </div>
+      {!countsLoading && filtered.length === 0 && (
+        <div className="py-12 text-center text-sm text-slate-400">No masters found for &quot;{search}&quot;</div>
       )}
     </div>
   );

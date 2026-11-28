@@ -1,97 +1,51 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  FileText, ReceiptText, Package, Image as ImageIcon,
-  Zap, ChevronRight, Eye, Download, MoreHorizontal,
+  FileText, ReceiptText, Package, Image as ImageIcon, Sparkles, LayoutTemplate,
+  ChevronRight, Eye, Download, MoreHorizontal,
   Settings, Search, Clock, ArrowRight, Star
 } from 'lucide-react';
 import { apiClient } from '../../lib/api';
 import { formatDate } from '../../lib/date';
 
 const statusStyle = {
-  Generated: { bg: '#dcfce7', text: '#15803d' },
-  Sent: { bg: '#dbeafe', text: '#0b6f6b' },
-  Draft: { bg: '#f1f5f9', text: '#64748b' },
+  Generated: { bg: '#ecfdf5', text: '#047857', dot: '#10b981' },
+  Sent: { bg: '#e0f2fe', text: '#0369a1', dot: '#0ea5e9' },
+  Draft: { bg: '#f1f5f9', text: '#64748b', dot: '#94a3b8' },
+  Confirmed: { bg: '#ecfdf5', text: '#047857', dot: '#10b981' },
+  Accepted: { bg: '#ecfdf5', text: '#047857', dot: '#10b981' },
+  Revised: { bg: '#f5f3ff', text: '#6d28d9', dot: '#8b5cf6' },
+  'Follow-up': { bg: '#fffbeb', text: '#b45309', dot: '#f59e0b' },
+  Cancelled: { bg: '#fff1f2', text: '#be123c', dot: '#f43f5e' },
 };
-
 const typeStyle = {
-  Quotation: { bg: '#eff6ff', text: '#14a09a' },
-  Voucher: { bg: '#fef3c7', text: '#d97706' },
-  Package: { bg: '#f0fdf4', text: '#16a34a' },
+  Quotation: { c: '#0e8a85', icon: FileText },
+  Voucher: { c: '#f59e0b', icon: ReceiptText },
+  Package: { c: '#10b981', icon: Package },
 };
 
-/* ─── Tool cards data ─────────────────────────────────────────────────────── */
+/* ─── Tool cards ──────────────────────────────────────────────────────────── */
 const tools = [
-  {
-    id: 'quotation-pdf',
-    title: 'Create Quotation PDF',
-    desc: 'Generate professional PDF quotations with multiple options, templates and branding.',
-    btnLabel: 'Create Quotation',
-    btnColor: 'linear-gradient(135deg, #14a09a 0%, #0e8a85 100%)',
-    btnShadow: '0 4px 14px rgba(14,160,154,0.35)',
-    cardBg: '#eff6ff',
-    cardBorder: '#bfdbfe',
-    iconBg: '#14a09a',
-    icon: FileText,
-    path: '/quotations/new',
-    settingsPath: '/documents/pdf-template-settings',
-  },
-  {
-    id: 'voucher',
-    title: 'Create Voucher',
-    desc: 'Create combined vouchers with flight, hotel, transfer and sightseeing and day-wise itinerary.',
-    btnLabel: 'Create Voucher',
-    btnColor: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-    btnShadow: '0 4px 14px rgba(245,158,11,0.35)',
-    cardBg: '#fffbeb',
-    cardBorder: '#fde68a',
-    iconBg: '#f59e0b',
-    icon: ReceiptText,
-    path: '/bookings',
-    settingsPath: '/documents/voucher-template-settings',
-  },
-  {
-    id: 'packages',
-    title: 'Ready-Made Packages',
-    desc: 'Use pre-designed packages or create your own with pricing, itinerary and marketing content.',
-    btnLabel: 'Browse Packages',
-    btnColor: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-    btnShadow: '0 4px 14px rgba(16,185,129,0.35)',
-    cardBg: '#f0fdf4',
-    cardBorder: '#bbf7d0',
-    iconBg: '#10b981',
-    icon: Package,
-    path: '/documents/packages',
-    settingsPath: null,
-  },
-  {
-    id: 'flyer',
-    title: 'Package Flyer Maker',
-    desc: 'Create attractive flyers for agents and social media with ready templates.',
-    btnLabel: 'Create Flyer',
-    btnColor: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
-    btnShadow: '0 4px 14px rgba(139,92,246,0.35)',
-    cardBg: '#faf5ff',
-    cardBorder: '#ddd6fe',
-    iconBg: '#8b5cf6',
-    icon: ImageIcon,
-    path: '/documents/flyer',
-    settingsPath: null,
-  },
+  { id: 'quotation-pdf', title: 'Create Quotation PDF', tag: 'PDF', desc: 'Generate professional PDF quotations with multiple options, templates and branding.', btnLabel: 'Create Quotation', c: '#0e8a85', icon: FileText, path: '/app/quotations/new', settingsPath: '/documents/pdf-template-settings' },
+  { id: 'voucher', title: 'Create Voucher', tag: 'Voucher', desc: 'Create combined vouchers with flight, hotel, transfer and sightseeing and day-wise itinerary.', btnLabel: 'Create Voucher', c: '#f59e0b', icon: ReceiptText, path: '/app/bookings', settingsPath: '/documents/voucher-template-settings' },
+  { id: 'packages', title: 'Ready-Made Packages', tag: 'Library', desc: 'Use pre-designed packages or create your own with pricing, itinerary and marketing content.', btnLabel: 'Browse Packages', c: '#10b981', icon: Package, path: '/app/documents/packages', settingsPath: null },
+  { id: 'flyer', title: 'Package Flyer Maker', tag: 'Marketing', desc: 'Create attractive flyers for agents and social media with ready templates.', btnLabel: 'Create Flyer', c: '#8b5cf6', icon: ImageIcon, path: '/app/documents/flyer', settingsPath: null },
 ];
 
-/* ─── Quick Links ─────────────────────────────────────────────────────────── */
 const quickLinks = [
-  { label: 'Quotation Templates', sub: 'Manage PDF templates', icon: FileText, path: '/documents/pdf-template-settings' },
-  { label: 'Voucher Templates', sub: 'Manage voucher formats', icon: ReceiptText, path: '/documents/voucher-template-settings' },
-  { label: 'Ready-Made Packages', sub: 'Edit or create packages', icon: Package, path: '/documents/packages' },
-  { label: 'Image & Content Library', sub: 'Manage photos & content', icon: ImageIcon, path: '/documents/media-library' },
+  { label: 'Quotation Templates', sub: 'Manage PDF templates', icon: FileText, c: '#0e8a85', path: '/app/documents/pdf-template-settings' },
+  { label: 'Voucher Templates', sub: 'Manage voucher formats', icon: ReceiptText, c: '#f59e0b', path: '/app/documents/voucher-template-settings' },
+  { label: 'Ready-Made Packages', sub: 'Edit or create packages', icon: Package, c: '#10b981', path: '/app/documents/packages' },
+  { label: 'Image & Content Library', sub: 'Manage photos & content', icon: ImageIcon, c: '#8b5cf6', path: '/app/documents/media-library' },
 ];
+
+const FILTERS = ['All', 'Quotation', 'Voucher'];
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
 export default function Documents() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState('All');
   const [recentDocuments, setRecentDocuments] = useState([]);
   const [loadingDocuments, setLoadingDocuments] = useState(true);
 
@@ -104,11 +58,11 @@ export default function Documents() {
       if (!active) return;
       const quotations = (quotationResponse.data || []).map((quotation) => ({
         id: quotation.id, type: 'Quotation', title: quotation.destination || 'Travel quotation', clientAgent: quotation.guestName || quotation.agentName || '—',
-        createdOn: quotation.updatedAt || quotation.createdAt, status: quotation.status || 'Draft', path: `/quotations/${quotation.id}`,
+        createdOn: quotation.updatedAt || quotation.createdAt, status: quotation.status || 'Draft', path: `/app/quotations/${quotation.id}`,
       }));
       const vouchers = (bookingResponse.data || []).filter((booking) => booking.voucher?.generatedAt).map((booking) => ({
         id: booking.id, type: 'Voucher', title: booking.destination || 'Travel voucher', clientAgent: booking.guestName || booking.agentName || '—',
-        createdOn: booking.voucher.generatedAt || booking.updatedAt || booking.createdAt, status: 'Generated', path: `/bookings/${booking.id}/voucher`,
+        createdOn: booking.voucher.generatedAt || booking.updatedAt || booking.createdAt, status: 'Generated', path: `/app/bookings/${booking.id}/voucher`,
       }));
       setRecentDocuments([...quotations, ...vouchers].sort((a, b) => new Date(b.createdOn || 0) - new Date(a.createdOn || 0)).slice(0, 10));
     }).catch(() => { if (active) setRecentDocuments([]); })
@@ -116,231 +70,170 @@ export default function Documents() {
     return () => { active = false; };
   }, []);
 
-  const filtered = useMemo(() => recentDocuments.filter(d =>
-    !search || d.title.toLowerCase().includes(search.toLowerCase()) ||
-    d.id.toLowerCase().includes(search.toLowerCase()) ||
-    d.clientAgent.toLowerCase().includes(search.toLowerCase())
-  ), [recentDocuments, search]);
+  const counts = useMemo(() => ({
+    All: recentDocuments.length,
+    Quotation: recentDocuments.filter((d) => d.type === 'Quotation').length,
+    Voucher: recentDocuments.filter((d) => d.type === 'Voucher').length,
+  }), [recentDocuments]);
+
+  const filtered = useMemo(() => recentDocuments.filter((d) =>
+    (typeFilter === 'All' || d.type === typeFilter) && (
+      !search || d.title.toLowerCase().includes(search.toLowerCase()) ||
+      d.id.toLowerCase().includes(search.toLowerCase()) ||
+      d.clientAgent.toLowerCase().includes(search.toLowerCase()))
+  ), [recentDocuments, search, typeFilter]);
 
   return (
-    <div className="p-3 sm:p-5 lg:p-7" style={{ minHeight: '100%', background: '#f8fafc' }}>
+    <div className="space-y-5 p-3 sm:p-5 lg:p-6">
+      <style>{`
+        @keyframes tk-rise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+        .tk-in { animation: tk-rise .5s cubic-bezier(.2,.7,.2,1) backwards }
+        @media (prefers-reduced-motion: reduce) { .tk-in { animation: none } }
+      `}</style>
 
-      {/* ── Page Header ─────────────────────────────────────────────────── */}
-      <div className="mb-4 sm:mb-6">
-        <h1 className="text-lg sm:text-[22px]" style={{ fontSize: undefined, fontWeight: 800, color: '#0f172a', margin: 0, letterSpacing: '-0.3px' }}>
-          Sales Toolkit
-        </h1>
-        <p className="text-xs sm:text-[13px]" style={{ color: '#64748b', margin: '4px 0 0' }}>
-          Create professional quotations, vouchers and marketing materials for your Thailand travel packages.
-        </p>
-      </div>
-
-      {/* ── Tool Cards Grid ─────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 min-[520px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-7">
-        {tools.map(tool => {
-          const Icon = tool.icon;
-          return (
-            <ToolCard key={tool.id} tool={tool} Icon={Icon} onNavigate={navigate} />
-          );
-        })}
-      </div>
-
-      {/* ── Quick Links ─────────────────────────────────────────────────── */}
-      <div className="mb-5 sm:mb-7">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-          <Zap size={16} color="#f59e0b" fill="#f59e0b" />
-          <span style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>Quick Links</span>
-        </div>
-        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-          {quickLinks.map(link => {
-            const Icon = link.icon;
-            return (
-              <QuickLinkCard key={link.label} link={link} Icon={Icon} onNavigate={navigate} />
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── Recent Documents ─────────────────────────────────────────────── */}
-      <div style={{
-        background: 'white', border: '1.5px solid #e2e8f0',
-        borderRadius: 16, overflow: 'hidden',
-        boxShadow: '0 1px 6px rgba(0,0,0,0.05)',
-      }}>
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-5 sm:py-4" style={{ borderBottom: '1px solid #f1f5f9' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Clock size={16} color="#64748b" />
-            <span style={{ fontWeight: 700, fontSize: 14, color: '#0f172a' }}>Recent Documents</span>
+      {/* Header */}
+      <div className="tk-in flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><Sparkles className="h-5 w-5" /></span>
+          <div className="min-w-0">
+            <h1 className="page-title">Sales Toolkit</h1>
+            <p className="text-xs text-slate-500 sm:text-[13px]">Create professional quotations, vouchers and marketing materials for your Thailand travel packages.</p>
           </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="relative flex-1 sm:flex-none">
-              <Search size={14} color="#94a3b8" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-              <input
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search documents..."
-                style={{
-                  paddingLeft: 32, paddingRight: 12, paddingTop: 7, paddingBottom: 7,
-                  border: '1.5px solid #e2e8f0', borderRadius: 9,
-                  fontSize: 13, outline: 'none', background: '#f8fafc', color: '#0f172a', width: '100%',
-                }}
-                className="sm:!w-[200px]"
-              />
+        </div>
+        <div className="hidden items-center gap-2 md:flex">
+          {[['Quotations', counts.Quotation, '#0e8a85'], ['Vouchers', counts.Voucher, '#f59e0b']].map(([label, n, c]) => (
+            <span key={label} className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold" style={{ background: `${c}10`, borderColor: `${c}33`, color: c }}>
+              <b className="text-base font-extrabold text-slate-800">{n}</b>{label}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Tool cards */}
+      <div className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 xl:grid-cols-4 sm:gap-4">
+        {tools.map((tool, i) => <ToolCard key={tool.id} tool={tool} index={i} onNavigate={navigate} />)}
+      </div>
+
+      {/* Quick links */}
+      <section className="tk-in" style={{ animationDelay: '260ms' }}>
+        <div className="mb-2.5 flex items-center gap-2.5">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#0e8a85]/10 text-[#0e8a85]"><LayoutTemplate size={14} strokeWidth={2.3} /></span>
+          <h2 className="text-[14px] font-extrabold text-[#13234f]">Quick links</h2>
+        </div>
+        <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-4">
+          {quickLinks.map((link) => <QuickLinkCard key={link.label} link={link} onNavigate={navigate} />)}
+        </div>
+      </section>
+
+      {/* Recent documents */}
+      <section className="tk-in overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,.05)]" style={{ animationDelay: '340ms' }}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#0e8a85]/10 text-[#0e8a85]"><Clock size={15} strokeWidth={2.2} /></span>
+              <h2 className="text-[14px] font-extrabold text-[#13234f]">Recent documents</h2>
             </div>
-            <button
-              style={{ fontSize: 13, fontWeight: 600, color: '#14a09a', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px' }}
-            >
-              View All
-            </button>
+            <div className="flex gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+              {FILTERS.map((f) => (
+                <button key={f} type="button" onClick={() => setTypeFilter(f)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold transition-all ${typeFilter === f ? 'bg-[#173567] text-white shadow-sm' : 'text-slate-500 hover:bg-white hover:text-[#13234f]'}`}>
+                  {f === 'All' ? 'All' : `${f}s`}
+                  <span className={`rounded-full px-1.5 py-px text-[10px] font-extrabold ${typeFilter === f ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-500'}`}>{counts[f]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="relative w-full sm:w-[240px]">
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search documents…" className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-[13px] text-slate-800 outline-none transition focus:border-[#0e8a85] focus:bg-white focus:ring-2 focus:ring-[#0e8a85]/15" />
           </div>
         </div>
-        <div className="md:hidden divide-y divide-slate-100">
+
+        {/* mobile list */}
+        <div className="divide-y divide-slate-100 md:hidden">
           {loadingDocuments && <div className="px-4 py-8 text-center text-[13px] text-slate-400">Loading recent documents…</div>}
           {!loadingDocuments && !filtered.length && <div className="px-4 py-8 text-center text-[13px] text-slate-400">No quotation or generated voucher documents found.</div>}
           {filtered.map((doc) => {
-            const ts = typeStyle[doc.type] || { bg: '#f1f5f9', text: '#64748b' };
-            const ss = statusStyle[doc.status] || { bg: '#f1f5f9', text: '#64748b' };
+            const ts = typeStyle[doc.type] || typeStyle.Quotation; const ss = statusStyle[doc.status] || statusStyle.Draft;
             return (
-              <button key={`m-${doc.type}-${doc.id}`} type="button" onClick={() => navigate(doc.path)} className="w-full text-left px-3 py-2.5 active:bg-slate-50 flex items-start gap-2">
+              <button key={`m-${doc.type}-${doc.id}`} type="button" onClick={() => navigate(doc.path)} className="flex w-full items-start gap-3 px-3 py-3 text-left active:bg-slate-50">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg" style={{ background: `${ts.c}1a`, color: ts.c }}><ts.icon size={16} /></span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span style={{ padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, background: ts.bg, color: ts.text }}>{doc.type}</span>
-                    <span style={{ padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, background: ss.bg, color: ss.text }}>{doc.status}</span>
-                  </div>
-                  <div className="truncate text-[13px] font-semibold text-slate-900">{doc.title}</div>
+                  <div className="truncate text-[13px] font-bold text-slate-800">{doc.title}</div>
                   <div className="truncate text-[11px] text-slate-500">{doc.clientAgent} · {formatDate(doc.createdOn)}</div>
-                  <div className="truncate font-mono text-[10px] text-slate-400">{doc.id}</div>
+                  <div className="mt-1 flex items-center gap-2"><span className="font-mono text-[10px] text-slate-400">{doc.id}</span><span className="inline-flex items-center gap-1 rounded-full px-2 py-px text-[10px] font-bold" style={{ background: ss.bg, color: ss.text }}><i className="h-1.5 w-1.5 rounded-full" style={{ background: ss.dot }} />{doc.status}</span></div>
                 </div>
-                <ChevronRight size={14} color="#94a3b8" className="mt-1 shrink-0" />
+                <ChevronRight size={14} className="mt-2 shrink-0 text-slate-400" />
               </button>
             );
           })}
         </div>
-        <div className="hidden md:block overflow-x-auto">
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: '#f8fafc' }}>
-              {['Type', 'Title', 'Client / Agent', 'Created On', 'Status', 'Action'].map(h => (
-                <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase', borderBottom: '1px solid #f1f5f9' }}>
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((doc, i) => {
-              const ts = typeStyle[doc.type] || { bg: '#f1f5f9', text: '#64748b' };
-              const ss = statusStyle[doc.status] || { bg: '#f1f5f9', text: '#64748b' };
-              return (
-                <tr key={`${doc.type}-${doc.id}`} style={{ borderBottom: i < filtered.length - 1 ? '1px solid #f8fafc' : 'none', cursor: 'pointer' }} onClick={() => navigate(doc.path)}
-                  onMouseEnter={e => e.currentTarget.style.background = '#f8fafc'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                >
-                  <td style={{ padding: '12px 16px' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, background: ts.bg, color: ts.text }}>{doc.type}</span>
-                  </td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>{doc.title}</div>
-                    <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 1, fontFamily: 'monospace' }}>{doc.id}</div>
-                  </td>
-                  <td style={{ padding: '12px 16px', fontSize: 13, color: '#374151' }}>{doc.clientAgent}</td>
-                  <td style={{ padding: '12px 16px', fontSize: 13, color: '#64748b' }}>{formatDate(doc.createdOn)}</td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, background: ss.bg, color: ss.text }}>{doc.status}</span>
-                  </td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <div style={{ display: 'flex', gap: 4 }}>
-                      {[{ Icon: Eye, title: 'View' }, { Icon: Download, title: 'Download' }, { Icon: MoreHorizontal, title: 'More' }].map(({ Icon: Ic, title }) => (
-                        <button key={title} title={title} onClick={(event) => { event.stopPropagation(); navigate(doc.path); }} style={{ padding: 6, borderRadius: 7, border: 'none', background: '#f1f5f9', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-                          <Ic size={14} color="#64748b" />
-                        </button>
-                      ))}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}{!loadingDocuments && !filtered.length && <tr><td colSpan="6" style={{ padding: '32px 16px', textAlign: 'center', fontSize: 13, color: '#94a3b8' }}>No quotation or generated voucher documents found.</td></tr>}{loadingDocuments && <tr><td colSpan="6" style={{ padding: '32px 16px', textAlign: 'center', fontSize: 13, color: '#94a3b8' }}>Loading recent documents…</td></tr>}
-          </tbody>
-        </table>
+
+        {/* desktop table */}
+        <div className="hidden overflow-x-auto md:block">
+          <table className="acct-table w-full">
+            <thead className="bg-[#173567]">
+              <tr>{['Type', 'Title', 'Client / Agent', 'Created on', 'Status', 'Action'].map((h) => <th key={h} className="table-header">{h}</th>)}</tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.map((doc) => {
+                const ts = typeStyle[doc.type] || typeStyle.Quotation; const ss = statusStyle[doc.status] || statusStyle.Draft;
+                return (
+                  <tr key={`${doc.type}-${doc.id}`} className="table-row group cursor-pointer" onClick={() => navigate(doc.path)}>
+                    <td className="table-cell">
+                      <span className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1 text-[11px] font-bold" style={{ background: `${ts.c}14`, color: ts.c }}><ts.icon size={13} strokeWidth={2.3} />{doc.type}</span>
+                    </td>
+                    <td className="table-cell"><div className="text-[13px] font-bold text-slate-800">{doc.title}</div><div className="mt-0.5 font-mono text-[11px] text-slate-400">{doc.id}</div></td>
+                    <td className="table-cell text-[13px] text-slate-600">{doc.clientAgent}</td>
+                    <td className="table-cell whitespace-nowrap text-[13px] text-slate-500">{formatDate(doc.createdOn)}</td>
+                    <td className="table-cell"><span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold" style={{ background: ss.bg, color: ss.text }}><i className="h-1.5 w-1.5 rounded-full" style={{ background: ss.dot }} />{doc.status}</span></td>
+                    <td className="table-cell">
+                      <div className="flex gap-1.5">
+                        {[{ Icon: Eye, title: 'View' }, { Icon: Download, title: 'Download' }, { Icon: MoreHorizontal, title: 'More' }].map(({ Icon: Ic, title }) => (
+                          <button key={title} title={title} onClick={(event) => { event.stopPropagation(); navigate(doc.path); }} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#0e8a85]/40 hover:bg-[#0e8a85]/5 hover:text-[#0e8a85]">
+                            <Ic size={14} />
+                          </button>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {!loadingDocuments && !filtered.length && <tr className="no-row-anim"><td colSpan="6" className="px-4 py-10 text-center text-[13px] text-slate-400">No quotation or generated voucher documents found.</td></tr>}
+              {loadingDocuments && <tr className="no-row-anim"><td colSpan="6" className="px-4 py-10 text-center text-[13px] text-slate-400">Loading recent documents…</td></tr>}
+            </tbody>
+          </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
 
-/* ─── Tool Card ─────────────────────────────────────────────────────────── */
-function ToolCard({ tool, Icon, onNavigate }) {
-  const [hovered, setHovered] = React.useState(false);
+/* ─── Tool card ─────────────────────────────────────────────────────────── */
+function ToolCard({ tool, index, onNavigate }) {
+  const { c } = tool; const Icon = tool.icon;
   return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        background: 'white',
-        border: `1.5px solid ${hovered ? tool.iconBg + '60' : tool.cardBorder}`,
-        borderRadius: 16,
-        padding: '14px 14px 16px',
-        display: 'flex',
-        flexDirection: 'column',
-        boxShadow: hovered ? '0 8px 32px rgba(0,0,0,0.12)' : '0 1px 8px rgba(0,0,0,0.06)',
-        transform: hovered ? 'translateY(-2px)' : 'none',
-        transition: 'all 0.2s',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Illustration area */}
-      <div className="hidden min-[520px]:flex h-[110px] xl:h-[120px] items-center justify-center mb-3" style={{ borderRadius: 10, background: tool.cardBg, border: `1px solid ${tool.cardBorder}`, overflow: 'hidden' }}>
-        <ToolPreview id={tool.id} iconBg={tool.iconBg} />
+    <div className="tk-in group relative flex flex-col overflow-hidden rounded-2xl border p-3.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+      style={{ background: `linear-gradient(180deg, ${c}10, ${c}06)`, borderColor: `${c}33`, animationDelay: `${60 + index * 70}ms`, '--tc': c }}>
+      <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-60 blur-2xl transition-opacity duration-500 group-hover:opacity-100" style={{ background: `${c}26` }} />
+      <div className="relative hidden h-[116px] items-center justify-center overflow-hidden rounded-xl border bg-white/70 min-[560px]:flex" style={{ borderColor: `${c}26`, backgroundImage: `radial-gradient(${c}1f 1px, transparent 1px)`, backgroundSize: '12px 12px' }}>
+        <div className="transition-transform duration-500 group-hover:scale-110"><ToolPreview id={tool.id} iconBg={c} /></div>
       </div>
-
-      {/* Icon badge */}
-      <div className="flex items-center gap-2.5 mb-2 min-[520px]:block">
-      <div className="min-[520px]:mb-2.5" style={{ width: 36, height: 36, borderRadius: '50%', background: tool.iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 12px ${tool.iconBg}55`, flexShrink: 0 }}>
-        <Icon size={18} color="white" />
+      <div className="relative mt-3 flex items-center gap-2.5">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ background: `${c}22`, color: c }}><Icon size={18} strokeWidth={2.2} /></span>
+        <div className="min-w-0">
+          <h3 className="truncate text-[15px] font-extrabold text-[#13234f]">{tool.title}</h3>
+          <span className="inline-block rounded-md px-1.5 py-px text-[9px] font-bold uppercase tracking-wide" style={{ background: `${c}1c`, color: c }}>{tool.tag}</span>
+        </div>
       </div>
-
-      <div style={{ fontWeight: 800, fontSize: 15, color: '#0f172a' }} className="min-[520px]:mb-1.5">{tool.title}</div>
-      </div>
-      <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.5, marginBottom: 12, flex: 1 }}>{tool.desc}</div>
-
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button
-          onClick={() => onNavigate(tool.path)}
-          style={{
-            flex: 1,
-            background: tool.btnColor,
-            boxShadow: tool.btnShadow,
-            color: 'white',
-            border: 'none',
-            borderRadius: 9,
-            padding: '9px 14px',
-            fontSize: 13,
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-          }}
-        >
-          {tool.btnLabel} <ArrowRight size={14} />
+      <p className="relative mb-3.5 mt-2 flex-1 text-[12px] leading-relaxed text-slate-500">{tool.desc}</p>
+      <div className="relative flex gap-2">
+        <button onClick={() => onNavigate(tool.path)} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl text-[13px] font-bold text-white shadow-md transition-all hover:-translate-y-px hover:shadow-lg"
+          style={{ background: `linear-gradient(135deg, ${c}, ${c}cc)`, boxShadow: `0 6px 16px ${c}40` }}>
+          {tool.btnLabel}<ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
         </button>
         {tool.settingsPath && (
-          <button
-            onClick={() => onNavigate(tool.settingsPath)}
-            title="Template Settings"
-            style={{
-              width: 36, height: 36, borderRadius: 9,
-              border: `1.5px solid ${tool.cardBorder}`,
-              background: hovered ? tool.cardBg : 'white',
-              cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              transition: 'background 0.15s',
-              flexShrink: 0,
-            }}
-          >
-            <Settings size={14} color="#64748b" />
+          <button onClick={() => onNavigate(tool.settingsPath)} title="Template settings" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border bg-white text-slate-500 transition hover:bg-slate-50" style={{ borderColor: `${c}40` }}>
+            <Settings size={14} />
           </button>
         )}
       </div>
@@ -348,37 +241,18 @@ function ToolCard({ tool, Icon, onNavigate }) {
   );
 }
 
-/* ─── Quick Link Card ──────────────────────────────────────────────────── */
-function QuickLinkCard({ link, Icon, onNavigate }) {
-  const [hovered, setHovered] = React.useState(false);
+/* ─── Quick link card ───────────────────────────────────────────────────── */
+function QuickLinkCard({ link, onNavigate }) {
+  const Icon = link.icon; const { c } = link;
   return (
-    <button
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onClick={() => onNavigate(link.path)}
-      style={{
-        background: 'white',
-        border: `1.5px solid ${hovered ? '#14a09a' : '#e2e8f0'}`,
-        borderRadius: 12,
-        padding: '12px 14px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        cursor: 'pointer',
-        textAlign: 'left',
-        boxShadow: hovered ? '0 4px 16px rgba(14,160,154,0.12)' : '0 1px 4px rgba(0,0,0,0.04)',
-        transition: 'all 0.15s',
-        width: '100%',
-      }}
-    >
-      <div style={{ width: 36, height: 36, borderRadius: 9, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <Icon size={16} color="#14a09a" />
+    <button onClick={() => onNavigate(link.path)} className="group flex w-full items-center gap-3 rounded-xl border bg-white px-3.5 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      style={{ borderColor: '#e2e8f0' }} onMouseEnter={(e) => { e.currentTarget.style.borderColor = `${c}66`; }} onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; }}>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-transform duration-300 group-hover:scale-105" style={{ background: `${c}18`, color: c }}><Icon size={16} strokeWidth={2.2} /></span>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[13px] font-bold text-slate-800">{link.label}</div>
+        <div className="mt-0.5 text-[11px] text-slate-400">{link.sub}</div>
       </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{link.label}</div>
-        <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>{link.sub}</div>
-      </div>
-      <ChevronRight size={14} color="#94a3b8" />
+      <span className="grid h-6 w-6 place-items-center rounded-full bg-slate-50 text-slate-400 transition-all group-hover:translate-x-0.5 group-hover:bg-white" style={{}}><ChevronRight size={13} /></span>
     </button>
   );
 }
@@ -388,17 +262,17 @@ function ToolPreview({ id, iconBg }) {
   if (id === 'quotation-pdf') {
     return (
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ position: 'absolute', width: 68, height: 90, background: 'white', border: '1px solid #bfdbfe', borderRadius: 6, transform: 'rotate(-5deg) translate(-8px, 4px)', boxShadow: '0 2px 8px rgba(14,160,154,0.1)' }}>
-          <div style={{ margin: '6px 5px 3px', height: 6, background: '#dbeafe', borderRadius: 2 }} />
-          {[1,2,3,4].map(i => <div key={i} style={{ margin: '2px 5px', height: 3, background: '#e0f2fe', borderRadius: 1, width: i % 3 === 0 ? '60%' : '90%' }} />)}
+        <div style={{ position: 'absolute', width: 68, height: 90, background: 'white', border: '1px solid #b8e3e0', borderRadius: 6, transform: 'rotate(-5deg) translate(-8px, 4px)', boxShadow: '0 2px 8px rgba(14,160,154,0.1)' }}>
+          <div style={{ margin: '6px 5px 3px', height: 6, background: '#d3efed', borderRadius: 2 }} />
+          {[1,2,3,4].map(i => <div key={i} style={{ margin: '2px 5px', height: 3, background: '#e6f6f5', borderRadius: 1, width: i % 3 === 0 ? '60%' : '90%' }} />)}
         </div>
         <div style={{ position: 'relative', width: 70, height: 92, background: 'white', border: '1.5px solid #14a09a', borderRadius: 7, boxShadow: '0 4px 16px rgba(14,160,154,0.2)' }}>
           <div style={{ height: 18, background: 'linear-gradient(135deg, #14a09a, #0b6f6b)', margin: 5, borderRadius: 4 }} />
-          <div style={{ margin: '4px 5px 2px', height: 5, background: '#bfdbfe', borderRadius: 2 }} />
-          <div style={{ margin: '2px 5px', height: 3, background: '#dbeafe', borderRadius: 1, width: '75%' }} />
-          <div style={{ margin: '4px 5px 2px', height: 4, background: '#60a5fa', borderRadius: 2, width: '55%' }} />
-          {[1,2,3].map(i => <div key={i} style={{ margin: '2px 5px', height: 3, background: '#e0f2fe', borderRadius: 1, width: i === 2 ? '60%' : '90%' }} />)}
-          <div style={{ position: 'absolute', bottom: 5, right: 5, fontSize: 7, fontWeight: 700, color: '#14a09a', background: '#dbeafe', padding: '1px 4px', borderRadius: 3 }}>PDF</div>
+          <div style={{ margin: '4px 5px 2px', height: 5, background: '#b8e3e0', borderRadius: 2 }} />
+          <div style={{ margin: '2px 5px', height: 3, background: '#d3efed', borderRadius: 1, width: '75%' }} />
+          <div style={{ margin: '4px 5px 2px', height: 4, background: '#5fc5bf', borderRadius: 2, width: '55%' }} />
+          {[1,2,3].map(i => <div key={i} style={{ margin: '2px 5px', height: 3, background: '#e6f6f5', borderRadius: 1, width: i === 2 ? '60%' : '90%' }} />)}
+          <div style={{ position: 'absolute', bottom: 5, right: 5, fontSize: 7, fontWeight: 700, color: '#14a09a', background: '#d3efed', padding: '1px 4px', borderRadius: 3 }}>PDF</div>
         </div>
       </div>
     );

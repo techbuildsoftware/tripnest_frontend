@@ -124,7 +124,7 @@ export default function SupplierReportModal({ supplier, ledger, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/65 p-2 sm:p-4 backdrop-blur-sm transition-all"
+      className="as-drawer as-drawer-wide fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/65 p-2 sm:p-4 backdrop-blur-sm transition-all"
       onMouseDown={onClose}
     >
       <div

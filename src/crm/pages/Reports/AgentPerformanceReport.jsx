@@ -1,3 +1,4 @@
+import StatTile from '../../components/ui/StatTile';
 import React, { useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -39,19 +40,10 @@ function FilterSelect({ label, options, defaultValue, value, onChange, className
   );
 }
 
-function StatCard({ icon, iconBg = 'bg-blue-50 text-blue-600 border border-blue-100', cardBorder = 'border-blue-100/80', label, value, subText }) {
-  return (
-    <div className={`card p-2.5 sm:p-3.5 bg-white border ${cardBorder} shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md`}>
-      <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center ${iconBg} flex-shrink-0`}>
-        {icon}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">{label}</div>
-        <div className="text-lg font-black text-slate-900 leading-tight truncate">{value}</div>
-        <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">{subText}</div>
-      </div>
-    </div>
-  );
+const STAT_HEX = {blue:'#0ea5e9',rose:'#f43f5e',emerald:'#10b981',amber:'#f59e0b',purple:'#8b5cf6',indigo:'#6366f1',orange:'#f97316',teal:'#0e8a85',red:'#ef4444',cyan:'#06b6d4',sky:'#0ea5e9',violet:'#8b5cf6',green:'#16a34a',pink:'#ec4899'};
+function StatCard({ icon, iconBg = 'bg-blue-50 text-blue-600', cardBorder = 'border-blue-100/80', label, value, subText }) {
+  const name = ((String(iconBg).match(/(?:bg|text)-(\w+)-\d+/) || [])[1]) || ((String(cardBorder).match(/border-(\w+)-/) || [])[1]) || 'teal';
+  return <StatTile label={label} value={value} sub={subText} icon={() => icon} tone={STAT_HEX[name] || '#0e8a85'} />;
 }
 
 const LineTooltip = ({ active, payload, label, metric = 'Revenue' }) => {
@@ -271,7 +263,7 @@ export default function AgentPerformanceReport() {
   };
 
   return (
-    <div className="p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen bg-[#F8FAFC]">
+    <div className="report-page p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen">
 
       {/* Header */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -284,11 +276,11 @@ export default function AgentPerformanceReport() {
             <ArrowLeft size={15} className="text-slate-600" />
           </button>
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+            <div className="h-10 w-10 rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 flex items-center justify-center text-[#0e8a85]">
               <Users size={17} />
             </div>
             <div>
-              <h1 className="text-[17px] font-bold text-slate-900 leading-tight">{audienceLabel} Performance Report</h1>
+              <h1 className="page-title leading-tight">{audienceLabel} Performance Report</h1>
               <p className="text-[11px] text-slate-500 leading-tight">Agent-wise revenue, conversion volume and profitability performance</p>
             </div>
           </div>
@@ -339,7 +331,7 @@ export default function AgentPerformanceReport() {
             <button
               onClick={generate}
               disabled={loading}
-              className="flex items-center gap-1.5 px-3.5 h-8 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg text-[11.5px] font-semibold transition-colors whitespace-nowrap shadow-sm"
+              className="flex items-center gap-1.5 px-3.5 h-8 btn-primary disabled:opacity-60 text-white rounded-lg text-[11.5px] font-semibold transition-colors whitespace-nowrap shadow-sm"
             >
               <Search size={12} /> {loading ? 'Loading...' : 'Generate Report'}
             </button>
@@ -612,7 +604,7 @@ export default function AgentPerformanceReport() {
               <YAxis tick={{ fontSize: 9.5, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <Tooltip contentStyle={{ borderRadius: '8px', fontSize: '11px' }} />
               <Bar dataKey="bookings" name="Bookings" fill="#10B981" radius={[3, 3, 0, 0]} barSize={12} />
-              <Bar dataKey="pax" name="Pax" fill="#3B82F6" radius={[3, 3, 0, 0]} barSize={12} />
+              <Bar dataKey="pax" name="Pax" fill="#0e8a85" radius={[3, 3, 0, 0]} barSize={12} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -658,7 +650,7 @@ export default function AgentPerformanceReport() {
               <Tooltip formatter={(v) => `THB ${Number(v).toLocaleString()}`} contentStyle={{ borderRadius: '8px', fontSize: '11px' }} />
               <Bar dataKey="profit" name="Net Profit" fill="#0e8a85" radius={[3, 3, 0, 0]} barSize={16}>
                 {agentProfitMatrix.map((_, i) => (
-                  <Cell key={i} fill={i === 0 ? '#1D4ED8' : '#60A5FA'} />
+                  <Cell key={i} fill={i === 0 ? '#1D4ED8' : '#5fc5bf'} />
                 ))}
               </Bar>
             </BarChart>
@@ -702,7 +694,7 @@ export default function AgentPerformanceReport() {
         </div>
         <div className="overflow-x-auto max-h-[500px]">
           <table className="w-full">
-            <thead className="bg-[#F1F5F9] sticky top-0 z-20 shadow-sm">
+            <thead className="bg-[#173567] sticky top-0 z-20 shadow-sm">
               <tr>
                 {[
                   { key: 'sno', label: 'Rank', align: 'text-center' },
@@ -731,7 +723,7 @@ export default function AgentPerformanceReport() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {sortedTableData.map((row, idx) => (
-                <tr key={row.name} className={`hover:bg-blue-50/50 transition-colors ${idx % 2 === 1 ? 'bg-slate-50/30' : ''}`}>
+                <tr key={row.name} className={`hover:bg-[#0e8a85]/[0.05] transition-colors ${idx % 2 === 1 ? 'bg-slate-50/30' : ''}`}>
                   <td className="px-3 py-2 text-center">
                     {row.sno === 1 ? (
                       <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold border border-amber-200">#1</span>

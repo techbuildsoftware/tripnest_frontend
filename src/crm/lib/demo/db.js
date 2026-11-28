@@ -136,4 +136,4 @@ export async function resetDemoData() {
   return db;
 }
 
-if (typeof window !== 'undefined') window.__resetDemoData = async () => { await resetDemoData(); window.location.href = '/crm/login'; };
+if (typeof window !== 'undefined') window.__resetDemoData = async () => { await resetDemoData(); window.location.href = '/login'; };

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Edit, Plus, Search, Tag, Trash2, ArrowLeft, Eye, Calendar, Hash } from "lucide-react";
 import toast from "react-hot-toast";
-import Modal from "../../components/ui/Modal";
+import Modal from '../../components/ui/Drawer';
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import { apiClient } from "../../lib/api";
 import SearchableSelect from "../../components/ui/SearchableSelect";
@@ -135,11 +135,11 @@ export default function SalesMasterList({ type }) {
     <div className="p-6 space-y-5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-2 flex-shrink-0">
-          <button onClick={() => navigate("/masters")} className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
+          <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-base font-bold text-slate-900 leading-none">{title}</h1>
+            <h1 className="page-title leading-tight">{title}</h1>
             <p className="text-[10px] text-slate-500 mt-0.5 leading-none">{loading ? "Loading records..." : `${items.length} ${items.length === 1 ? "record" : "records"}`} · {hint}</p>
           </div>
         </div>
@@ -252,7 +252,7 @@ export default function SalesMasterList({ type }) {
 
       <Modal isOpen={isOpen} onClose={close} title={`${editing ? "Edit" : "Add"} ${title}`} size={type === "query-types" ? "lg" : "md"}
         footer={<><button className="btn-secondary py-1 text-sm" onClick={close}>Cancel</button><button className="btn-primary py-1 text-sm flex-shrink-0" onClick={save}>Save {title}</button></>}>
-        <div className="bg-white -mx-6 -my-4 p-4">
+        <div className="bg-white -mx-5 -my-4 p-4">
           <div className={`grid gap-3 grid-cols-1 ${["query-types","room-types","markup-categories"].includes(type) ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
             <label>
               <span className="form-label text-[10px]">Name *</span>

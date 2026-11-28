@@ -1,3 +1,4 @@
+import StatTile from '../../components/ui/StatTile';
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -34,7 +35,7 @@ const fmtShort = (n) => {
   return n;
 };
 
-const CHART_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#64748B'];
+const CHART_COLORS = ['#0e8a85', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#64748B'];
 
 function Select({ label, value, onChange, options, className = '' }) {
   return (
@@ -405,7 +406,7 @@ export default function OperationalReport({ type }) {
   }, [type, model?.rows, summary?.destinations]);
 
   return (
-    <div className="min-h-screen space-y-3 sm:space-y-4 bg-[#F8FAFC] p-3 sm:p-5">
+    <div className="report-page min-h-screen space-y-3 sm:space-y-4 p-3 sm:p-5">
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -413,7 +414,7 @@ export default function OperationalReport({ type }) {
             <ArrowLeft size={15} />
           </button>
           <div>
-            <h1 className="text-[17px] font-bold text-slate-900 leading-tight">{config.title}</h1>
+            <h1 className="page-title leading-tight">{config.title}</h1>
             <p className="text-[11px] text-slate-500 leading-tight">{config.description}</p>
           </div>
         </div>
@@ -480,16 +481,7 @@ export default function OperationalReport({ type }) {
           const meta = getKpiMeta(label);
           const Icon = meta.icon;
           return (
-            <div key={label} className={`card p-2.5 sm:p-3.5 bg-white border ${meta.cardBorder} shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md`}>
-              <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center ${meta.iconBg} flex-shrink-0`}>
-                <Icon size={20} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">{label}</div>
-                <div className="text-lg font-black text-slate-900 leading-tight truncate">{value}</div>
-                <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">{meta.sub}</div>
-              </div>
-            </div>
+            <StatTile key={label} label={label} value={value} sub={meta.sub} icon={Icon} tone={({blue:'#0ea5e9',rose:'#f43f5e',emerald:'#10b981',amber:'#f59e0b',purple:'#8b5cf6',indigo:'#6366f1',orange:'#f97316',teal:'#0e8a85',red:'#ef4444',cyan:'#06b6d4',sky:'#0ea5e9',violet:'#8b5cf6',green:'#16a34a',pink:'#ec4899'})[((String(meta.iconBg).match(/bg-(\w+)-\d+/) || [])[1])] || '#0e8a85'} />
           );
         })}
       </div>
@@ -509,15 +501,15 @@ export default function OperationalReport({ type }) {
             <AreaChart data={timelineChartData} margin={{ top: 10, right: 10, bottom: 0, left: -10 }}>
               <defs>
                 <linearGradient id="opTrend" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="#3B82F6" stopOpacity={0}/>
+                  <stop offset="5%" stopColor="#0e8a85" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#0e8a85" stopOpacity={0}/>
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
               <XAxis dataKey="label" tick={{ fontSize: 9.5, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={fmtShort} tick={{ fontSize: 9.5, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <RechartsTooltip formatter={(v) => `THB ${Number(v).toLocaleString()}`} contentStyle={{ borderRadius: '8px', fontSize: '11px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }} />
-              <Area type="monotone" dataKey="val1" name="Volume" stroke="#3B82F6" strokeWidth={2.5} fill="url(#opTrend)" dot={{ r: 3, fill: '#3B82F6' }} activeDot={{ r: 5 }} />
+              <Area type="monotone" dataKey="val1" name="Volume" stroke="#0e8a85" strokeWidth={2.5} fill="url(#opTrend)" dot={{ r: 3, fill: '#0e8a85' }} activeDot={{ r: 5 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -634,14 +626,14 @@ export default function OperationalReport({ type }) {
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left">
-            <thead className="bg-[#F1F5F9] sticky top-0 z-20 shadow-sm">
+            <thead className="bg-[#173567] sticky top-0 z-20 shadow-sm">
               <tr>
                 {model.columns.map(([label]) => (
-                  <th key={label} className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200">
+                  <th key={label} className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-white bg-[#173567] border-b border-white/10">
                     {label}
                   </th>
                 ))}
-                {type === 'supplier' && <th className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200">View</th>}
+                {type === 'supplier' && <th className="whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-white bg-[#173567] border-b border-white/10">View</th>}
               </tr>
             </thead>
             <tbody>
@@ -660,7 +652,7 @@ export default function OperationalReport({ type }) {
                   ))}
                   {type === 'supplier' && (
                     <td className="px-4 py-3">
-                      <button onClick={() => setSelectedSupplier(row.supplier)} className="btn-secondary inline-flex h-8 items-center gap-1.5 px-2.5 text-xs text-blue-700 hover:border-blue-300 hover:bg-blue-50">
+                      <button onClick={() => setSelectedSupplier(row.supplier)} className="btn-secondary inline-flex h-8 items-center gap-1.5 px-2.5 text-xs text-blue-700 hover:border-blue-300 hover:bg-[#0e8a85]/[0.05]">
                         <Eye size={13} /> View
                       </button>
                     </td>

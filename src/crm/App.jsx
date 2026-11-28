@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AppProvider } from './context/AppContext';
@@ -6,7 +6,6 @@ import { AuthProvider } from './context/AuthContext';
 import { TimezoneProvider } from './context/TimezoneContext';
 import AppShell from './components/layout/AppShell';
 import ProtectedRoute from './components/auth/ProtectedRoute';
-import Login from './pages/Auth/Login';
 import TableSortManager from './components/ui/TableSortManager';
 
 // Pages
@@ -63,8 +62,13 @@ import TermsConditionsMaster from './pages/Masters/TermsConditionsMaster';
 import SettingsPage from './pages/Settings';
 import ClientPaymentPortal from './pages/Public/ClientPaymentPortal';
 import AgentQuotationShare from './pages/Public/AgentQuotationShare';
-import LandingPage from './pages/Public/LandingPage';
-import ContactPage from './pages/Public/ContactPage';
+
+// The CRM has no landing or login page of its own: sign-in happens on the main
+// TripNest site (/login), for both Admin and Agent accounts.
+function ExternalRedirect({ to }) {
+  useEffect(() => { window.location.replace(to); }, [to]);
+  return <div className="min-h-screen flex items-center justify-center text-slate-500">Redirecting…</div>;
+}
 
 // Older in-app links (and browser bookmarks) used top-level workspace paths
 // before the protected workspace was placed below `/app`. Preserve all of
@@ -78,7 +82,7 @@ const LEGACY_WORKSPACE_SECTIONS = new Set([
 function LegacyWorkspaceRedirect() {
   const location = useLocation();
   const { legacySection } = useParams();
-  if (!LEGACY_WORKSPACE_SECTIONS.has(legacySection)) return <Navigate to="/" replace />;
+  if (!LEGACY_WORKSPACE_SECTIONS.has(legacySection)) return <Navigate to="/app/dashboard" replace />;
   return <Navigate to={`/app${location.pathname}${location.search}${location.hash}`} replace />;
 }
 
@@ -119,9 +123,9 @@ export default function App() {
           }}
         />
         <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<Navigate to="/app/dashboard" replace />} />
+          <Route path="/contact" element={<ExternalRedirect to="/contact" />} />
+          <Route path="/login" element={<ExternalRedirect to="/login" />} />
           <Route path="/payment/:token" element={<ClientPaymentPortal />} />
           <Route path="/agent-quotation/:token" element={<AgentQuotationShare />} />
           <Route path="/q/:token" element={<AgentQuotationShare />} />

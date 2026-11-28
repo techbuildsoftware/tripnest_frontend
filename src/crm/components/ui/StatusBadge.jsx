@@ -6,7 +6,7 @@ const statusConfig = {
   'Working': { class: 'badge-yellow' },
   'Quoted': { class: 'badge-purple' },
   'Confirmed': { class: 'badge-green' },
-  'Lost': { class: 'badge-gray' },
+  'Lost': { class: 'badge-red' },
   // Quotation statuses
   'Draft': { class: 'badge-gray' },
   'Sent': { class: 'badge-blue' },

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
+import FileField from '../../components/ui/FileField';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, Eye, Hotel, Mail, MoreVertical, Phone, Plus, ReceiptText, Search, Trash2, LayoutGrid, List } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import StatusBadge from '../../components/ui/StatusBadge';
 import SearchableSelect from '../../components/ui/SearchableSelect';
@@ -216,14 +217,14 @@ export default function HotelMaster() {
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
-            onClick={() => navigate("/masters")}
-            className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm flex-shrink-0 mt-0.5"
+            onClick={() => navigate("/app/masters")}
+            className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5"
             title="Go Back"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-base font-bold text-slate-900 leading-none">Hotel Master</h1>
+            <h1 className="page-title leading-tight">Hotel Master</h1>
             <p className="text-[10px] text-slate-500 mt-0.5 leading-none">
               {hotels.length} {hotels.length === 1 ? 'hotel' : 'hotels'} · Hotel database, rates and configurations
             </p>
@@ -285,7 +286,7 @@ export default function HotelMaster() {
                   onView={setViewing}
                   onEdit={open}
                   onDelete={setDeleting}
-                  onRates={(hotel) => navigate(`/masters/hotels/${encodeURIComponent(hotel.id)}/rates`)}
+                  onRates={(hotel) => navigate(`/app/masters/hotels/${encodeURIComponent(hotel.id)}/rates`)}
                 />
               ))}
             </div>
@@ -364,7 +365,7 @@ export default function HotelMaster() {
                                   <button type="button" onClick={(e) => { e.stopPropagation(); open(hotel); setOpenMenuId(null); }} className="menu-action w-full">
                                     <Edit className="w-3.5 h-3.5" /> Edit
                                   </button>
-                                  <button type="button" onClick={(e) => { e.stopPropagation(); navigate(`/masters/hotels/${encodeURIComponent(hotel.id)}/rates`); setOpenMenuId(null); }} className="menu-action w-full">
+                                  <button type="button" onClick={(e) => { e.stopPropagation(); navigate(`/app/masters/hotels/${encodeURIComponent(hotel.id)}/rates`); setOpenMenuId(null); }} className="menu-action w-full">
                                     <ReceiptText className="w-3.5 h-3.5" /> Manage rates
                                   </button>
                                   <button type="button" onClick={(e) => { e.stopPropagation(); setDeleting(hotel.id); setOpenMenuId(null); }} className="menu-action text-red-600 hover:bg-red-50 w-full">
@@ -413,7 +414,7 @@ export default function HotelMaster() {
           </>
         }
       >
-        <div className="bg-white divide-y divide-slate-100 -mx-6 -my-4">
+        <div className="bg-white divide-y divide-slate-100 -mx-5 -my-4">
 
           {/* Hotel Details - Combined Basic & Location & Contact */}
           <div className="bg-slate-50/50 px-4 py-3">
@@ -522,25 +523,11 @@ export default function HotelMaster() {
                  <div className="grid grid-cols-2 gap-3">
                     <div className="flex flex-col gap-1">
                       <span className="form-label text-[10px] uppercase tracking-wider text-slate-500 block">Hotel Image</span>
-                      {(() => {
-                        const existingUrl = typeof form.hotelImage === 'string' ? form.hotelImage : form.hotelImage?.url;
-                        return existingUrl && !attachments.hotelImage && (
-                          <div className="flex items-center gap-2 mb-0.5">
-                            <img src={existingUrl} alt="Current" className="w-6 h-6 object-cover rounded border border-slate-200" />
-                            <a href={existingUrl} target="_blank" rel="noreferrer" className="text-[10px] text-blue-600 hover:underline truncate">View current image</a>
-                          </div>
-                        )
-                      })()}
-                      <input className={`form-input p-0.5 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold cursor-pointer transition-colors ${attachments.hotelImage || form.hotelImage ? 'file:bg-green-100 file:text-green-700 hover:file:bg-green-200 bg-green-50/50 border-green-200' : 'file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100'}`} type="file" accept="image/*" onChange={e => setAttachments(v => ({ ...v, hotelImage: e.target.files?.[0] || null }))} />
+                      <FileField accept="image/*" existing={(typeof form.hotelImage === 'string' ? form.hotelImage : form.hotelImage?.url) ? { url: typeof form.hotelImage === 'string' ? form.hotelImage : form.hotelImage.url, name: 'Current image' } : null} onChange={e => setAttachments(v => ({ ...v, hotelImage: e.target.files?.[0] || null }))} />
                     </div>
                     <div className="flex flex-col gap-1">
                       <span className="form-label text-[10px] uppercase tracking-wider text-slate-500 block">Hotel Contract</span>
-                      {form.hotelContract?.url && !attachments.hotelContract && (
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <a href={form.hotelContract.url} target="_blank" rel="noreferrer" className="text-[10px] text-blue-600 hover:underline truncate">View current contract</a>
-                        </div>
-                      )}
-                      <input className={`form-input p-0.5 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold cursor-pointer transition-colors ${attachments.hotelContract || form.hotelContract ? 'file:bg-green-100 file:text-green-700 hover:file:bg-green-200 bg-green-50/50 border-green-200' : 'file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100'}`} type="file" accept="image/*,application/pdf" onChange={e => setAttachments(v => ({ ...v, hotelContract: e.target.files?.[0] || null }))} />
+                      <FileField accept="image/*,application/pdf" existing={form.hotelContract?.url ? { url: form.hotelContract.url, name: 'Current contract' } : null} onChange={e => setAttachments(v => ({ ...v, hotelContract: e.target.files?.[0] || null }))} />
                     </div>
                     <label className="col-span-2">
                       <span className="form-label text-[10px] uppercase tracking-wider text-slate-500 mb-0.5 block">Important Notes</span>
@@ -601,7 +588,7 @@ export default function HotelMaster() {
         }
       >
         {viewing && (
-          <div className="text-[11px] bg-white divide-y divide-slate-100 -mx-6 -my-4">
+          <div className="text-[11px] bg-white divide-y divide-slate-100 -mx-5 -my-4">
             {/* Header Block */}
             <div className="flex items-center gap-3 bg-slate-50/80 px-4 py-3">
               <div className="w-10 h-10 rounded-lg overflow-hidden bg-purple-100 flex items-center justify-center text-purple-700 text-lg font-bold flex-shrink-0 shadow-sm border border-purple-200">
@@ -610,7 +597,7 @@ export default function HotelMaster() {
                   : viewing.name?.charAt(0)?.toUpperCase()}
               </div>
               <div>
-                <div className="text-sm font-bold text-slate-900 leading-tight">{viewing.name}</div>
+                <div className="text-base font-bold text-slate-900 leading-tight">{viewing.name}</div>
                 <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">{[viewing.location, viewing.city, viewing.country].filter(Boolean).join(', ')}</div>
                 <div className="mt-1.5 flex items-center gap-2">
                   <StatusBadge status={viewing.status} size="xs" />

@@ -16,7 +16,7 @@ import {
 import toast from "react-hot-toast";
 import { useApp } from "../../context/AppContext";
 import { apiClient } from "../../lib/api";
-import Modal from "../../components/ui/Modal";
+import Modal from '../../components/ui/Drawer';
 import DateInput from "../../components/ui/DateInput";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import SearchableSelect from "../../components/ui/SearchableSelect";
@@ -388,15 +388,15 @@ export default function HotelRates() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => navigate("/masters/hotels")}
-            className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm"
+            onClick={() => navigate("/app/masters/hotels")}
+            className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm"
             title="Back to hotels"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="text-base font-bold text-slate-900 leading-none">Hotel Rates</h1>
+              <h1 className="page-title leading-tight">Hotel Rates</h1>
               <span className="hidden sm:inline text-slate-300">/</span>
               <span className="text-sm font-medium text-slate-600 truncate max-w-[480px]">
                 {hotel?.name || "Selected hotel"}

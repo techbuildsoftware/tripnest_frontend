@@ -851,7 +851,7 @@ export default function VoucherPreview() {
         <style>{VOUCHER_LAYOUT_LIVE_CSS}</style>
         <aside className="w-80 flex-shrink-0 bg-white border-r border-slate-200 flex flex-col print:hidden">
           <div className="p-4 border-b">
-            <button onClick={() => navigate(`/bookings/${id}`)} className="text-xs text-slate-500 hover:text-slate-700 flex gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to booking</button>
+            <button onClick={() => navigate(`/app/bookings/${id}`)} className="text-xs text-slate-500 hover:text-slate-700 flex gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to booking</button>
             <h1 className="text-sm font-bold text-slate-900 mt-3">{selectedTemplate?.name || 'Voucher'}</h1>
             <p className="text-[10px] text-blue-600">{booking.id}</p>
             <div className="mt-3 rounded-lg bg-slate-50 px-2 py-1.5 text-[10px] font-semibold text-slate-600">{selectedTemplate?.name || 'Default voucher template'}</div>
@@ -894,7 +894,7 @@ export default function VoucherPreview() {
         <style>{VOUCHER_LAYOUT_LIVE_CSS}</style>
         <aside className="w-80 flex-shrink-0 bg-white border-r border-slate-200 flex flex-col print:hidden">
           <div className="p-4 border-b">
-            <button onClick={() => navigate(`/bookings/${id}`)} className="text-xs text-slate-500 hover:text-slate-700 flex gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to booking</button>
+            <button onClick={() => navigate(`/app/bookings/${id}`)} className="text-xs text-slate-500 hover:text-slate-700 flex gap-1"><ArrowLeft className="w-3.5 h-3.5" /> Back to booking</button>
             <h1 className="text-sm font-bold text-slate-900 mt-3">{SERVICE_VOUCHER_LABELS[voucherType]}</h1>
             <p className="text-[10px] text-blue-600">{booking.id}</p>
             <select value={activeTemplateId} onChange={(event) => selectTemplate(event.target.value)} className="form-select mt-3 h-8 w-full text-xs" aria-label="Voucher template">

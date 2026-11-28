@@ -3,12 +3,23 @@ import { LuMail, LuLock, LuUser, LuEye, LuEyeOff, LuBuilding2, LuArrowRight, LuC
 import { FaGoogle, FaFacebookF } from "react-icons/fa6";
 import { Link, navigate } from "../router.jsx";
 import { useAuth } from "../auth.jsx";
-import { adminLogin } from "../admin/store.js";
 import Logo from "../components/Logo.jsx";
 import Photo from "../components/Photo.jsx";
 import { IMG } from "../images.js";
 
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const agentIdOk = (v) => /^agent-[\w-]{3,}$/i.test(v);
+const looksStaff = (v) => /^admin@tripnest\.com$/i.test(v) || /^agent-/i.test(v);
+const CRM_DEMO = { admin: ["admin@tripnest.com", "Admin@123"], agent: ["AGENT-AGT-2026-001", "Agent@123"] };
+
+// Admin and Agent accounts sign in here too. The CRM client is loaded on demand,
+// so regular visitors never download it unless they actually log in.
+async function crmLogin(identifier, password) {
+  const { apiClient, setToken } = await import("../crm/lib/api.js");
+  const res = await apiClient.post("/auth/login", { identifier, password });
+  setToken(res.token);
+  return res.user;
+}
 
 /* ───────── small building blocks ───────── */
 function Field({ icon: Icon, error, right, className = "", ...p }) {
@@ -119,12 +130,19 @@ export function Login() {
   const submit = async (e) => {
     e.preventDefault();
     const er = {};
-    if (!emailOk(f.email)) er.email = "Enter a valid email address";
+    const id = f.email.trim();
+    if (!emailOk(id) && !agentIdOk(id)) er.email = "Enter a valid email or Agent ID";
     if (f.password.length < 6) er.password = "Password must be at least 6 characters";
     setErr(er);
     if (Object.keys(er).length) return;
-    if (adminLogin(f.email, f.password)) { window.location.assign("/crm/login"); return; } // admin credentials → control panel
     setBusy(true);
+    try {
+      await crmLogin(id, f.password);
+      window.location.assign("/crm/app/dashboard"); // Admin / Agent → CRM workspace
+      return;
+    } catch {
+      if (looksStaff(id)) { setBusy(false); setErr({ password: "Invalid Admin / Agent credentials. Check your ID and password." }); return; }
+    }
     await login({ ...f, type });
     navigate(type === "business" ? "/business" : "/services");
   };
@@ -133,7 +151,7 @@ export function Login() {
       footer={<>New to TripNest? <Link to="/signup" className="font-bold text-teal hover:underline">Create an account</Link></>}>
       <TypeSwitch value={type} onChange={setType} />
       <form onSubmit={submit} noValidate className="mt-3 space-y-3">
-        <Field icon={LuMail} type="email" placeholder="Email address" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} error={err.email} />
+        <Field icon={LuMail} type="text" inputMode="email" placeholder="Email or Agent ID" autoComplete="username" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} error={err.email} />
         <Field icon={LuLock} type={show ? "text" : "password"} placeholder="Password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={err.password} right={<PwToggle show={show} set={setShow} />} />
         <div className="flex items-center justify-between text-sm">
           <label className="flex cursor-pointer items-center gap-2 font-semibold"><input type="checkbox" className="h-4 w-4 accent-teal" /> Remember me</label>
@@ -141,6 +159,12 @@ export function Login() {
         </div>
         <button disabled={busy} className="btn btn-primary w-full !py-3 shadow-lg shadow-teal/30 disabled:opacity-70">{busy ? <Spinner /> : <>Log in <LuArrowRight /></>}</button>
       </form>
+      <p className="mt-3 rounded-xl bg-navy/[.04] px-3 py-2 text-center text-[11px] font-semibold text-navy/60">
+        Admin &amp; Agent accounts sign in here too ·{" "}
+        <button type="button" onClick={() => setF({ email: CRM_DEMO.admin[0], password: CRM_DEMO.admin[1] })} className="font-bold text-teal hover:underline">Use admin demo</button>
+        {" · "}
+        <button type="button" onClick={() => setF({ email: CRM_DEMO.agent[0], password: CRM_DEMO.agent[1] })} className="font-bold text-teal hover:underline">Use agent demo</button>
+      </p>
       <Social />
     </Frame>
   );

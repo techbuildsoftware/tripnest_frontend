@@ -14,6 +14,7 @@ import TablePagination from '../../components/ui/TablePagination';
 import RemoteSortHeader from '../../components/ui/RemoteSortHeader';
 import { ReportDateInput } from '../Reports/ReportDateRange.jsx';
 import { formatDate, isTodayDate } from '../../lib/date';
+import StatCards from '../../components/ui/StatCards';
 
 const fmt = (n) => `฿${Number(n || 0).toLocaleString()}`;
 
@@ -83,7 +84,7 @@ export default function Bookings() {
       reload(); reloadAvailableQuotations();
       toast.success(`Booking ${booking.id} created.`);
       setShowCreate(false);
-      navigate(`/bookings/${booking.id}`);
+      navigate(`/app/bookings/${booking.id}`);
     } catch (error) { toast.error(error.message); } finally { setCreatingId(null); }
   };
   const statuses = ['All', 'Confirmed', 'Upcoming', 'Traveling', 'Completed', 'Cancelled', 'Today'];
@@ -101,13 +102,13 @@ export default function Bookings() {
     <div className="p-3 sm:p-6 space-y-3 sm:space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1 lg:flex-none flex items-center gap-3 order-1">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><CheckSquare className="h-5 w-5" /></div>
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><CheckSquare className="h-5 w-5" /></div>
           <div className="min-w-0">
             <h1 className="page-title leading-tight">Bookings</h1>
             <p className="text-xs text-slate-500 mt-0.5 truncate">Manage confirmed travel bookings</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0 order-2 lg:order-4 ml-auto">
+        <div className="page-actions flex items-center gap-2 shrink-0 order-2 lg:order-4 ml-auto">
         <button
           type="button"
           onClick={() => setFiltersOpen(o => !o)}
@@ -125,7 +126,7 @@ export default function Bookings() {
         </button>
         </div>
       {/* Filters */}
-      <div className={`card p-2 order-3 basis-full lg:basis-0 lg:flex-1 lg:min-w-0 ${filtersOpen ? 'block' : 'hidden'}`}>
+      <div className={`page-actions card p-2 order-3 basis-full lg:basis-0 lg:flex-1 lg:min-w-0 ${filtersOpen ? 'block' : 'hidden'}`}>
         <div className="grid grid-cols-2 lg:grid-cols-[minmax(140px,1.3fr)_repeat(4,minmax(0,1fr))_auto] gap-1.5 sm:gap-2 items-center">
           <div className="col-span-2 lg:col-span-1 flex items-center gap-1.5">
           <div className="relative flex-1 min-w-0">
@@ -178,32 +179,17 @@ export default function Bookings() {
       </div>
 
       {/* Stats */}
-      <div className="-mx-3 px-3 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3 overflow-x-auto sm:overflow-visible snap-x pb-1 sm:pb-0">
-        {statCards.map(({ label, count, icon: Icon, gradient, shadow, hint }) => (
-          <div
-            key={label}
-            onClick={() => setStatusFilter(label === 'Total' ? 'All' : label)}
-            title={hint || label}
-            className={`snap-start shrink-0 w-[128px] sm:w-auto bg-white rounded-xl border p-2.5 sm:p-3 flex items-center cursor-pointer transition-all hover:shadow-md relative overflow-hidden group ${(label === 'Total' ? statusFilter === 'All' : statusFilter === label) ? 'border-blue-400 shadow-[0_0_0_1px_rgba(96,165,250,1)]' : 'border-slate-200 hover:border-slate-300'}`}
-          >
-            <div className="flex items-center gap-2.5 relative z-10 min-w-0">
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white shadow-md bg-gradient-to-br ${gradient} ${shadow} transform group-hover:scale-105 transition-transform duration-300 flex-shrink-0`}>
-                <Icon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-lg font-extrabold text-slate-800 leading-none">{count}</div>
-                <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mt-1 truncate">{label}</div>
-              </div>
-            </div>
-            <MiniBars value={count} className={{ Total: 'text-blue-500', Upcoming: 'text-orange-500', Traveling: 'text-sky-500', Completed: 'text-emerald-500', Today: 'text-purple-500' }[label] || 'text-blue-500'} show="hidden lg:flex" />
-          </div>
-        ))}
-      </div>
+      <StatCards
+        cards={statCards}
+        active={statusFilter === 'All' ? 'Total' : statusFilter}
+        onSelect={(c) => setStatusFilter(c.label === 'Total' ? 'All' : c.label)}
+        cols="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+      />
 
       {/* Mobile cards */}
       <div className="md:hidden space-y-2">
         {bookings.map(b => (
-          <div key={b.id} onClick={() => navigate(`/bookings/${b.id}`)} className="relative cursor-pointer overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm active:bg-slate-50">
+          <div key={b.id} onClick={() => navigate(`/app/bookings/${b.id}`)} className="relative cursor-pointer overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm active:bg-slate-50">
             <div className="p-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-1.5">
@@ -250,7 +236,7 @@ export default function Bookings() {
       <div className="card overflow-hidden hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-[#173567] text-white">
               <tr>
                 <RemoteSortHeader column="id" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Booking ID</RemoteSortHeader>
                 <RemoteSortHeader column="quotationId" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Quotation</RemoteSortHeader>
@@ -268,10 +254,10 @@ export default function Bookings() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {bookings.map(b => (
-                <tr key={b.id} className="table-row cursor-pointer" onClick={() => navigate(`/bookings/${b.id}`)}>
+                <tr key={b.id} className="table-row cursor-pointer" onClick={() => navigate(`/app/bookings/${b.id}`)}>
                   <td className="table-cell whitespace-nowrap" onClick={e => e.stopPropagation()}>
                     <div className="flex items-center gap-1.5">
-                      <button onClick={() => navigate(`/bookings/${b.id}`)} className="text-primary-600 font-medium hover:text-primary-700 font-mono text-xs">
+                      <button onClick={() => navigate(`/app/bookings/${b.id}`)} className="text-primary-600 font-medium hover:text-primary-700 font-mono text-xs">
                         {b.id}
                       </button>
                       {isRecordNew(b.bookingDate || b.createdAt || b.date) && (
@@ -283,7 +269,7 @@ export default function Bookings() {
                   </td>
                   <td className="table-cell" onClick={e => e.stopPropagation()}>
                     {b.quotationId ? (
-                      <button type="button" onClick={() => navigate(`/quotations/${encodeURIComponent(b.quotationId)}`)} className="text-primary-600 font-medium font-mono text-xs hover:text-primary-800 hover:underline" title={`Open quotation ${b.quotationId}`}>
+                      <button type="button" onClick={() => navigate(`/app/quotations/${encodeURIComponent(b.quotationId)}`)} className="text-primary-600 font-medium font-mono text-xs hover:text-primary-800 hover:underline" title={`Open quotation ${b.quotationId}`}>
                         {b.quotationId}
                       </button>
                     ) : <span className="text-slate-400 font-mono text-xs">—</span>}
@@ -310,7 +296,7 @@ export default function Bookings() {
                   </td>
                   <td className="table-cell" onClick={e => e.stopPropagation()}>
                     <div className="flex items-center gap-1">
-                      <button onClick={() => navigate(`/bookings/${b.id}`)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded">
+                      <button onClick={() => navigate(`/app/bookings/${b.id}`)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded">
                         <Eye className="w-3.5 h-3.5" />
                       </button>
                       <div className="relative">
@@ -339,7 +325,7 @@ export default function Bookings() {
                             className="fixed mt-1 w-40 bg-white rounded-xl shadow-dropdown border border-slate-200 py-1 z-[100] fade-in"
                             style={menuPos}
                           >
-                            <button onClick={() => { navigate(`/bookings/${b.id}`); setOpenMenuId(null); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                            <button onClick={() => { navigate(`/app/bookings/${b.id}`); setOpenMenuId(null); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
                               <Eye className="w-4 h-4" /> View
                             </button>
                             <button onClick={() => { setDeleteId(b.id); setOpenMenuId(null); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50">
@@ -367,7 +353,7 @@ export default function Bookings() {
         title="Delete Booking" message="Are you sure you want to delete this booking?" />
       {openMenuId && <div className="fixed inset-0 z-10" onClick={() => setOpenMenuId(null)} />}
       {showCreate && (
-        <div className="modal-overlay z-50 !p-2 sm:!p-4" onClick={() => setShowCreate(false)}>
+        <div className="modal-overlay as-drawer z-50 !p-2 sm:!p-4" onClick={() => setShowCreate(false)}>
           <div className="modal-content flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-2xl flex-col overflow-hidden p-0 sm:w-full" onClick={e => e.stopPropagation()}>
             <div className="relative shrink-0 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-blue-50/60 px-3 py-3 sm:px-4">
               <div className="flex items-center gap-3 pr-8">

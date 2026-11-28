@@ -13,7 +13,7 @@ export default function RemoteSortHeader({ column, sortBy, sortDir, onSort, chil
       <span className="inline-flex items-center gap-1">
         {children}
         {active
-          ? (sortDir === 'asc' ? <ChevronUp className="h-3 w-3 text-blue-600" /> : <ChevronDown className="h-3 w-3 text-blue-600" />)
+          ? (sortDir === 'asc' ? <ChevronUp className="h-3 w-3 text-teal-300" /> : <ChevronDown className="h-3 w-3 text-teal-300" />)
           : <ChevronDown className="h-3 w-3 opacity-35" />}
       </span>
     </th>

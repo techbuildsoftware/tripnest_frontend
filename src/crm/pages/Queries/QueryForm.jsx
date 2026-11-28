@@ -13,7 +13,7 @@ import useSalesMaster from '../../hooks/useSalesMaster';
 import useOperationsMaster from '../../hooks/useOperationsMaster';
 import { apiClient } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import RichTextEditor from '../../components/ui/RichTextEditor';
 
@@ -197,18 +197,43 @@ function SegmentDateInput({ value, onChange, min, max, className = '' }) {
 const SectionHeader = ({ icon: Icon, title, children }) => {
   const match = String(title).match(/^(\d+)\.\s*(.*)$/);
   return (
-    <div className="flex items-center justify-between gap-2 -mx-3 -mt-3 px-3 py-2 mb-2.5 sm:-mx-3.5 sm:-mt-3.5 sm:px-3.5 bg-gradient-to-r from-slate-50 via-white to-white rounded-t-xl border-b border-slate-200">
-      <div className="flex items-center gap-2 min-w-0">
-        <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-blue-100 bg-blue-50 text-blue-600 shadow-sm">
-          <Icon className="h-3.5 w-3.5" />
-        </div>
-        {match && <span className="grid h-4 min-w-4 shrink-0 place-items-center rounded-full bg-blue-600 px-1 text-[9px] font-extrabold text-white">{match[1]}</span>}
-        <h2 className="truncate text-[12.5px] sm:text-[13px] font-extrabold text-slate-800">{match ? match[2] : title}</h2>
+    <div className="-mx-3 -mt-3 mb-3 flex items-center justify-between gap-2 rounded-t-2xl border-b border-slate-100 bg-gradient-to-r from-[#f4f9f9] to-white px-3 py-2.5 sm:-mx-3.5 sm:-mt-3.5 sm:px-3.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-[#0e8a85]/10 text-[#0e8a85] ring-1 ring-[#0e8a85]/15">
+          <Icon className="h-[15px] w-[15px]" strokeWidth={2.2} />
+        </span>
+        <h2 className="truncate text-[13px] font-extrabold tracking-tight text-[#13234f]">{match ? match[2] : title}</h2>
+        {match && <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-slate-100 px-1 text-[10px] font-bold text-slate-400">{match[1]}</span>}
       </div>
       {children}
     </div>
   );
 };
+
+const PRIORITY_STYLE = {
+  Cold: ['bg-sky-50 text-sky-600 border-sky-200', 'bg-sky-500'],
+  Normal: ['bg-slate-100 text-slate-600 border-slate-300', 'bg-slate-500'],
+  Medium: ['bg-amber-50 text-amber-600 border-amber-200', 'bg-amber-500'],
+  High: ['bg-orange-50 text-orange-600 border-orange-200', 'bg-orange-500'],
+  Urgent: ['bg-rose-50 text-rose-600 border-rose-200', 'bg-rose-500'],
+};
+
+const FORM_CSS = `
+@keyframes qf-rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+.qf .qf-card { box-shadow: 0 1px 2px rgba(19,35,79,.04), 0 14px 30px -22px rgba(19,35,79,.3); transition: box-shadow .25s, transform .25s; animation: qf-rise .5s cubic-bezier(.2,.7,.2,1) both }
+.qf .qf-card:hover { box-shadow: 0 1px 2px rgba(19,35,79,.05), 0 20px 36px -20px rgba(19,35,79,.36) }
+.qf .grid > div:nth-child(1) > .qf-card:nth-child(2), .qf .grid > div:nth-child(2) > .qf-card:nth-child(2) { animation-delay: .06s }
+.qf .grid > div > .qf-card:nth-child(3) { animation-delay: .12s }
+.qf .grid > div:nth-child(1) > .qf-card:nth-child(4) { animation-delay: .18s }
+.qf label { color: #5b6b85; font-weight: 700; letter-spacing: .015em }
+.qf .form-input, .qf .form-select { background: #f8fafd; border-color: #e1e8f2; border-radius: 10px; transition: border-color .15s, box-shadow .15s, background .15s }
+.qf input:not([type=checkbox]):not([type=radio]), .qf select { transition: border-color .15s, box-shadow .15s }
+.qf .form-input:focus, .qf .form-select:focus, .qf input:not([type=checkbox]):not([type=radio]):focus, .qf select:focus { background: #fff; border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14,138,133,.15); outline: none }
+.qf thead { background: #f3f7fb }
+.qf thead th { color: #5b6b85; letter-spacing: .04em; text-transform: uppercase; font-size: 9.5px }
+.qf tbody tr:hover { background: rgba(14,138,133,.03) }
+@media (prefers-reduced-motion: reduce) { .qf .qf-card { animation: none } }
+`;
 
 export default function QueryForm() {
   const navigate  = useNavigate();
@@ -688,7 +713,7 @@ export default function QueryForm() {
     if (!validate(payload)) return;
     try {
       const saved = existing ? await updateQuery(id, payload) : await addQuery(payload);
-      navigate(`/quotations/new?query=${encodeURIComponent(saved.id)}`);
+      navigate(`/app/quotations/new?query=${encodeURIComponent(saved.id)}`);
       toast.success('Redirecting to quotation builder...');
     } catch (err) { toast.error(err.message); }
   };
@@ -726,47 +751,58 @@ export default function QueryForm() {
     { num: 5, label: 'Other Info', active: false },
   ];
 
+  const requiredFilled = [form.agentName, form.contactPerson, form.queryDate, (form.travelSegments || []).length, form.operationPerson, form.salesPerson, form.company, form.queryTitle].filter(Boolean).length;
+  const requiredTotal = 8;
+  const completion = Math.round((requiredFilled / requiredTotal) * 100);
+
   return (
-    <div className="flex flex-col h-full bg-slate-50">
+    <div className="qf flex flex-col h-full bg-[#f4f7fb]">
+      <style>{FORM_CSS}</style>
       {/* ── Top bar ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-4 px-3 sm:px-6 py-2 md:py-3 border-b border-slate-200 bg-white/90 backdrop-blur-md shadow-[0_2px_10px_rgb(0,0,0,0.02)] sticky top-0 z-20">
-        <div className="flex items-center gap-2.5 sm:gap-3 md:w-[280px]">
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={() => navigate('/app/queries')} title="Back to queries" aria-label="Back to queries" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-300 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-100 hover:text-slate-900"><ArrowLeft className="h-4 w-4" /></button>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><Users className="h-[18px] w-[18px]" /></span>
-            <div>
-              <h1 className="text-lg sm:text-xl font-extrabold text-primary-900 flex items-center gap-2 leading-tight">
-                New Query
-              </h1>
-              <p className="hidden sm:block text-[11px] text-slate-500 font-medium mt-0.5">
-                Create a new query with complete details
-              </p>
+      <div className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/95 backdrop-blur-md shadow-[0_6px_20px_-14px_rgba(19,35,79,.35)]">
+        <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 px-3 sm:px-5 py-2.5">
+          <div className="flex items-center gap-3 md:min-w-[300px]">
+            <button type="button" onClick={() => navigate('/app/queries')} title="Back to queries" aria-label="Back to queries" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:-translate-x-0.5 hover:border-[#0e8a85]/40 hover:text-[#0e8a85]"><ArrowLeft className="h-4 w-4" /></button>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#0e8a85]/25 bg-[#0e8a85]/10 text-[#0e8a85]"><Users className="h-5 w-5" /></span>
+            <div className="min-w-0">
+              <h1 className="text-[18px] font-extrabold leading-tight tracking-tight text-[#13234f]">{id ? 'Edit Query' : 'New Query'}</h1>
+              <p className="hidden sm:block truncate text-[11.5px] font-medium text-slate-400">{id ? `Update details for ${id}` : 'Capture a new enquiry with complete details'}</p>
             </div>
           </div>
-        </div>
-        
-        {/* Stepper Removed */}
-        <div className="hidden lg:flex flex-1"></div>
 
-        <div className="flex items-center md:justify-end gap-1.5 sm:gap-2.5 w-full md:w-auto">
-          {/* Status Select (kept for functionality) */}
-          <select
-            value={form.status}
-            onChange={e => set('status', e.target.value)}
-            className="form-select text-xs font-bold text-slate-700 py-1.5 w-24 sm:w-28 border-slate-200 shadow-sm focus:border-primary-500 focus:ring-primary-500/20 rounded-md cursor-pointer"
-          >
-            {statuses.map(s => <option key={s}>{s}</option>)}
-          </select>
-          <button onClick={() => navigate('/app/queries')} className="flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-50 shadow-sm transition-all">
-            <X className="w-3.5 h-3.5 text-slate-400" /> <span className="hidden sm:inline">Cancel</span>
-          </button>
-          <button onClick={handleSave} className="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition-all">
-            <Save className="w-3.5 h-3.5" /> Save
-          </button>
-          <button onClick={handleSaveAndQuote} className="flex-1 md:flex-none flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-primary-600 text-white rounded-lg text-xs font-bold hover:bg-primary-700 shadow-sm transition-all whitespace-nowrap">
-            <span className="sm:hidden">Save & Quote</span><span className="hidden sm:inline">Save & Create Quotation</span> <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="hidden flex-1 items-center justify-center lg:flex">
+            <div className="w-full max-w-[300px]">
+              <div className="mb-1 flex items-center justify-between text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                <span>Required details</span>
+                <span className={completion === 100 ? 'text-emerald-600' : 'text-[#0e8a85]'}>{requiredFilled}/{requiredTotal}</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${completion}%`, background: completion === 100 ? 'linear-gradient(90deg,#10b981,#34d399)' : 'linear-gradient(90deg,#13234f,#0e8a85)' }} />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center md:justify-end gap-2 w-full md:w-auto md:ml-auto lg:ml-0">
+            <select
+              value={form.status}
+              onChange={e => set('status', e.target.value)}
+              aria-label="Query status"
+              className="form-select h-9 w-28 cursor-pointer rounded-xl border-slate-200 bg-white text-xs font-bold text-[#13234f] shadow-sm"
+            >
+              {statuses.map(s => <option key={s}>{s}</option>)}
+            </select>
+            <button onClick={() => navigate('/app/queries')} className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900">
+              <X className="h-3.5 w-3.5 text-slate-400" /> <span className="hidden sm:inline">Cancel</span>
+            </button>
+            <button onClick={handleSave} className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#0e8a85]/30 bg-[#0e8a85]/5 px-3.5 text-xs font-bold text-[#0e8a85] shadow-sm transition hover:bg-[#0e8a85]/10">
+              <Save className="h-3.5 w-3.5" /> Save
+            </button>
+            <button onClick={handleSaveAndQuote} className="flex h-9 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-xs font-bold text-white shadow-lg shadow-[#0e8a85]/30 transition hover:-translate-y-0.5 hover:shadow-xl md:flex-none" style={{ background: 'linear-gradient(135deg,#0e8a85,#13234f)' }}>
+              <span className="sm:hidden">Save & Quote</span><span className="hidden sm:inline">Save & Create Quotation</span> <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
+        <div className="h-[2px]" style={{ background: 'linear-gradient(90deg,#13234f,#0e8a85 60%,#22c3a6)' }} />
       </div>
 
       {/* ── Main Grid ──────────────────────────────────────────── */}
@@ -777,7 +813,7 @@ export default function QueryForm() {
           <div className="flex flex-col gap-3">
             
             {/* Block 1: Client / Agent Information */}
-            <div className="order-1 bg-white rounded-xl border border-slate-300 shadow-sm p-3 sm:p-3.5 xl:col-start-1 xl:row-start-1">
+            <div className="order-1 qf-card bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 xl:col-start-1 xl:row-start-1">
               <SectionHeader icon={Users} title="1. Client / Agent Information" />
               
               <div className="space-y-2.5">
@@ -868,7 +904,7 @@ export default function QueryForm() {
             </div>
 
             {/* Block 3: Guest Details */}
-            <div className="order-2 bg-white rounded-xl border border-slate-300 shadow-sm p-3 sm:p-3.5 xl:col-start-1 xl:row-start-2">
+            <div className="order-2 qf-card bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 xl:col-start-1 xl:row-start-2">
               <SectionHeader icon={Users} title="2. Guest Details">
                 <div className="flex gap-2">
                   <button type="button" onClick={addGuest} className="px-3 py-1.5 border border-primary-200 text-primary-600 rounded-lg text-xs font-bold hover:bg-primary-50 flex items-center gap-1 transition-colors">
@@ -911,7 +947,7 @@ export default function QueryForm() {
             </div>
 
             {/* Block 5: Trip & Service Information */}
-            <div className="order-4 bg-white rounded-xl border border-slate-300 shadow-sm p-3 sm:p-3.5 xl:col-start-1 xl:row-start-4">
+            <div className="order-4 qf-card bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 xl:col-start-1 xl:row-start-4">
               <SectionHeader icon={Briefcase} title="4. Trip & Service Information" />
               <div className="space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 sm:gap-3 items-end">
@@ -1008,7 +1044,7 @@ export default function QueryForm() {
               </div>
             </div>
             {/* Block 2: Travel Date & Destination */}
-            <div className="order-3 bg-white rounded-xl border border-slate-300 shadow-sm p-3 sm:p-3.5 xl:col-start-1 xl:row-start-3">
+            <div className="order-3 qf-card bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 xl:col-start-1 xl:row-start-3">
               <SectionHeader icon={Plane} title="3. Travel Date & Destination" />
               
               <div className="border border-slate-200 rounded-lg overflow-hidden">
@@ -1195,7 +1231,7 @@ export default function QueryForm() {
           <div className="flex flex-col gap-3">
 
             {/* Block 4: Room Allocation */}
-            <div className="order-5 bg-white rounded-xl border border-slate-300 shadow-sm p-3 sm:p-3.5 xl:col-start-2 xl:row-start-1">
+            <div className="order-5 qf-card bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 xl:col-start-2 xl:row-start-1">
               <SectionHeader icon={BedDouble} title="5. Room Allocation">
                 <span className="hidden sm:inline text-[10px] text-slate-500 font-medium">Auto-saved and used when creating quotation.</span>
               </SectionHeader>
@@ -1213,7 +1249,7 @@ export default function QueryForm() {
             </div>
 
             {/* Block 6: Operation & Assignment */}
-            <div className="order-6 bg-white rounded-xl border border-slate-300 shadow-sm p-3 sm:p-3.5 xl:col-start-2 xl:row-start-2">
+            <div className="order-6 qf-card bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 xl:col-start-2 xl:row-start-2">
               <SectionHeader icon={UserCircle} title="6. Operation & Assignment" />
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
                 <div className="col-span-2 sm:col-span-1">
@@ -1235,9 +1271,9 @@ export default function QueryForm() {
                         key={p}
                         type="button"
                         onClick={() => set('priority', p)}
-                        className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] font-bold border transition-colors flex items-center gap-1.5 ${form.priority === p ? (p === 'High' || p === 'Urgent' ? 'bg-red-50 text-red-600 border-red-200 shadow-sm' : p === 'Medium' ? 'bg-orange-50 text-orange-600 border-orange-200 shadow-sm' : 'bg-green-50 text-green-600 border-green-200 shadow-sm') : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}`}
+                        className={`px-3 py-1.5 rounded-full text-[10.5px] font-bold border transition-all flex items-center gap-1.5 ${form.priority === p ? `${PRIORITY_STYLE[p][0]} shadow-sm ring-2 ring-offset-1 ring-current/20` : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50 hover:border-slate-300'}`}
                       >
-                        {form.priority === p && <div className={`w-1.5 h-1.5 rounded-full ${p === 'High' || p === 'Urgent' ? 'bg-red-500' : p === 'Medium' ? 'bg-orange-500' : 'bg-green-500'}`}></div>}
+                        {form.priority === p && <div className={`w-1.5 h-1.5 rounded-full ${PRIORITY_STYLE[p][1]}`}></div>}
                         {p}
                       </button>
                     ))}
@@ -1281,7 +1317,7 @@ export default function QueryForm() {
             </div>
 
             {/* Block 7: Other Information */}
-            <div className="order-7 bg-white rounded-xl border border-slate-300 shadow-sm p-3 sm:p-3.5 xl:col-start-2 xl:row-start-3">
+            <div className="order-7 qf-card bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 xl:col-start-2 xl:row-start-3">
               <SectionHeader icon={Info} title="7. Other Information" />
               <div className="space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">

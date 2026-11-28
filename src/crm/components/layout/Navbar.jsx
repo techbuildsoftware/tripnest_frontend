@@ -36,10 +36,12 @@ const ThailandFlag = () => (
 
 const IndiaFlag = () => (
   <svg width="22" height="15" viewBox="0 0 22 15" className="rounded-sm shadow-sm flex-shrink-0">
-    <rect width="22" height="5" fill="#3fb5b0" />
-    <rect y="5" width="22" height="5" fill="white" />
+    <rect width="22" height="5" fill="#FF9933" />
+    <rect y="5" width="22" height="5" fill="#FFFFFF" />
     <rect y="10" width="22" height="5" fill="#138808" />
-    <circle cx="11" cy="7.5" r="1.4" fill="none" stroke="#000080" strokeWidth="0.65" />
+    <circle cx="11" cy="7.5" r="1.7" fill="none" stroke="#000080" strokeWidth="0.5" />
+    <circle cx="11" cy="7.5" r="0.35" fill="#000080" />
+    <path d="M11 5.8v3.4M9.3 7.5h3.4M9.8 6.3l2.4 2.4M12.2 6.3L9.8 8.7" stroke="#000080" strokeWidth="0.3" />
   </svg>
 );
 
@@ -267,20 +269,20 @@ export default function Navbar({ onMenuClick }) {
                 <div className="text-[10px] text-primary-600 font-medium mt-0.5">{user?.role || 'Managing Director'}</div>
               </div>
               <button
-                onClick={() => { navigate('/settings'); setShowUserMenu(false); }}
+                onClick={() => { navigate('/app/settings'); setShowUserMenu(false); }}
                 className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 <User className="w-4 h-4 text-slate-400" /> Profile
               </button>
               <button
-                onClick={() => { navigate('/settings'); setShowUserMenu(false); }}
+                onClick={() => { navigate('/app/settings'); setShowUserMenu(false); }}
                 className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 <Settings className="w-4 h-4 text-slate-400" /> Settings
               </button>
               <div className="border-t border-slate-100 mt-1 pt-1">
                 <button
-                  onClick={() => { logout(); navigate('/login'); }}
+                  onClick={() => { logout(); window.location.assign('/login'); }}
                   className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
                 >
                   <LogOut className="w-4 h-4" /> Sign Out

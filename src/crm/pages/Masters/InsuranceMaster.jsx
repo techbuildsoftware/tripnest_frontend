@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, CalendarDays, CircleDollarSign, Edit, ListChecks, Plus, Search, ShieldCheck, SlidersHorizontal, ArrowLeft, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import { apiClient } from '../../lib/api';
@@ -53,14 +53,14 @@ export default function InsuranceMaster() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <button
-            onClick={() => navigate("/masters")}
-            className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm flex-shrink-0"
+            onClick={() => navigate("/app/masters")}
+            className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0"
             title="Go Back"
           >
             <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Travel Insurance</h1>
+            <h1 className="page-title leading-tight">Travel Insurance</h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5 line-clamp-1">Insurance rules, plans, coverage, features and pricing</p>
           </div>
         </div>
@@ -180,7 +180,7 @@ export default function InsuranceMaster() {
           </>
         }
       >
-        <div className="bg-white -mx-6 -my-4 p-4">
+        <div className="bg-white -mx-5 -my-4 p-4">
           <div className="flex flex-wrap gap-x-2 gap-y-2">
             <label className="flex-1 min-w-[140px]"><span className="form-label mb-0">Name *</span><input className="form-input text-xs h-7 py-1 px-2.5" value={form.name || ''} onChange={(event) => set('name', event.target.value)} /></label>
             {tab.fields.map(renderField)}

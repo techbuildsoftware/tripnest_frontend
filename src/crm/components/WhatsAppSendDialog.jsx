@@ -87,7 +87,7 @@ export default function WhatsAppSendDialog({
   };
 
   return (
-    <div className="modal-overlay z-[80]" onMouseDown={onClose}>
+    <div className="modal-overlay as-drawer z-[80]" onMouseDown={onClose}>
       <div className="modal-content max-w-lg w-full p-0 overflow-hidden" onMouseDown={(event) => event.stopPropagation()}>
         <header className="flex items-center gap-3 border-b border-slate-200 bg-emerald-50 px-4 py-3">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-600 text-white"><MessageCircle className="h-5 w-5" /></span>

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
+import Drawer from '../../components/ui/Drawer';
 import { useNavigate } from "react-router-dom";
 import { apiClient } from "../../lib/api";
 import SearchableSelect from "../../components/ui/SearchableSelect";
@@ -649,35 +650,10 @@ function CRow({ label, checked, onChange }) {
 }
 
 function ModalBox({ open, onClose, title, children, footer, size = "md" }) {
-  if (!open) return null;
-  const w = {
-    sm: "max-w-sm",
-    md: "max-w-lg",
-    lg: "max-w-2xl",
-    xl: "max-w-3xl",
-  };
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(0,0,0,0.45)" }}
-    >
-      <div
-        className={`relative w-full ${w[size]} bg-white rounded-2xl shadow-2xl overflow-hidden`}
-      >
-        <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#0d3f6e] to-[#1a5fa8]">
-          <h3 className="text-sm font-bold text-white">{title}</h3>
-          <button onClick={onClose} className="text-white/70 hover:text-white">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="p-4 max-h-[75vh] overflow-y-auto">{children}</div>
-        {footer && (
-          <div className="flex justify-end gap-2 px-4 py-3 bg-slate-50 border-t border-slate-200">
-            {footer}
-          </div>
-        )}
-      </div>
-    </div>
+    <Drawer isOpen={open} onClose={onClose} title={title} size={size} footer={footer}>
+      {children}
+    </Drawer>
   );
 }
 
@@ -1438,13 +1414,13 @@ export default function SightseeingMasterClone() {
       <div className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-2.5 shadow-sm">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => navigate("/masters")}
+            onClick={() => navigate("/app/masters")}
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-blue-600 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="text-sm font-bold text-slate-900 leading-tight">
+            <h1 className="page-title leading-tight">
               Sightseeing
             </h1>
             <p className="text-[10px] text-slate-400">

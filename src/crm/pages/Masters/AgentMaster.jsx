@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
+import FileField from '../../components/ui/FileField';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, MoreVertical, Edit, Trash2, Eye, Users, TrendingUp, DollarSign, Image, FileText, ArrowLeft, Star, LayoutGrid, List, Building2, MapPin, CreditCard, Paperclip } from 'lucide-react';
+import { Plus, Search, MoreVertical, Edit, Trash2, Eye, Users, TrendingUp, DollarSign, Image, FileText, ArrowLeft, Star, LayoutGrid, List, Building2, MapPin, CreditCard, Paperclip, Mail, Phone, Briefcase, Wallet, KeyRound, StickyNote, CalendarClock, BadgePercent } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import StatusBadge from '../../components/ui/StatusBadge';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import toast from 'react-hot-toast';
 import { apiClient } from '../../lib/api';
@@ -32,6 +33,52 @@ const emptyForm = {
 const emptyContact = { name: '', designation: '', email: '', phone: '', primary: false };
 const contactsFor = (agent = {}) => agent.contacts?.length ? agent.contacts : agent.contactPerson ? [{ name: agent.contactPerson, email: agent.email || '', phone: agent.phone || '', designation: '', primary: true }] : [];
 const normaliseAgent = (agent) => ({ ...emptyForm, ...agent, contacts: contactsFor(agent) });
+
+
+const AVATAR_TONES = ['#0e8a85', '#173567', '#2a7fba', '#5b6fd6', '#0f9d7a'];
+const toneFor = (name = '') => AVATAR_TONES[(name.charCodeAt(0) || 0) % AVATAR_TONES.length];
+
+function Avatar({ agent, size = 40, radius = 12 }) {
+  const c = toneFor(agent.name);
+  return (
+    <div
+      className="grid shrink-0 place-items-center overflow-hidden font-extrabold"
+      style={{ width: size, height: size, borderRadius: radius, background: `${c}14`, color: c, border: `1px solid ${c}30`, fontSize: size * 0.4 }}
+    >
+      {agent.companyLogo?.url ? <img src={agent.companyLogo.url} alt={agent.name} className="h-full w-full object-cover" /> : (agent.name || '?').charAt(0).toUpperCase()}
+    </div>
+  );
+}
+
+function Chip({ icon: Icon, children }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md bg-slate-100/80 px-1.5 py-[3px] text-[10.5px] font-semibold text-slate-600">
+      {Icon && <Icon className="h-3 w-3 text-slate-400" />}{children}
+    </span>
+  );
+}
+
+function DField({ label, children, full }) {
+  return (
+    <div className={full ? 'col-span-2' : ''}>
+      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</div>
+      <div className="mt-0.5 break-words text-[13px] font-semibold leading-snug text-slate-800">{children || '—'}</div>
+    </div>
+  );
+}
+
+function DSection({ icon: Icon, title, children, aside }) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.03)]">
+      <div className="mb-3 flex items-center gap-2">
+        <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#0e8a85]/10 text-[#0e8a85]"><Icon className="h-3.5 w-3.5" strokeWidth={2.2} /></span>
+        <h4 className="flex-1 text-[11.5px] font-extrabold uppercase tracking-wider text-[#13234f]">{title}</h4>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
 
 export default function AgentMaster() {
   const navigate = useNavigate();
@@ -119,15 +166,15 @@ export default function AgentMaster() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-shrink-0">
           <button 
-            onClick={() => navigate("/masters")} 
-            className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm flex-shrink-0"
+            onClick={() => navigate("/app/masters")} 
+            className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0"
             title="Go Back"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold text-slate-900 leading-none">Agent Management</h1>
+              <h1 className="page-title leading-tight">Agent Management</h1>
               <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">{agentRecords.length} agents</span>
             </div>
             <p className="text-[10px] text-slate-500 mt-0.5 leading-none">
@@ -187,92 +234,61 @@ export default function AgentMaster() {
         <>
           {viewMode === 'cards' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
-          {filtered.map(agent => (
-            <div key={agent.id} onClick={() => setViewAgent(agent)} className={`bg-white border border-slate-300 rounded-2xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_24px_-4px_rgba(0,0,0,0.1)] transition-all duration-300 group flex flex-col cursor-pointer ${openMenuId === agent.id ? 'relative z-20' : 'hover:-translate-y-1 overflow-hidden'}`}>
+          {filtered.map(agent => {
+            const contacts = contactsFor(agent);
+            const lead = contacts.find((c) => c.primary) || contacts[0];
+            const due = Number(agent.outstanding || 0);
+            return (
+            <div
+              key={agent.id}
+              onClick={() => setViewAgent(agent)}
+              className={`group flex cursor-pointer flex-col rounded-2xl border border-slate-200 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[#0e8a85]/40 hover:shadow-[0_14px_30px_-14px_rgba(19,35,79,.28)] ${openMenuId === agent.id ? 'relative z-20' : ''}`}
+            >
               <div className="p-4 pb-3">
-                {/* Card Header */}
-                <div className="flex items-start justify-between mb-3 gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 bg-blue-100 border border-slate-300 shadow-sm rounded-xl flex items-center justify-center overflow-hidden text-blue-700 font-bold text-xs flex-shrink-0">
-                      {agent.companyLogo?.url
-                        ? <img src={agent.companyLogo.url} alt={agent.name} className="h-full w-full object-cover" />
-                        : agent.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-semibold text-slate-900 text-sm break-words leading-tight">{agent.name}</div>
-                      <div className="text-[11px] text-slate-500 break-words mt-0.5">{agent.contactPerson || 'No contact'}</div>
-                    </div>
+                <div className="flex items-start gap-3">
+                  <Avatar agent={agent} size={42} />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[14px] font-extrabold leading-tight text-[#13234f]" title={agent.name}>{agent.name}</div>
+                    <div className="mt-0.5 truncate text-[11.5px] font-medium text-slate-500">{agent.contactPerson || 'No contact person'}</div>
                   </div>
-                  <div className="flex items-center gap-1 flex-shrink-0">
-                    <StatusBadge status={agent.status} size="xs" />
-                    <div className="relative">
-                      <button
-                        onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === agent.id ? null : agent.id); }}
-                        className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors"
-                      >
-                        <MoreVertical className="w-3.5 h-3.5" />
-                      </button>
-                      {openMenuId === agent.id && (
-                        <div className="absolute right-0 top-full mt-1 w-36 bg-white rounded-xl shadow-dropdown border border-slate-200 py-1 z-20 fade-in">
-                          <button onClick={(e) => { e.stopPropagation(); setViewAgent(agent); setOpenMenuId(null); }} className="menu-action">
-                            <Eye className="w-3.5 h-3.5" /> View
-                          </button>
-                          <button onClick={(e) => { e.stopPropagation(); openEdit(agent); setOpenMenuId(null); }} className="menu-action">
-                            <Edit className="w-3.5 h-3.5" /> Edit
-                          </button>
-                          <button onClick={(e) => { e.stopPropagation(); setDeleteId(agent.id); setOpenMenuId(null); }} className="menu-action text-red-600 hover:bg-red-50">
-                            <Trash2 className="w-3.5 h-3.5" /> Delete
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                  <StatusBadge status={agent.status} size="xs" />
+                  <div className="relative -mr-1">
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === agent.id ? null : agent.id); }}
+                      className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                    >
+                      <MoreVertical className="h-4 w-4" />
+                    </button>
+                    {openMenuId === agent.id && (
+                      <div className="absolute right-0 top-full z-20 mt-1 w-36 rounded-xl border border-slate-200 bg-white py-1 shadow-dropdown fade-in">
+                        <button onClick={(e) => { e.stopPropagation(); setViewAgent(agent); setOpenMenuId(null); }} className="menu-action"><Eye className="h-3.5 w-3.5" /> View</button>
+                        <button onClick={(e) => { e.stopPropagation(); openEdit(agent); setOpenMenuId(null); }} className="menu-action"><Edit className="h-3.5 w-3.5" /> Edit</button>
+                        <button onClick={(e) => { e.stopPropagation(); setDeleteId(agent.id); setOpenMenuId(null); }} className="menu-action text-red-600 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Card Meta */}
-                <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px] mb-3">
-                  <div className="flex gap-1">
-                    <span className="text-slate-400">Market:</span>
-                    <span className="font-medium text-slate-700 break-words">{agent.market || '—'}</span>
-                  </div>
-                  <div className="flex gap-1">
-                    <span className="text-slate-400">Currency:</span>
-                    <span className="font-medium text-slate-700">{agent.currency || '—'}</span>
-                  </div>
-                  <div className="flex gap-1">
-                    <span className="text-slate-400">Markup:</span>
-                    <span className="font-medium text-slate-700">{agent.markup ?? '—'}%</span>
-                  </div>
-                  <div className="flex gap-1">
-                    <span className="text-slate-400">Terms:</span>
-                    <span className="font-medium text-slate-700 break-words line-clamp-2" title={agent.paymentTerms}>{agent.paymentTerms || '—'}</span>
-                  </div>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {agent.market && <Chip icon={MapPin}>{agent.market}</Chip>}
+                  {agent.currency && <Chip icon={Wallet}>{agent.currency}</Chip>}
+                  <Chip icon={BadgePercent}>{agent.markup ?? 0}% markup</Chip>
                 </div>
 
-                <div className="border-t border-slate-100 pt-2.5 space-y-1.5">
-                  <div className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Contact</div>
-                  {contactsFor(agent).slice(0, 1).map((contact, index) => <div key={`${contact.email || contact.name}-${index}`} className="flex items-center justify-between gap-2 text-[11px]"><div className="min-w-0"><span className="font-medium text-slate-700">{contact.name}</span>{contact.designation && <span className="text-slate-400"> · {contact.designation}</span>}<div className="break-all text-slate-500 mt-0.5 leading-tight">{contact.email || contact.phone || 'No email or phone'}</div></div></div>)}
-                  {contactsFor(agent).length > 1 && <div className="text-[10px] text-blue-600">+{contactsFor(agent).length - 1} more contacts</div>}
+                <div className="mt-3 space-y-1.5 text-[11.5px]">
+                  <div className="flex items-center gap-2 text-slate-600"><CalendarClock className="h-3.5 w-3.5 shrink-0 text-slate-400" /><span className="truncate" title={agent.paymentTerms}>{agent.paymentTerms || 'No payment terms'}</span></div>
+                  {(lead?.email || agent.email) && <div className="flex items-center gap-2 text-slate-600"><Mail className="h-3.5 w-3.5 shrink-0 text-slate-400" /><span className="truncate">{lead?.email || agent.email}</span>{contacts.length > 1 && <span className="ml-auto shrink-0 rounded-full bg-[#0e8a85]/10 px-1.5 text-[10px] font-bold text-[#0e8a85]">+{contacts.length - 1}</span>}</div>}
                 </div>
               </div>
 
-              {/* Stats Footer */}
-              <div className="grid grid-cols-3 gap-1 px-2 py-2 bg-slate-50/80 group-hover:bg-slate-100/50 transition-colors rounded-b-2xl mt-auto border-t border-slate-100">
-                <div className="text-center overflow-hidden">
-                  <div className="text-[11px] font-extrabold text-blue-600 truncate">{fmt(agent.totalSales)}</div>
-                  <div className="text-[8px] font-semibold text-slate-400 mt-0.5 uppercase tracking-wide truncate">Total Sales</div>
-                </div>
-                <div className="text-center border-l border-slate-200/60 overflow-hidden">
-                  <div className="text-[11px] font-extrabold text-orange-500 truncate">{fmt(agent.outstanding)}</div>
-                  <div className="text-[8px] font-semibold text-slate-400 mt-0.5 uppercase tracking-wide truncate">Outstanding</div>
-                </div>
-                <div className="text-center border-l border-slate-200/60 overflow-hidden">
-                  <div className="text-[11px] font-extrabold text-emerald-500 truncate">{agent.totalBookings ?? 0}</div>
-                  <div className="text-[8px] font-semibold text-slate-400 mt-0.5 uppercase tracking-wide truncate">Bookings</div>
-                </div>
+              <div className="mt-auto grid grid-cols-3 divide-x divide-slate-100 rounded-b-2xl border-t border-slate-100 bg-slate-50/70 transition-colors group-hover:bg-[#0e8a85]/[.05]">
+                <div className="min-w-0 px-2 py-2 text-center"><div className="truncate text-[12px] font-extrabold text-[#13234f]">{fmt(agent.totalSales)}</div><div className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">Total sales</div></div>
+                <div className="min-w-0 px-2 py-2 text-center"><div className={`truncate text-[12px] font-extrabold ${due > 0 ? 'text-amber-600' : 'text-slate-400'}`}>{fmt(due)}</div><div className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">Outstanding</div></div>
+                <div className="min-w-0 px-2 py-2 text-center"><div className="truncate text-[12px] font-extrabold text-[#0e8a85]">{agent.totalBookings ?? 0}</div><div className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">Bookings</div></div>
               </div>
             </div>
-          ))}
+            );
+          })}
           </div>
         )}
           {viewMode === 'rows' && (
@@ -384,6 +400,8 @@ export default function AgentMaster() {
         isOpen={showForm}
         onClose={closeForm}
         title={editAgent ? 'Edit Agent' : 'Add Agent'}
+        subtitle={editAgent ? editAgent.name : 'Create a new travel agent / B2B partner'}
+        icon={{ icon: editAgent ? Edit : Plus }}
         size="lg"
         footer={
           <>
@@ -392,7 +410,7 @@ export default function AgentMaster() {
           </>
         }
       >
-        <div className="bg-slate-50 -mx-6 -my-4 p-3.5 space-y-3">
+        <div className="bg-slate-50 -mx-5 -my-4 p-3.5 space-y-3">
           {/* Company Info */}
           <div className="bg-white rounded-xl border border-slate-300 p-3.5 shadow-sm relative overflow-hidden">
             <h3 className="text-[10.5px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 mb-3 border-b border-slate-100 pb-2">
@@ -528,25 +546,11 @@ export default function AgentMaster() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                <div className="col-span-1 flex flex-col gap-1">
                  <label className="form-label text-[10px] mb-0">Company Logo</label>
-                 {(() => {
-                   const existingUrl = typeof form.companyLogo === 'string' ? form.companyLogo : form.companyLogo?.url;
-                   return existingUrl && !attachments.companyLogo && (
-                     <div className="flex items-center gap-2 mb-0.5">
-                       <img src={existingUrl} alt="Current" className="w-6 h-6 object-cover rounded border border-slate-200" />
-                       <a href={existingUrl} target="_blank" rel="noreferrer" className="text-[10px] text-blue-600 hover:underline truncate">View current logo</a>
-                     </div>
-                   )
-                 })()}
-                 <input type="file" accept="image/*" onChange={e => setAttachments(v => ({ ...v, companyLogo: e.target.files?.[0] || null }))} className={`form-input p-0.5 file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold cursor-pointer transition-colors ${attachments.companyLogo || form.companyLogo ? 'file:bg-green-100 file:text-green-700 bg-green-50/50 border-green-200' : 'file:bg-blue-50 file:text-blue-700'}`} />
+                 <FileField accept="image/*" existing={(typeof form.companyLogo === 'string' ? form.companyLogo : form.companyLogo?.url) ? { url: typeof form.companyLogo === 'string' ? form.companyLogo : form.companyLogo.url, name: 'Current logo' } : null} onChange={e => setAttachments(v => ({ ...v, companyLogo: e.target.files?.[0] || null }))} />
                </div>
                <div className="col-span-1 flex flex-col gap-1">
                  <label className="form-label text-[10px] mb-0">Declaration Upload</label>
-                 {form.declaration?.url && !attachments.declaration && (
-                   <div className="flex items-center gap-2 mb-0.5">
-                     <a href={form.declaration.url} target="_blank" rel="noreferrer" className="text-[10px] text-blue-600 hover:underline truncate">View current document</a>
-                   </div>
-                 )}
-                 <input type="file" accept="image/*,application/pdf" onChange={e => setAttachments(v => ({ ...v, declaration: e.target.files?.[0] || null }))} className={`form-input p-0.5 file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold cursor-pointer transition-colors ${attachments.declaration || form.declaration ? 'file:bg-green-100 file:text-green-700 bg-green-50/50 border-green-200' : 'file:bg-blue-50 file:text-blue-700'}`} />
+                 <FileField accept="image/*,application/pdf" existing={form.declaration?.url ? { url: form.declaration.url, name: 'Current declaration' } : null} onChange={e => setAttachments(v => ({ ...v, declaration: e.target.files?.[0] || null }))} />
                </div>
                <div className="col-span-full">
                  <label className="form-label text-[10px]">Notes</label>
@@ -561,7 +565,9 @@ export default function AgentMaster() {
       <Modal
         isOpen={!!viewAgent}
         onClose={() => setViewAgent(null)}
-        title={viewAgent?.name || 'Agent Details'}
+        title="Agent details"
+        subtitle={viewAgent?.name}
+        icon={{ icon: Eye }}
         size="lg"
         footer={
           <>
@@ -572,96 +578,115 @@ export default function AgentMaster() {
           </>
         }
       >
-        {viewAgent && (
-          <div className="space-y-3">
-            {/* Agent Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl bg-gradient-to-r from-slate-50 to-white border border-slate-300 p-2.5 shadow-sm">
-              <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className="w-12 h-12 rounded-full overflow-hidden bg-white border border-slate-300 shadow-sm flex items-center justify-center text-blue-600 text-lg font-bold flex-shrink-0">
-                  {viewAgent.companyLogo?.url
-                    ? <img src={viewAgent.companyLogo.url} alt={viewAgent.name} className="w-full h-full object-cover" />
-                    : viewAgent.name?.charAt(0)?.toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                    <div className="text-base font-bold text-slate-900 leading-tight break-words">{viewAgent.name}</div>
+        {viewAgent && (() => {
+          const contacts = contactsFor(viewAgent);
+          const due = Number(viewAgent.outstanding || 0);
+          const where = [viewAgent.city, viewAgent.state, viewAgent.country].filter(Boolean).join(', ');
+          return (
+          <div className="space-y-3.5">
+            {/* Hero */}
+            <div className="relative overflow-hidden rounded-2xl border border-[#0e8a85]/15 bg-gradient-to-br from-[#e9f6f5] via-white to-white p-4">
+              <div className="flex items-start gap-3.5">
+                <Avatar agent={viewAgent} size={56} radius={16} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-[18px] font-extrabold leading-tight tracking-tight text-[#13234f]">{viewAgent.name}</h3>
                     <StatusBadge status={viewAgent.status} size="xs" />
                   </div>
-                  <div className="text-xs text-slate-500 break-words">{viewAgent.contactPerson || 'No contact person'}</div>
+                  <div className="mt-0.5 text-[12.5px] font-medium text-slate-500">{viewAgent.contactPerson || 'No contact person'}</div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {viewAgent.businessType && <Chip icon={Briefcase}>{viewAgent.businessType}{viewAgent.companyType ? ` · ${viewAgent.companyType}` : ''}</Chip>}
+                    {viewAgent.market && <Chip icon={MapPin}>{viewAgent.market}</Chip>}
+                    {viewAgent.currency && <Chip icon={Wallet}>{viewAgent.currency}</Chip>}
+                  </div>
                 </div>
               </div>
-              
-              {/* Attachments */}
               {(viewAgent.companyLogo?.url || viewAgent.declaration?.url) && (
-                <div className="flex gap-2 sm:flex-shrink-0 flex-wrap">
-                  {viewAgent.companyLogo?.url && (
-                    <a href={viewAgent.companyLogo.url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 border border-slate-300 shadow-sm text-blue-600 text-[11px] font-bold hover:bg-blue-100 transition-all">
-                      <Image className="w-3.5 h-3.5" /> Logo
-                    </a>
-                  )}
-                  {viewAgent.declaration?.url && (
-                    <a href={viewAgent.declaration.url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-purple-50 border border-slate-300 shadow-sm text-purple-600 text-[11px] font-bold hover:bg-purple-100 transition-all">
-                      <FileText className="w-3.5 h-3.5" /> Declaration
-                    </a>
-                  )}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {viewAgent.companyLogo?.url && <a href={viewAgent.companyLogo.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#173567] transition hover:border-[#173567] hover:bg-[#173567] hover:text-white"><Image className="h-3.5 w-3.5" /> Logo</a>}
+                  {viewAgent.declaration?.url && <a href={viewAgent.declaration.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#173567] transition hover:border-[#173567] hover:bg-[#173567] hover:text-white"><FileText className="h-3.5 w-3.5" /> Declaration</a>}
                 </div>
               )}
             </div>
 
-            {/* Details Grid: 3 columns */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-              
-              {/* Col 1: Business Profile */}
-              <div className="bg-white rounded-xl p-3 border border-slate-300 shadow-[0_1px_3px_rgb(0,0,0,0.02)]">
-                <h4 className="text-[11px] font-bold text-slate-800 mb-2.5 uppercase tracking-wider flex items-center gap-1.5"><TrendingUp className="w-3.5 h-3.5 text-blue-500" /> Business Profile</h4>
-                <div className="space-y-2">
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Business Type</div><div className="text-xs font-medium text-slate-800">{viewAgent.businessType || '—'} {viewAgent.companyType && `(${viewAgent.companyType})`}</div></div>
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Market</div><div className="text-xs font-medium text-slate-800">{viewAgent.market || '—'}</div></div>
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Location</div><div className="text-xs font-medium text-slate-800">{[viewAgent.city, viewAgent.state, viewAgent.country].filter(Boolean).join(', ') || '—'}</div></div>
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Address</div><div className="text-xs font-medium text-slate-800 break-words leading-tight">{viewAgent.address || '—'}</div></div>
+            {/* KPIs */}
+            <div className="keep-cols grid grid-cols-3 gap-2.5">
+              {[
+                { l: 'Total sales', v: fmt(viewAgent.totalSales), c: '#173567' },
+                { l: 'Outstanding', v: fmt(due), c: due > 0 ? '#d97706' : '#64748b' },
+                { l: 'Bookings', v: viewAgent.totalBookings ?? 0, c: '#0e8a85' },
+              ].map((k) => (
+                <div key={k.l} className="rounded-xl border px-3 py-2.5" style={{ background: `${k.c}10`, borderColor: `${k.c}30` }}>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{k.l}</div>
+                  <div className="mt-0.5 truncate text-[17px] font-extrabold leading-tight" style={{ color: k.c }}>{k.v}</div>
                 </div>
-              </div>
-
-              {/* Col 2: Contact Info */}
-              <div className="bg-white rounded-xl p-3 border border-slate-300 shadow-[0_1px_3px_rgb(0,0,0,0.02)]">
-                <h4 className="text-[11px] font-bold text-slate-800 mb-2.5 uppercase tracking-wider flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-orange-500" /> Contact Info</h4>
-                <div className="space-y-2">
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Sales Person</div><div className="text-xs font-medium text-slate-800">{viewAgent.salesPerson || '—'}</div></div>
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Email</div><div className="text-xs font-medium text-slate-800 break-all">{viewAgent.email || '—'}</div></div>
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Phone</div><div className="text-xs font-medium text-slate-800">{viewAgent.phone || '—'}</div></div>
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Landline</div><div className="text-xs font-medium text-slate-800">{viewAgent.landline || '—'}</div></div>
-                </div>
-              </div>
-
-              {/* Col 3: Finance & Tax */}
-              <div className="bg-white rounded-xl p-3 border border-slate-300 shadow-[0_1px_3px_rgb(0,0,0,0.02)]">
-                <h4 className="text-[11px] font-bold text-slate-800 mb-2.5 uppercase tracking-wider flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5 text-green-500" /> Finance & Tax</h4>
-                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Currency</div><div className="text-xs font-medium text-slate-800">{viewAgent.currency || '—'}</div></div>
-                    <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Markup</div><div className="text-xs font-medium text-slate-800">{viewAgent.markup !== undefined ? `${viewAgent.markup}%` : '—'}</div></div>
-                  </div>
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Credit Limit</div><div className="text-xs font-medium text-slate-800">{fmt(viewAgent.creditLimit)}</div></div>
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">Payment Terms</div><div className="text-xs font-medium text-slate-800 leading-tight">{viewAgent.paymentTerms || '—'}</div></div>
-                  <div><div className="text-[9px] text-slate-400 font-semibold uppercase">GST / State Code</div><div className="text-xs font-medium text-slate-800">{viewAgent.gstNumber || '—'} {viewAgent.stateGstCode ? `(${viewAgent.stateGstCode})` : ''}</div></div>
-                </div>
-              </div>
+              ))}
             </div>
 
-            {canManageCredentials && <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[10px] font-bold uppercase tracking-wider text-indigo-800">Agent portal</div><div className="mt-0.5 text-xs font-semibold text-slate-700">Login code: <span className="font-mono">{viewAgent.loginCode || 'Not configured'}</span></div></div><button type="button" onClick={() => revealCredentials(viewAgent)} className="btn-secondary h-8 px-3 text-xs border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-100"><Eye className="h-3.5 w-3.5" /> Reveal credentials</button></div>
-              <p className="mt-1.5 text-[10px] text-indigo-700">Only Administrators can reveal or reset a saved password. Use this only to send the agent their access details securely.</p>
-            </div>}
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+              <DSection icon={Building2} title="Business profile">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+                  <DField label="Business type">{viewAgent.businessType}</DField>
+                  <DField label="Company type">{viewAgent.companyType}</DField>
+                  <DField label="Market">{viewAgent.market}</DField>
+                  <DField label="Location">{where}</DField>
+                  <DField label="Address" full>{viewAgent.address}</DField>
+                </div>
+              </DSection>
 
-            {/* Notes */}
+              <DSection icon={DollarSign} title="Finance & tax">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+                  <DField label="Currency">{viewAgent.currency}</DField>
+                  <DField label="Markup">{viewAgent.markup !== undefined && viewAgent.markup !== null ? `${viewAgent.markup}%` : ''}</DField>
+                  <DField label="Credit limit">{fmt(viewAgent.creditLimit)}</DField>
+                  <DField label="GST / State code">{[viewAgent.gstNumber, viewAgent.stateGstCode && `(${viewAgent.stateGstCode})`].filter(Boolean).join(' ')}</DField>
+                  <DField label="Payment terms" full>{viewAgent.paymentTerms}</DField>
+                </div>
+              </DSection>
+            </div>
+
+            <DSection icon={Users} title="Contacts" aside={<span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">{contacts.length}</span>}>
+              {contacts.length ? (
+                <div className="divide-y divide-slate-100">
+                  {contacts.map((c, i) => (
+                    <div key={`${c.email || c.name}-${i}`} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#173567]/[.07] text-[12px] font-extrabold text-[#173567]">{(c.name || '?').charAt(0).toUpperCase()}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 text-[13px] font-bold text-slate-800">{c.name}{c.primary && <Star className="h-3 w-3 fill-amber-400 text-amber-400" />}{c.designation && <span className="text-[11px] font-medium text-slate-400">· {c.designation}</span>}</div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-slate-500">
+                          {c.email && <span className="inline-flex items-center gap-1 break-all"><Mail className="h-3 w-3 text-slate-400" />{c.email}</span>}
+                          {c.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3 text-slate-400" />{c.phone}</span>}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : <div className="text-[12px] text-slate-400">No contacts added.</div>}
+              {(viewAgent.salesPerson || viewAgent.landline) && (
+                <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+                  <DField label="Sales person">{viewAgent.salesPerson}</DField>
+                  <DField label="Landline">{viewAgent.landline}</DField>
+                </div>
+              )}
+            </DSection>
+
+            {canManageCredentials && (
+              <DSection icon={KeyRound} title="Agent portal" aside={
+                <button type="button" onClick={() => revealCredentials(viewAgent)} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11.5px] font-bold text-[#173567] transition hover:border-[#173567] hover:bg-[#173567] hover:text-white"><Eye className="h-3.5 w-3.5" /> Reveal credentials</button>
+              }>
+                <div className="text-[12.5px] text-slate-600">Login code: <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono font-bold text-slate-800">{viewAgent.loginCode || 'Not configured'}</span></div>
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-400">Only Administrators can reveal or reset a saved password. Use this only to send the agent their access details securely.</p>
+              </DSection>
+            )}
+
             {viewAgent.notes && (
-              <div className="bg-yellow-50/50 rounded-xl p-2.5 border border-slate-300">
-                <div className="text-[9px] text-yellow-600 font-semibold uppercase tracking-wider mb-1">Notes</div>
-                <p className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">{viewAgent.notes}</p>
-              </div>
+              <DSection icon={StickyNote} title="Notes">
+                <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-slate-700">{viewAgent.notes}</p>
+              </DSection>
             )}
           </div>
-        )}
+          );
+        })()}
       </Modal>
 
       <Modal isOpen={Boolean(revealedCredentials)} onClose={() => setRevealedCredentials(null)} title="Agent login credentials" size="sm" footer={<button onClick={() => setRevealedCredentials(null)} className="btn-primary">Close</button>}>

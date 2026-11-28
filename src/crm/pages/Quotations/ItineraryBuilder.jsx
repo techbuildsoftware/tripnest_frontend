@@ -21,7 +21,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import ServiceForm from './ServiceForm';
 import { formatDate } from '../../lib/date';
 import { apiClient } from '../../lib/api';

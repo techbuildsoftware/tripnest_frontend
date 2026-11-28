@@ -16,6 +16,7 @@ import { CLIENT_PAYMENT_SCOPES, bookingClientPaymentScopes, bookingInvoicePaymen
 import { printPdfDocument } from '../../lib/directPdfDownload';
 import LogoImg from '../../assets/logo-color.png';
 import DateInput from '../../components/ui/DateInput';
+import StatTile from '../../components/ui/StatTile';
 import MiniBars from '../../components/ui/MiniBars';
 import WhatsAppSendDialog from '../../components/WhatsAppSendDialog';
 
@@ -247,27 +248,13 @@ function TypeBadge({ type }) {
 
 // ─── Stat Card ────────────────────────────────────────────────────────────
 
-function StatCard({ icon: Icon, label, value, sub, color, iconBg }) {
-  const theme = (/blue/.test(color) && ['from-blue-500 to-indigo-600', 'text-blue-500'])
-    || (/emerald|green/.test(color) && ['from-emerald-400 to-green-600', 'text-emerald-500'])
-    || (/amber|orange/.test(color) && ['from-amber-400 to-orange-500', 'text-orange-500'])
-    || (/red/.test(color) && ['from-red-400 to-rose-500', 'text-rose-500'])
-    || ['from-violet-500 to-purple-600', 'text-violet-500'];
-  return (
-    <div className="group relative flex min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-slate-300 bg-white px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-sm transition-all hover:shadow-md sm:min-w-[170px]">
-      <div className="relative z-10 flex min-w-0 items-center gap-2.5">
-        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${theme[0]} text-white shadow-md transition-transform duration-300 group-hover:scale-105`}>
-          <Icon className="h-4 w-4" />
-        </div>
-        <div className="min-w-0 leading-tight">
-          <p className="truncate text-[9.5px] font-bold uppercase tracking-wide text-slate-500">{label}</p>
-          <p className={`truncate text-[15px] sm:text-base font-extrabold ${color}`}>{value}</p>
-          {sub && <p className="truncate text-[10px] text-slate-400">{sub}</p>}
-        </div>
-      </div>
-      <MiniBars value={value} className={theme[1]} show="hidden xl:flex" />
-    </div>
-  );
+function StatCard({ icon, label, value, sub, color }) {
+  const tone = (/blue/.test(color) && '#0e8a85')
+    || (/emerald|green/.test(color) && '#10b981')
+    || (/amber|orange/.test(color) && '#f59e0b')
+    || (/red/.test(color) && '#ef4444')
+    || '#8b5cf6';
+  return <StatTile icon={icon} label={label} value={value} sub={sub} tone={tone} className="min-w-0 flex-1 sm:min-w-[170px]" />;
 }
 
 // ─── Client Invoice PDF Vector Graphics ─────────────────────────────────────
@@ -442,7 +429,7 @@ function PreviewModal({ invoice, company, onClose, onEdit, onDelete }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-2 sm:p-4 bg-slate-900/45 backdrop-blur-[4px]" onMouseDown={onClose}>
+    <div className="as-drawer as-drawer-wide fixed inset-0 z-[80] flex items-center justify-center p-2 sm:p-4 bg-slate-900/45 backdrop-blur-[4px]" onMouseDown={onClose}>
       <div className="w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)]" onMouseDown={e => e.stopPropagation()}>
         {/* Modal Header */}
         <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 border-b border-slate-200 bg-slate-50 flex-shrink-0">
@@ -1270,7 +1257,7 @@ function EditModal({ invoice, bookings = [], initialBookingId = '', onClose, onP
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 bg-slate-900/45 backdrop-blur-[4px]" onMouseDown={onClose}>
+    <div className="as-drawer as-drawer-wide fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 bg-slate-900/45 backdrop-blur-[4px]" onMouseDown={onClose}>
       <div className="w-full lg:w-[80vw] max-w-[1500px] bg-slate-50 rounded-2xl shadow-2xl overflow-hidden max-h-[calc(100dvh-1rem)] flex flex-col" onMouseDown={e => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 sm:py-3.5 bg-white border-b border-slate-200 flex-shrink-0">
@@ -1514,7 +1501,7 @@ function EditModal({ invoice, bookings = [], initialBookingId = '', onClose, onP
           </div>
         </div>
         {showPaymentEntry && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 backdrop-blur-[4px] p-4" onMouseDown={() => !savingPayment && setShowPaymentEntry(false)}>
+          <div className="as-drawer fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 backdrop-blur-[4px] p-4" onMouseDown={() => !savingPayment && setShowPaymentEntry(false)}>
             <div className="w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl" onMouseDown={e => e.stopPropagation()}>
               <div className="border-b border-slate-200 px-5 pt-4 pb-3">
                 <h3 className="text-sm font-bold text-slate-800">{editingPayment ? 'Edit Client Invoice Payment' : 'Record Client Invoice Payment'}</h3>
@@ -1547,7 +1534,7 @@ function EditModal({ invoice, bookings = [], initialBookingId = '', onClose, onP
           </div>
         )}
         {noteDialog && (
-          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/45 backdrop-blur-[4px] p-4" onMouseDown={() => setNoteDialog('')}>
+          <div className="as-drawer fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/45 backdrop-blur-[4px] p-4" onMouseDown={() => setNoteDialog('')}>
             <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl" onMouseDown={e => e.stopPropagation()}>
               <div className={`px-5 py-4 ${noteDialog === 'credit' ? 'bg-rose-50 border-b border-rose-100' : 'bg-pink-50 border-b border-pink-100'}`}>
                 <h3 className="text-sm font-extrabold text-slate-800">Create {noteDialog === 'credit' ? 'Credit' : 'Debit'} Note</h3>
@@ -1580,7 +1567,7 @@ function SectionCard({ num, title, children, className = '' }) {
   return (
     <div className={`rounded-xl border border-slate-200 bg-white overflow-hidden ${className}`}>
       <div className="flex items-center gap-2.5 px-4 py-2.5 border-b border-slate-100 bg-slate-50">
-        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#203664] text-white text-[10px] font-extrabold">{num}</div>
+        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#13234f] text-white text-[10px] font-extrabold">{num}</div>
         <span className="text-xs font-bold text-slate-700">{title}</span>
       </div>
       <div className="p-2.5 sm:p-3.5">{children}</div>
@@ -1599,7 +1586,7 @@ function TemplateCard({ tpl, selected, onSelect }) {
       {/* Mini template preview */}
       <div className={`bg-gradient-to-br ${tpl.color} p-2.5`}>
         <div className="flex items-center justify-between mb-2">
-          <div className="text-white text-[8px] font-bold">BUILDSOFTWARE</div>
+          <div className="text-white text-[8px] font-bold">TripNest</div>
           <div className="bg-white/20 text-white text-[7px] font-extrabold px-1.5 py-0.5 rounded">{tpl.tag}</div>
         </div>
         <div className="text-white font-black text-[13px] tracking-tight">{tpl.label}</div>
@@ -1855,7 +1842,7 @@ export default function InvoicesPayments() {
       {/* ── Page Header ── */}
       <div className="flex flex-col gap-2 sm:gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><FileText className="h-5 w-5" /></span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><FileText className="h-5 w-5" /></span>
           <div className="min-w-0">
             <h1 className="page-title text-[18px] sm:text-[22px] font-extrabold text-slate-900">Invoices & Payments</h1>
             <p className="mt-0.5 text-xs text-slate-500">Accounts <ChevronRight className="inline h-3 w-3" /> Invoices & Payments</p>
@@ -1942,10 +1929,10 @@ export default function InvoicesPayments() {
       </div>
 
       {/* ── Invoice Table ── */}
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,.05)]">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-xs">
-            <thead className="bg-[#203664] text-white">
+            <thead className="bg-[#173567] text-white">
               <tr>
                 {['', 'Invoice No.', 'Type', 'Booking ID', 'Agent / Customer', 'Guest / Group', 'Invoice Date', 'Due Date', 'Amount', 'Paid', 'Balance', 'Status', 'Action'].map((h, i) => (
                   <th key={h} data-sort-header={h && h !== 'Action' && h !== '' ? 'true' : undefined} className={`px-3 py-2.5 text-left font-bold whitespace-nowrap ${i === 0 ? 'w-8' : ''}`}>
@@ -2054,7 +2041,7 @@ export default function InvoicesPayments() {
       {/* ── Invoice Templates ── */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#203664] text-white text-[10px] font-extrabold">T</div>
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#13234f] text-white text-[10px] font-extrabold">T</div>
           <h2 className="text-sm font-bold text-slate-700">Invoice Templates</h2>
           <span className="text-xs text-slate-400 ml-1">— Click a template to select it for new invoices</span>
         </div>
@@ -2086,7 +2073,7 @@ export default function InvoicesPayments() {
         />
       )}
       {showProformaModal && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/45 backdrop-blur-[4px] p-2 sm:p-4" onMouseDown={() => !savingProforma && (setShowProformaModal(false), setEditingProforma(null))}>
+        <div className="as-drawer fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/45 backdrop-blur-[4px] p-2 sm:p-4" onMouseDown={() => !savingProforma && (setShowProformaModal(false), setEditingProforma(null))}>
           <div className="flex max-h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
             <div className="border-b border-slate-200 px-3 py-2.5 sm:px-5 sm:py-4 flex-shrink-0"><h2 className="text-sm sm:text-base font-extrabold text-slate-900">{editingProforma ? 'Edit Proforma Invoice' : 'Create Proforma Invoice'}</h2><p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs leading-snug text-slate-500 line-clamp-2 sm:line-clamp-none">Quotation proformas are refreshed from their quotation. Manual proformas calculate their total from the service rows below and never affect booking accounts.</p></div>
             <div className="grid flex-1 min-h-0 grid-cols-2 gap-2 sm:gap-3 overflow-y-auto p-3 sm:p-5 [&_.form-label]:text-[10px] [&_.form-label]:mb-0.5 [&_.form-input]:h-8 [&_.form-select]:h-8 [&_.form-input]:text-xs [&_.form-select]:text-xs">

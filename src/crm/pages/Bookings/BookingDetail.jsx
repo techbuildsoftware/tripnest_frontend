@@ -344,7 +344,7 @@ function SupplierMailComposer({ booking, service, supplierMasters, onClose, onSe
     } catch (error) { toast.error(error.message); }
     finally { setSending(false); onRefresh?.(); }
   };
-  return <div className="modal-overlay z-50" onMouseDown={onClose}>
+  return <div className="modal-overlay as-drawer z-50" onMouseDown={onClose}>
     <div className="modal-content max-w-3xl w-full p-0 overflow-hidden" onMouseDown={(event) => event.stopPropagation()}>
       <div className="flex items-center gap-3 border-b border-slate-200 bg-slate-100 p-4"><div className="grid h-10 w-10 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700"><Mail className="h-5 w-5" /></div><div className="min-w-0 flex-1"><h3 className="text-sm font-extrabold text-slate-800">Email supplier</h3><p className="truncate text-[11px] text-slate-500">{service.name} · {supplierName || 'No supplier selected'}</p></div><button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200"><X className="h-4 w-4" /></button></div>
       <div className="max-h-[72vh] space-y-4 overflow-y-auto p-4">
@@ -409,23 +409,23 @@ function ViewModal({ data, type, onClose, onEdit }) {
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay as-drawer as-drawer-narrow" onClick={onClose}>
       <div className="modal-content !max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] rounded-2xl" onClick={e => e.stopPropagation()}>
         {/* Header */}
-        <div className="relative flex-shrink-0 overflow-hidden bg-gradient-to-br from-blue-600 to-indigo-700">
+        <div className={`relative flex-shrink-0 overflow-hidden ${data.imageUrl ? 'bg-slate-900' : 'border-b border-slate-100 bg-gradient-to-r from-[#e9f6f5] via-white to-white'}`}>
           {data.imageUrl && <img src={data.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" onError={e => { e.currentTarget.style.display = 'none'; }} />}
           <div className={`absolute inset-0 ${data.imageUrl ? 'bg-gradient-to-t from-slate-950/85 via-slate-900/30 to-slate-900/10' : ''}`} />
-          <button onClick={onClose} className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-lg bg-white/85 text-slate-600 shadow backdrop-blur transition-colors hover:bg-white hover:text-slate-900 flex-shrink-0"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white/90 text-slate-600 shadow-sm backdrop-blur transition-colors hover:border-[#173567] hover:bg-[#173567] hover:text-white flex-shrink-0"><X className="w-4 h-4" /></button>
           <div className={`relative flex items-end gap-3 px-4 pb-3.5 pt-4 ${data.imageUrl ? 'min-h-[150px] sm:min-h-[200px]' : 'min-h-[84px] items-center'}`}>
-            {!data.imageUrl && <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-white/20 text-white shadow-inner ring-1 ring-white/30"><Icon className="w-6 h-6" /></div>}
-            <div className="min-w-0 flex-1 text-white">
+            {!data.imageUrl && <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#0e8a85]/10 text-[#0e8a85] ring-1 ring-[#0e8a85]/20"><Icon className="w-6 h-6" /></div>}
+            <div className={`min-w-0 flex-1 ${data.imageUrl ? 'text-white' : 'text-[#13234f]'}`}>
               <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 rounded-md bg-white/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ring-1 ring-white/25 backdrop-blur"><Icon className="h-3 w-3" />{type} Details</span>
+                <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ring-1 backdrop-blur ${data.imageUrl ? 'bg-white/20 ring-white/25' : 'bg-[#0e8a85]/10 text-[#0e8a85] ring-[#0e8a85]/20'}`}><Icon className="h-3 w-3" />{type} Details</span>
                 <span className={`inline-flex rounded-md px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${isPaid ? 'bg-emerald-400/90 text-emerald-950' : isDeposit ? 'bg-amber-300/95 text-amber-950' : 'bg-white/85 text-slate-700'}`}>{data.payStatus || 'Pending'}</span>
               </div>
-              <div className="text-lg sm:text-xl font-extrabold leading-tight drop-shadow">{data.name}</div>
+              <div className={`text-lg sm:text-xl font-extrabold leading-tight ${data.imageUrl ? 'drop-shadow' : ''}`}>{data.name}</div>
               {(data.city || data.itineraryDestination) && (
-                <div className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-white/90"><MapPin className="w-3 h-3" />{data.city || data.itineraryDestination}</div>
+                <div className={`mt-0.5 flex items-center gap-1 text-[11px] font-semibold ${data.imageUrl ? 'text-white/90' : 'text-slate-500'}`}><MapPin className="w-3 h-3" />{data.city || data.itineraryDestination}</div>
               )}
             </div>
           </div>
@@ -440,14 +440,14 @@ function ViewModal({ data, type, onClose, onEdit }) {
           </div>
 
           <div className="mb-4">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 [&>div]:rounded-xl [&>div]:border [&>div]:border-slate-200 [&>div]:bg-white [&>div]:px-2.5 [&>div]:py-2 [&>div]:shadow-sm">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
               {type === 'Hotel' && (
                 <>
                   <DataField icon={Calendar} label="Check In" value={data.checkIn} />
                   <DataField icon={Calendar} label="Check Out" value={data.checkOut} />
                   <DataField icon={Moon} label="Nights" value={`${data.nights} Night${data.nights !== 1 ? 's' : ''}`} valueClass="text-blue-600" />
                   <DataField icon={Package} label="Supplier" value={data.supplier} />
-                  <div className="col-span-2 sm:col-span-1"><DataField icon={BedDouble} label="Room Type" value={`${data.roomType} ${data.roomBed ? `(${data.roomBed})` : ''}`} /></div>
+                  <div className="col-span-2"><DataField icon={BedDouble} label="Room Type" value={`${data.roomType} ${data.roomBed ? `(${data.roomBed})` : ''}`} /></div>
                   <DataField icon={Tag} label="Meal Plan" value={data.mealPlan} valueClass="text-emerald-600" />
                   <DataField icon={Hotel} label="Rooms" value={String(data.rooms)} />
                   <DataField icon={Users} label="Guests" value={data.pax} />
@@ -460,7 +460,7 @@ function ViewModal({ data, type, onClose, onEdit }) {
                   <DataField icon={Users} label="Guests" value={data.pax} />
                   <DataField icon={Package} label="Supplier" value={data.supplier} />
                   {data.details && <DataField icon={Info} label="Details" value={data.details} />}
-                  {data.detailSub && <div className="col-span-2 sm:col-span-4 mt-1"><DataField icon={Info} label="Inclusions" value={data.detailSub} /></div>}
+                  {data.detailSub && <div className="col-span-2 border-t border-slate-100 pt-3"><DataField icon={Info} label="Inclusions" value={data.detailSub} /></div>}
                 </>
               )}
             </div>
@@ -472,33 +472,33 @@ function ViewModal({ data, type, onClose, onEdit }) {
               <DollarSign className="w-3 h-3" /> Financial Breakdown
             </div>
             
-            <div className="grid grid-cols-3 gap-2 mb-2">
+            <div className="mb-2.5 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
               {[
-                { label: type === 'Hotel' ? 'Cost / Room / Night' : 'Supplier Cost', value: fmtN(type === 'Hotel' ? data.costPR : data.cost || data.totalCost), color: 'text-slate-800', bg: 'bg-white' },
-                { label: type === 'Hotel' ? 'Total Cost' : 'Total Cost', value: fmtN(data.totalCost), color: 'text-slate-800', bg: 'bg-white' },
-                { label: 'Total Selling', value: fmtN(data.totalSell || data.selling || data.totalSelling), color: 'text-blue-700', bg: 'bg-blue-50 border-blue-100' },
+                { label: type === 'Hotel' ? 'Cost / Room / Night' : 'Supplier cost', value: fmtN(type === 'Hotel' ? data.costPR : data.cost || data.totalCost), strong: false },
+                { label: 'Total cost', value: fmtN(data.totalCost), strong: false },
+                { label: 'Total selling', value: fmtN(data.totalSell || data.selling || data.totalSelling), strong: true },
               ].map(c => (
-                <div key={c.label} className={`${c.bg} rounded-xl border ${c.bg === 'bg-white' ? 'border-slate-200' : ''} p-2 sm:p-2.5 shadow-sm flex flex-col items-center justify-center text-center min-w-0`}>
-                  <div className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 leading-tight">{c.label}</div>
-                  <div className={`text-[12px] sm:text-sm font-black ${c.color}`}>{c.value}</div>
+                <div key={c.label} className={`flex items-center justify-between px-3 py-2 ${c.strong ? 'bg-[#0e8a85]/[.06]' : ''}`}>
+                  <span className="text-[11.5px] font-semibold text-slate-500">{c.label}</span>
+                  <span className={`text-[13px] font-extrabold tabular-nums ${c.strong ? 'text-[#0e8a85]' : 'text-slate-800'}`}>{c.value}</span>
                 </div>
               ))}
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <div className="bg-blue-50 rounded-xl border border-blue-200 p-2.5 shadow-sm flex flex-col items-center justify-center text-center">
-                <div className="text-[8px] font-bold text-blue-600 uppercase tracking-wider mb-0.5">Markup</div>
-                <div className="text-[15px] font-black text-blue-700 leading-none">{Number(data.markup || 0).toFixed(2)}%</div>
-                <div className="text-[9px] font-bold text-blue-600 mt-1">{fmtN((data.totalSell || data.selling || data.totalSelling || 0) - (data.totalCost || data.cost || 0))}</div>
+            <div className="grid grid-cols-3 gap-2">
+              <div className="bg-[#173567]/[.05] rounded-xl border border-[#173567]/15 p-2.5 shadow-sm flex flex-col items-center justify-center text-center">
+                <div className="text-[8px] font-bold text-[#173567] uppercase tracking-wider mb-0.5">Markup</div>
+                <div className="text-[14px] font-black text-[#173567] leading-none">{Number(data.markup || 0).toFixed(2)}%</div>
+                <div className="text-[9px] font-bold text-[#173567]/70 mt-1">{fmtN((data.totalSell || data.selling || data.totalSelling || 0) - (data.totalCost || data.cost || 0))}</div>
               </div>
               <div className="bg-green-50 rounded-xl border border-green-200 p-2.5 shadow-sm flex flex-col items-center justify-center text-center">
                 <div className="text-[8px] font-bold text-green-600 uppercase tracking-wider mb-0.5">Gross Profit</div>
-                <div className="text-[15px] font-black text-green-700 leading-none">{fmtN(data.profit)}</div>
+                <div className="text-[14px] font-black text-green-700 leading-none">{fmtN(data.profit)}</div>
                 {(data.totalSell || data.selling || data.totalSelling) > 0 && <div className="text-[9px] font-bold text-green-600 mt-1">{Math.round((data.profit / (data.totalSell || data.selling || data.totalSelling || 1)) * 100)}% Margin</div>}
               </div>
               <div className={`${isPaid ? 'bg-green-50 border-green-200' : isDeposit ? 'bg-orange-50 border-orange-200' : 'bg-slate-100 border-slate-200'} col-span-2 sm:col-span-1 rounded-xl border p-2.5 shadow-sm flex flex-col items-center justify-center text-center`}>
                 <div className={`text-[8px] font-bold uppercase tracking-wider mb-0.5 ${isPaid ? 'text-green-600' : isDeposit ? 'text-orange-600' : 'text-slate-500'}`}>Payment Status</div>
-                <div className={`text-[15px] font-black leading-none ${isPaid ? 'text-green-700' : isDeposit ? 'text-orange-700' : 'text-slate-700'}`}>{data.paid !== undefined ? `${fmtI(data.paid)} / ${fmtI(data.total)}` : '—'}</div>
+                <div className={`text-[13px] font-black leading-none ${isPaid ? 'text-green-700' : isDeposit ? 'text-orange-700' : 'text-slate-700'}`}>{data.paid !== undefined ? `${fmtI(data.paid)} / ${fmtI(data.total)}` : '—'}</div>
                 {data.due && <div className={`text-[9px] font-bold mt-1 ${isPaid ? 'text-green-600' : 'text-orange-600'}`}>{isPaid ? `Paid on ${formatDate(data.due, data.due)}` : `Due: ${formatDate(data.due, data.due)}`}</div>}
               </div>
             </div>
@@ -513,9 +513,9 @@ function ViewModal({ data, type, onClose, onEdit }) {
           )}
         </div>
 
-        <div className="border-t border-slate-200 px-3 sm:px-4 py-2.5 flex gap-2 bg-slate-50 flex-shrink-0">
-          {onEdit && <button onClick={() => { onClose(); onEdit(); }} className="btn-primary flex-1 h-9 text-xs justify-center gap-1.5"><Edit className="w-3.5 h-3.5" /> Edit Booking</button>}
-          <button onClick={onClose} className="btn-secondary h-9 px-4 sm:px-6 text-xs justify-center">Close</button>
+        <div className="border-t border-slate-200 px-3 sm:px-4 py-2.5 flex items-center justify-end gap-2 bg-white flex-shrink-0">
+          <button onClick={onClose} className="btn-secondary h-8 px-3.5 text-xs justify-center">Close</button>
+          {onEdit && <button onClick={() => { onClose(); onEdit(); }} className="btn-primary h-8 px-3.5 text-xs justify-center gap-1.5"><Edit className="w-3.5 h-3.5" /> Edit</button>}
         </div>
       </div>
     </div>
@@ -570,313 +570,59 @@ function HotelsTab({ booking, hotelMasters = [], onPersist }) {
         const supplierNow = isNew ? '' : (er.supplier || er.supplierName || '');
         const Section = ({ icon: Ic, title, tone }) => <div className="col-span-full flex items-center gap-2 pt-1"><span className={`grid h-6 w-6 place-items-center rounded-md ${tone}`}><Ic className="h-3.5 w-3.5" /></span><span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">{title}</span><span className="h-px flex-1 bg-slate-200" /></div>;
         return (
-        <div className="modal-overlay" onClick={() => setEditingHotel(null)}>
+        <div className="modal-overlay as-drawer" onClick={() => setEditingHotel(null)}>
           <div className="modal-content !max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] rounded-2xl" onClick={e => e.stopPropagation()}>
-            <div className="bg-gradient-to-r from-blue-50 via-white to-indigo-50 border-b border-slate-200 px-4 py-3 flex items-center gap-3 flex-shrink-0">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md flex items-center justify-center flex-shrink-0"><Hotel className="w-5 h-5" /></div>
+            <div className="bg-gradient-to-r from-[#eef8f7] via-white to-white border-b border-slate-100 px-4 py-3 flex items-center gap-3 flex-shrink-0">
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0e8a85]/10 text-[#0e8a85] ring-1 ring-[#0e8a85]/15"><Compass className="w-[18px] h-[18px]" /></div>
               <div className="flex-1 min-w-0">
-                <div className="text-[15px] font-extrabold text-slate-900">{isNew ? 'Add New Hotel Booking' : 'Edit Hotel Booking'}</div>
-                <div className="truncate text-[11px] font-medium text-slate-500">{isNew ? 'Enter hotel reservation details' : `Update details for ${eh.name}`}</div>
+                <div className="text-[15px] font-extrabold leading-tight text-[#13234f]">{isNew ? 'Add New Service' : 'Edit Service'}</div>
+                <div className="truncate text-[11.5px] font-medium text-slate-400">{isNew ? 'Enter service details' : `Update details for ${editingService.name}`}</div>
               </div>
-              <button onClick={() => setEditingHotel(null)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors"><X className="w-4 h-4" /></button>
-            </div>
-
-            <form onSubmit={handleSaveHotel} className="flex min-h-0 flex-1 flex-col">
-              <div className="grid min-h-0 flex-1 grid-cols-2 sm:grid-cols-6 gap-x-3 gap-y-3 overflow-y-auto p-4">
-                <Section icon={Hotel} title="Hotel" tone="bg-blue-100 text-blue-600" />
-                <div className="col-span-2 sm:col-span-3"><label className={lbl}>Hotel Name</label><input type="text" defaultValue={isNew ? '' : eh.name} className={inp} placeholder="Search or enter hotel name..." autoFocus /></div>
-                <div className="col-span-2 sm:col-span-3"><label className={lbl}>City / Destination</label><input type="text" defaultValue={isNew ? '' : eh.city} className={inp} placeholder="e.g. Bangkok" /></div>
-
-                <Section icon={Calendar} title="Stay & Room" tone="bg-violet-100 text-violet-600" />
-                <div className="col-span-1 sm:col-span-2"><label className={lbl}>Check In</label><input type="date" defaultValue={inputDateValue(er.checkIn)} className={inp} /></div>
-                <div className="col-span-1 sm:col-span-2"><label className={lbl}>Check Out</label><input type="date" defaultValue={inputDateValue(er.checkOut)} className={inp} /></div>
-                <div className="col-span-2 sm:col-span-2"><label className={lbl}>Room Category</label><input type="text" defaultValue={isNew ? '' : eh.roomType} className={inp} placeholder="e.g. Deluxe Room" /></div>
-                <div className="col-span-2 sm:col-span-2"><label className={lbl}>Meal Plan</label>
-                  <select defaultValue={isNew ? preferredMealPlanName(mealPlans) : currentMealPlanName(eh.mealPlan, mealPlans)} className="form-select !h-9 text-xs font-semibold text-slate-700">
-                    <option value="">Select Meal Plan</option>
-                    {mealPlans.map((mealPlan) => <option key={mealPlan} value={mealPlan}>{mealPlan}</option>)}
-                  </select>
-                </div>
-                <div className="col-span-1 sm:col-span-1"><label className={lbl}>Rooms</label><input type="number" min="1" defaultValue={isNew ? 1 : (er.rooms || 1)} className={inp} /></div>
-                <div className="col-span-1 sm:col-span-1"><label className={lbl}>Guests</label><input type="number" min="1" defaultValue={isNew ? 2 : (er.adults || '')} className={inp} /></div>
-                <div className="col-span-2 sm:col-span-2"><label className={lbl}>Supplier</label>
-                  <select defaultValue={supplierNow || 'Select Supplier'} className="form-select !h-9 text-xs font-semibold text-slate-700">
-                    <option>Select Supplier</option>
-                    {supplierNow && !['Rama Hospitality Co., Ltd.', 'Direct Booking'].includes(supplierNow) && <option>{supplierNow}</option>}
-                    <option>Rama Hospitality Co., Ltd.</option>
-                    <option>Direct Booking</option>
-                  </select>
-                </div>
-
-                <Section icon={DollarSign} title="Financials (THB)" tone="bg-emerald-100 text-emerald-600" />
-                <div className="col-span-1 sm:col-span-3 rounded-xl border border-slate-300 bg-gradient-to-br from-slate-50 to-white p-3 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
-                  <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Total Supplier Cost</label>
-                  <input type="number" defaultValue={isNew ? '' : eh.totalCost} className="mt-0.5 w-full border-0 bg-transparent p-0 text-lg font-extrabold text-slate-900 outline-none focus:ring-0" placeholder="0.00" />
-                </div>
-                <div className="col-span-1 sm:col-span-3 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-3 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
-                  <label className="text-[10px] font-bold uppercase tracking-wide text-blue-600">Total Selling Price</label>
-                  <input type="number" defaultValue={isNew ? '' : eh.totalSell} className="mt-0.5 w-full border-0 bg-transparent p-0 text-lg font-extrabold text-blue-900 outline-none focus:ring-0" placeholder="0.00" />
-                </div>
-              </div>
-
-              <div className="flex flex-none items-center justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-4 py-3">
-                <button type="button" onClick={() => setEditingHotel(null)} className="btn-secondary h-9 px-6 text-xs">Cancel</button>
-                <button type="submit" className="btn-primary h-9 min-w-[160px] justify-center gap-1.5 text-xs"><CheckCircle className="w-4 h-4" /> Save Hotel Booking</button>
-              </div>
-            </form>
-          </div>
-        </div>
-        );
-      })()}
-
-      <div className="flex items-center justify-between mb-2 flex-shrink-0 gap-2">
-        <h2 className="text-sm font-bold text-slate-800 truncate">Hotel Bookings ({hotels.length})</h2>
-        <div className="flex gap-1.5 shrink-0">
-          <button className="btn-secondary h-8 sm:h-7 px-2.5 text-xs gap-1" title="Reorder"><ArrowUpDown className="w-3.5 h-3.5 sm:w-3 sm:h-3" /> <span className="hidden sm:inline">Reorder</span></button>
-          <button onClick={() => setEditingHotel('new')} className="btn-primary h-8 sm:h-7 px-2.5 text-xs gap-1"><Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" /> Add Hotel</button>
-        </div>
-      </div>
-
-      <div className="card overflow-hidden flex-none lg:flex-1 lg:min-h-0">
-        <div className="overflow-auto h-full">
-          <div className="md:hidden p-2 space-y-2">
-            {hotels.map((h) => (
-              <div key={h.rowNum} onClick={() => setSelected(h)} className="rounded-xl border border-slate-200 bg-white p-3 active:bg-slate-50">
-                <div className="flex items-start gap-2.5">
-                  <div className={`w-11 h-11 rounded-md bg-gradient-to-br ${h.imgGrad} flex items-center justify-center flex-shrink-0 overflow-hidden`}>
-                    {h.imageUrl ? <img src={h.imageUrl} alt={h.name} className="w-full h-full object-cover" onError={e => { e.currentTarget.style.display = 'none'; }} /> : <Hotel className="w-5 h-5 text-white" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-slate-900 leading-snug break-words">{h.name}</div>
-                    <div className="text-[10px] text-slate-400 flex items-center gap-0.5 mt-0.5"><MapPin className="w-2.5 h-2.5" />{h.city}</div>
-                    <div className="mt-1"><MealBadge plan={h.mealPlan} /></div>
-                  </div>
-                  <div onClick={e => e.stopPropagation()} className="shrink-0">
-                    <ActBtns onView={() => setSelected(h)} onEdit={() => setEditingHotel(h)} onDelete={async () => { try { await onPersist({ hotels: rawHotels.filter(item => item.id !== h._raw.id) }, `Removed hotel ${h.name}`); toast.success('Hotel removed'); } catch (error) { toast.error(error.message); } }} />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2.5 pt-2.5 border-t border-slate-100 text-[11px]">
-                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Stay</div><div className="font-semibold text-slate-800">{formatDate(h.checkIn)} → {formatDate(h.checkOut)}</div><div className="text-[10px] font-bold text-blue-600">{h.nights} Night{h.nights !== 1 ? 's' : ''}</div></div>
-                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Room</div><div className="font-semibold text-slate-800 break-words">{h.roomType}</div><div className="text-[10px] text-slate-400">{h.rooms} Rooms · {h.pax} Pax</div></div>
-                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Cost</div><div className="font-bold text-slate-900">{fmtN(h.totalCost)}</div></div>
-                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Selling</div><div className="font-bold text-slate-900">{fmtN(h.totalSell)}</div></div>
-                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Profit</div><ProfitCell profit={h.profit} /></div>
-                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Payment</div><PayBadge status={h.payStatus} paid={h.paid} total={h.total} due={h.due} paymentDate={h.paymentDate} /></div>
-                </div>
-                {h.supplier && <div className="mt-2 text-[10px] text-slate-400 truncate">Supplier: <span className="text-slate-600">{h.supplier}</span></div>}
-              </div>
-            ))}
-            {hotels.length === 0 && <div className="py-10 text-center text-xs text-slate-400">No hotels added yet</div>}
-          </div>
-          <table className="w-full text-left hidden md:table">
-            <thead><tr>
-              {['#', 'Hotel / City', 'Check In → Check Out', 'Room Category', 'Meal Plan', 'Rooms / Pax', 'Supplier', 'Cost (THB)', 'Selling (THB)', 'Markup', 'Profit (THB)', 'Status', 'Payment', 'Actions'].map(h => (
-                <th key={h} className="table-header whitespace-nowrap">{h}</th>
-              ))}
-            </tr></thead>
-            <tbody className="divide-y divide-slate-100">
-              {hotels.map((h) => (
-                <tr key={h.rowNum} className="table-row hover:bg-blue-50/30 cursor-pointer" onClick={() => setSelected(h)}>
-                  <td className="table-cell text-center text-slate-400 text-[10px] w-8">{h.rowNum}</td>
-                  <td className="table-cell !whitespace-normal align-top">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className={`w-14 h-11 rounded-md bg-gradient-to-br ${h.imgGrad} flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden`}>
-                        {h.imageUrl ? <img src={h.imageUrl} alt={h.name} className="w-full h-full object-cover" onError={e => { e.currentTarget.style.display = 'none'; }} /> : <Hotel className="w-5 h-5 text-white" />}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[11px] font-bold text-slate-900 leading-snug whitespace-normal break-words [overflow-wrap:anywhere]">{h.name}</div>
-                        <div className="text-[10px] text-slate-400 flex items-center gap-0.5 mt-0.5"><MapPin className="w-2.5 h-2.5" />{h.city}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="table-cell align-top">
-                    <div className="text-[10px] font-semibold text-slate-800">{formatDate(h.checkIn)}</div>
-                    <div className="text-[10px] text-slate-500">→ {formatDate(h.checkOut)}</div>
-                    <div className="text-[10px] font-bold text-blue-600">{h.nights} Night{h.nights !== 1 ? 's' : ''}</div>
-                  </td>
-                  <td className="table-cell !whitespace-normal align-top">
-                    <div className="text-[11px] font-semibold text-slate-800 whitespace-normal break-words [overflow-wrap:anywhere]">{h.roomType}</div>
-                    {h.roomBed && <div className="text-[10px] text-slate-400 whitespace-normal break-words">{h.roomBed}</div>}
-                  </td>
-                  <td className="table-cell !whitespace-normal align-top"><MealBadge plan={h.mealPlan} /></td>
-                  <td className="table-cell text-center">
-                    <div className="text-[11px] font-semibold text-slate-800">{h.rooms} Rooms</div>
-                    <div className="text-[10px] text-slate-400">{h.pax} Pax</div>
-                  </td>
-                  <td className="table-cell !whitespace-normal align-top"><div className="text-[10px] text-slate-700 whitespace-normal break-words [overflow-wrap:anywhere]">{h.supplier}</div></td>
-                  <td className="table-cell">
-                    <div className="text-[9px] text-slate-400">{fmtN(h.costPR)}</div>
-                    <div className="text-[8px] text-slate-300">Per Room / Night</div>
-                    <div className="text-[11px] font-bold text-slate-900">{fmtN(h.totalCost)}</div>
-                  </td>
-                  <td className="table-cell">
-                    <div className="text-[9px] text-slate-400">{fmtN(h.sellPR)}</div>
-                    <div className="text-[8px] text-slate-300">Per Room / Night</div>
-                    <div className="text-[11px] font-bold text-slate-900">{fmtN(h.totalSell)}</div>
-                  </td>
-                  <td className="table-cell"><MarkupCell markup={h.markup} /></td>
-                  <td className="table-cell"><ProfitCell profit={h.profit} /></td>
-                  <td className="table-cell"><ConfBadge /></td>
-                  <td className="table-cell p-1"><PayBadge status={h.payStatus} paid={h.paid} total={h.total} due={h.due} paymentDate={h.paymentDate} /></td>
-                  <td className="table-cell" onClick={e => e.stopPropagation()}><ActBtns onView={() => setSelected(h)} onEdit={() => setEditingHotel(h)} onDelete={async () => { try { await onPersist({ hotels: rawHotels.filter(item => item.id !== h._raw.id) }, `Removed hotel ${h.name}`); toast.success('Hotel removed'); } catch (error) { toast.error(error.message); } }} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="mt-2 flex items-center justify-between flex-shrink-0 flex-wrap gap-2">
-        <div className="text-[11px] font-semibold text-slate-500 w-full sm:w-auto">Total | {hotels.length} Hotels | {nightsTotal} Nights</div>
-        <SummaryBar items={[
-          { label: 'Hotel Cost (THB)', value: fmtN(totalCost), bg: 'bg-slate-50', bd: 'border-slate-200', lc: 'text-slate-500', vc: 'text-slate-900' },
-          { label: 'Selling (THB)', value: fmtN(totalSell), bg: 'bg-blue-50', bd: 'border-blue-200', lc: 'text-blue-600', vc: 'text-blue-800' },
-          { label: 'Quotation Markup (THB)', value: fmtN(totalSell - totalCost), sub: `${totalCost > 0 ? (((totalSell - totalCost) / totalCost) * 100).toFixed(2) : 0}%`, bg: 'bg-blue-50', bd: 'border-blue-200', lc: 'text-blue-600', vc: 'text-blue-700', sc: 'text-blue-500' },
-          { label: 'Profit (THB)', value: fmtN(totalProfit), sub: `${profPct}%`, bg: 'bg-green-50', bd: 'border-green-200', lc: 'text-green-600', vc: 'text-green-700', sc: 'text-green-500' },
-          { label: 'Pending Payment (THB)', value: fmtN(pending), bg: 'bg-orange-50', bd: 'border-orange-200', lc: 'text-orange-600', vc: 'text-orange-600' },
-        ]} />
-      </div>
-    </div>
-  );
-}
-
-// ─── Services Tab ─────────────────────────────────────────────────────────────
-const SVC_FILTERS = ['All', 'Transfer', 'Sightseeing', 'Meal', 'Yacht', 'Flight', 'Others'];
-const SVC_ICONS = { Transfer: Car, Sightseeing: Compass, Meal: Utensils, Restaurant: Utensils, Yacht: Anchor, Flight: Plane, Guide: Users, Others: MoreHorizontal };
-
-function ServicesTab({ booking, serviceMasters = [], supplierMasters = [], onPersist }) {
-  const [filter, setFilter] = useState('All');
-  const [selected, setSelected] = useState(null);
-  const [editingService, setEditingService] = useState(null);
-  const [mailComposer, setMailComposer] = useState(null);
-  const [mailHistoryService, setMailHistoryService] = useState(null);
-  const [showAllMailLogs, setShowAllMailLogs] = useState(false);
-  const [emailLogs, setEmailLogs] = useState([]);
-  const loadEmailLogs = async () => {
-    try { setEmailLogs((await apiClient.get(`/supplier-emails/${encodeURIComponent(booking.id)}`)).data || []); }
-    catch { setEmailLogs([]); }
-  };
-  useEffect(() => { loadEmailLogs(); }, [booking?.id]);
-  const rawServices = (booking?.services || []).filter(s => s.type !== 'Hotel');
-  const paymentLines = bookingPaymentLines(booking);
-  const services = rawServices.map((service, index) => {
-    const master = serviceMasterFor(service, serviceMasters);
-    const sourceServiceKey = paymentLineKey('service', service, index);
-    const serviceLines = paymentLines.filter((item) => item.sourceServiceKey === sourceServiceKey || item.key === sourceServiceKey);
-    const paid = serviceLines.reduce((sum, line) => sum + linePaymentState(booking, line).supplierPaid, 0);
-    const total = serviceLines.length
-      ? serviceLines.reduce((sum, line) => sum + Number(line.totalCost || 0), 0)
-      : Number(service.totalSupplierCost || service.cost || service.supplierCost || 0);
-    const paymentDate = serviceLines
-      .map((line) => latestSupplierPaymentDate(booking, line.key))
-      .filter(Boolean)
-      .sort()
-      .at(-1) || '';
-    return serviceOf({ ...service, imageUrl: serviceImageUrl(service, master), paid, total, payStatus: paid >= total && total > 0 ? 'Paid' : paid > 0 ? 'Deposit Paid' : 'Pending', paymentDate }, index, booking);
-  });
-  const counts = SVC_FILTERS.reduce((a, t) => { a[t] = t === 'All' ? services.length : services.filter(s => s.type === t || (t === 'Others' && !SVC_FILTERS.slice(1, -1).includes(s.type))).length; return a; }, {});
-  const filtered = filter === 'All' ? services : filter === 'Others'
-    ? services.filter(s => !SVC_FILTERS.slice(1, -1).includes(s.type))
-    : services.filter(s => s.type === filter);
-  const totalCost = filtered.reduce((s, x) => s + x.cost, 0);
-  const totalSell = filtered.reduce((s, x) => s + x.selling, 0);
-  const totalProfit = filtered.reduce((s, x) => s + x.profit, 0);
-  const pending = filtered.filter(s => s.payStatus !== 'Paid').reduce((s, x) => s + Math.max(0, x.total - x.paid), 0);
-  const profPct = totalSell > 0 ? Math.round((totalProfit / totalSell) * 100) : 0;
-  const supplierMasterId = (supplier) => supplier?.id || supplier?._id || '';
-  const normaliseSupplierName = (value) => String(value || '').trim().toLowerCase();
-  const serviceBeingEditedIsYacht = editingService !== 'new' && editingService?.type === 'Yacht';
-  const serviceBeingEditedIsSightseeing = editingService !== 'new' && editingService?.type === 'Sightseeing';
-  const editingRawService = editingService !== 'new' ? editingService?._raw : null;
-  const editingServiceMaster = editingRawService ? serviceMasterFor(editingRawService, serviceMasters) : null;
-  const bookingSightseeingTimings = sightseeingTimingSlots(editingServiceMaster, editingRawService?.serviceDate || editingRawService?.date);
-  const eligibleSuppliers = supplierMasters
-    .filter((supplier) => supplier?.status !== 'Inactive')
-    .filter((supplier) => !serviceBeingEditedIsYacht || (Array.isArray(supplier?.type) ? supplier.type : [supplier?.type]).some((type) => String(type || '').toLowerCase() === 'yacht'));
-  const currentSupplierName = editingService !== 'new'
-    ? editingService?.yachtSupplier || editingService?.supplier || editingService?._raw?.yachtSupplier || editingService?._raw?.supplier || ''
-    : '';
-  const selectedSupplierId = editingService !== 'new'
-    ? editingService?._raw?.yachtSupplierId || supplierMasterId(eligibleSuppliers.find((supplier) => normaliseSupplierName(supplier?.name) === normaliseSupplierName(currentSupplierName)))
-    : '';
-  const logsForService = (service) => emailLogs.filter((log) => String(log.serviceId) === String(service?._raw?.id));
-  const logsForSupplier = (service) => {
-    const name = serviceSupplierName(service?._raw).toLowerCase();
-    const id = serviceSupplierId(service?._raw);
-    return emailLogs.filter((log) => (id && String(log.supplierId || '') === id) || supplierKey(log.supplierName, log.supplierEmail).startsWith(`${name}|`));
-  };
-
-  const historyLogs = mailHistoryService ? logsForSupplier(mailHistoryService) : [];
-
-  return (
-    <div className="flex flex-col h-full min-h-0 overflow-y-auto lg:overflow-visible">
-      {selected && <ViewModal data={selected} type={selected.type} onClose={() => setSelected(null)} onEdit={() => { setSelected(null); setEditingService(selected); }} />}
-      {mailComposer && <SupplierMailComposer booking={booking} service={mailComposer} supplierMasters={supplierMasters} onClose={() => setMailComposer(null)} onSent={(log) => setEmailLogs((current) => [log, ...current.filter((item) => item.id !== log.id)])} onRefresh={loadEmailLogs} />}
-      {mailHistoryService && <SupplierMailHistory supplierName={serviceSupplierName(mailHistoryService._raw) || 'supplier'} logs={historyLogs} onClose={() => setMailHistoryService(null)} />}
-      {showAllMailLogs && <SupplierMailHistory supplierName="All booking suppliers" logs={emailLogs} allSuppliers onClose={() => setShowAllMailLogs(false)} />}
-      
-      {/* Editing Service Modal/Form Overlay */}
-      {editingService && (() => {
-        const isNew = editingService === 'new';
-        const lbl = 'mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500';
-        const inp = 'form-input !h-9 text-xs font-semibold';
-        const Section = ({ icon: Ic, title, tone }) => <div className="col-span-full flex items-center gap-2 pt-1"><span className={`grid h-6 w-6 place-items-center rounded-md ${tone}`}><Ic className="h-3.5 w-3.5" /></span><span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">{title}</span><span className="h-px flex-1 bg-slate-200" /></div>;
-        return (
-        <div className="modal-overlay z-50" onClick={() => setEditingService(null)}>
-          <div className="modal-content !max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] rounded-2xl" onClick={e => e.stopPropagation()}>
-            <div className="bg-gradient-to-r from-blue-50 via-white to-indigo-50 border-b border-slate-200 px-4 py-3 flex items-center gap-3 flex-shrink-0">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md flex items-center justify-center flex-shrink-0"><Compass className="w-5 h-5" /></div>
-              <div className="flex-1 min-w-0">
-                <div className="text-[15px] font-extrabold text-slate-900">{isNew ? 'Add New Service' : 'Edit Service'}</div>
-                <div className="truncate text-[11px] font-medium text-slate-500">{isNew ? 'Enter service details' : `Update details for ${editingService.name}`}</div>
-              </div>
-              <button onClick={() => setEditingService(null)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors"><X className="w-4 h-4" /></button>
+              <button onClick={() => setEditingService(null)} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-[#173567] hover:bg-[#173567] hover:text-white"><X className="w-4 h-4" /></button>
             </div>
 
             <form onSubmit={async e => { e.preventDefault(); const values = [...e.currentTarget.querySelectorAll('input, select')].map(input => input.value); const [name, serviceDate, time, pax, details, supplierId, totalSupplierCost, totalSellingPrice] = values; const existing = editingService === 'new' ? {} : editingService._raw; const master = serviceMasters.find(item => String(item.id) === String(existing.masterId) || String(item.name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase()); const selectedSupplier = supplierMasters.find((supplier) => String(supplierMasterId(supplier)) === String(supplierId)); const existingSupplierName = existing.yachtSupplier || existing.transferVehicleSupplier || existing.vehicleSupplierName || (typeof existing.supplier === 'object' ? existing.supplier?.name : existing.supplier) || ''; const supplier = selectedSupplier?.name || existingSupplierName; const isYacht = String(existing.type || 'Others').toLowerCase() === 'yacht'; const nextPax = Number(pax || 0); const existingChildren = Number(existing.children || 0); const existingInfants = Number(existing.infants || 0); const existingPax = Number(existing.adults || 0) + existingChildren + existingInfants; const keepExistingMix = nextPax === existingPax; const children = keepExistingMix ? existingChildren : Math.min(existingChildren, nextPax); const infants = keepExistingMix ? existingInfants : Math.min(existingInfants, Math.max(0, nextPax - children)); const record = { ...existing, id: existing.id || `service-${Date.now()}`, type: existing.type || 'Others', name, serviceDate: serviceDate || existing.serviceDate || existing.date || '', time, adults: Math.max(0, nextPax - children - infants), children, infants, details, supplier, ...(isYacht ? { yachtSupplier: supplier, yachtSupplierId: supplierMasterId(selectedSupplier) || existing.yachtSupplierId || '' } : {}), totalSupplierCost: Number(totalSupplierCost || 0), totalSellingPrice: Number(totalSellingPrice || 0), image: existing.image || master?.image, images: existing.images || master?.images }; const nextServices = editingService === 'new' ? [...(booking.services || []), record] : (booking.services || []).map(item => item.id === existing.id ? record : item); try { await onPersist({ services: nextServices }, `${editingService === 'new' ? 'Added' : 'Updated'} service ${name}`); setEditingService(null); toast.success('Service saved!'); } catch (error) { toast.error(error.message); } }} className="flex min-h-0 flex-1 flex-col">
-              <div className="grid min-h-0 flex-1 grid-cols-2 sm:grid-cols-6 gap-x-3 gap-y-3 overflow-y-auto p-4">
-                <Section icon={Compass} title="Service" tone="bg-blue-100 text-blue-600" />
-                <div className="col-span-2 sm:col-span-6"><label className={lbl}>Service Name</label><input type="text" defaultValue={!isNew ? editingService.name : ''} className={inp} placeholder="e.g. Bangkok Airport To Pattaya Hotel" autoFocus /></div>
-
-                <Section icon={Calendar} title="Schedule & Guests" tone="bg-violet-100 text-violet-600" />
-                <div className="col-span-1 sm:col-span-2"><label className={lbl}>Date</label><input type="date" defaultValue={!isNew ? inputDateValue(editingService?._raw?.serviceDate || editingService?._raw?.date) : ''} className={inp} /></div>
-                <div className="col-span-1 sm:col-span-2"><label className={lbl}>{serviceBeingEditedIsSightseeing && bookingSightseeingTimings.length ? 'Show Timing' : 'Time'}</label>
-                  {serviceBeingEditedIsSightseeing && bookingSightseeingTimings.length ? (
-                    <select defaultValue={editingService.time || ''} className="form-select !h-9 text-xs font-semibold text-slate-700">
-                      <option value="">Select show timing</option>
-                      {bookingSightseeingTimings.map((timing) => <option key={timing} value={timing}>{timing}</option>)}
-                    </select>
-                  ) : (
-                    <input type="time" defaultValue={!isNew ? editingService.time : ''} className={inp} />
-                  )}
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#f8fafc] p-3.5">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+                  <div className="mb-2.5 flex items-center gap-2"><span className="grid h-6 w-6 place-items-center rounded-md bg-[#0e8a85]/10 text-[#0e8a85]"><Compass className="h-3.5 w-3.5" /></span><span className="text-[11px] font-extrabold uppercase tracking-wider text-[#13234f]">Service details</span></div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+                    <div className="col-span-2"><label className={lbl}>Service name</label><input type="text" defaultValue={!isNew ? editingService.name : ''} className={inp} placeholder="e.g. Bangkok Airport To Pattaya Hotel" autoFocus /></div>
+                    <div><label className={lbl}>Date</label><input type="date" defaultValue={!isNew ? inputDateValue(editingService?._raw?.serviceDate || editingService?._raw?.date) : ''} className={inp} /></div>
+                    <div><label className={lbl}>{serviceBeingEditedIsSightseeing && bookingSightseeingTimings.length ? 'Show timing' : 'Time'}</label>
+                      {serviceBeingEditedIsSightseeing && bookingSightseeingTimings.length ? (
+                        <select defaultValue={editingService.time || ''} className="form-select !h-9 text-xs font-semibold text-slate-700">
+                          <option value="">Select show timing</option>
+                          {bookingSightseeingTimings.map((timing) => <option key={timing} value={timing}>{timing}</option>)}
+                        </select>
+                      ) : (
+                        <input type="time" defaultValue={!isNew ? editingService.time : ''} className={inp} />
+                      )}
+                    </div>
+                    <div><label className={lbl}>Guests (pax)</label><input type="number" min="1" defaultValue={!isNew ? editingService.paxCount : 2} className={inp} placeholder="2" /></div>
+                    <div><label className={lbl}>Type / details</label><input type="text" defaultValue={!isNew ? editingService.details : ''} className={inp} placeholder="e.g. Private" /></div>
+                    <div className="col-span-2">
+                      <label className={lbl}>{serviceBeingEditedIsYacht ? 'Yacht supplier' : 'Supplier'}</label>
+                      <select defaultValue={selectedSupplierId} className="form-select !h-9 text-xs font-semibold text-slate-700">
+                        <option value="">Select supplier</option>
+                        {eligibleSuppliers.map((supplier) => <option key={supplierMasterId(supplier)} value={supplierMasterId(supplier)}>{supplier.name}</option>)}
+                      </select>
+                      {serviceBeingEditedIsYacht && eligibleSuppliers.length === 0 && <p className="mt-1 text-[10px] text-amber-600">No active Yacht supplier found. Add a supplier with the Yacht type in Supplier Master.</p>}
+                    </div>
+                  </div>
                 </div>
-                <div className="col-span-1 sm:col-span-1"><label className={lbl}>Guests (Pax)</label><input type="number" min="1" defaultValue={!isNew ? editingService.paxCount : 2} className={inp} /></div>
-                <div className="col-span-1 sm:col-span-1"><label className={lbl}>Type / Details</label><input type="text" defaultValue={!isNew ? editingService.details : ''} className={inp} placeholder="e.g. Private" /></div>
 
-                <Section icon={Package} title="Supplier" tone="bg-amber-100 text-amber-600" />
-                <div className="col-span-2 sm:col-span-6">
-                  <label className={lbl}>{serviceBeingEditedIsYacht ? 'Yacht Supplier' : 'Supplier'}</label>
-                  <select defaultValue={selectedSupplierId} className="form-select !h-9 text-xs font-semibold text-slate-700">
-                    <option value="">Select Supplier</option>
-                    {eligibleSuppliers.map((supplier) => <option key={supplierMasterId(supplier)} value={supplierMasterId(supplier)}>{supplier.name}</option>)}
-                  </select>
-                  {serviceBeingEditedIsYacht && eligibleSuppliers.length === 0 && <p className="mt-1 text-[10px] text-amber-600">No active Yacht supplier found. Add a supplier with the Yacht type in Supplier Master.</p>}
-                </div>
-
-                <Section icon={DollarSign} title="Financials (THB)" tone="bg-emerald-100 text-emerald-600" />
-                <div className="col-span-1 sm:col-span-3 rounded-xl border border-slate-300 bg-gradient-to-br from-slate-50 to-white p-3 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
-                  <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Total Supplier Cost</label>
-                  <input type="number" defaultValue={!isNew ? editingService.cost : ''} className="mt-0.5 w-full border-0 bg-transparent p-0 text-lg font-extrabold text-slate-900 outline-none focus:ring-0" placeholder="0.00" />
-                </div>
-                <div className="col-span-1 sm:col-span-3 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-3 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
-                  <label className="text-[10px] font-bold uppercase tracking-wide text-blue-600">Total Selling Price</label>
-                  <input type="number" defaultValue={!isNew ? editingService.selling : ''} className="mt-0.5 w-full border-0 bg-transparent p-0 text-lg font-extrabold text-blue-900 outline-none focus:ring-0" placeholder="0.00" />
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+                  <div className="mb-2.5 flex items-center gap-2"><span className="grid h-6 w-6 place-items-center rounded-md bg-[#0e8a85]/10 text-[#0e8a85]"><DollarSign className="h-3.5 w-3.5" /></span><span className="text-[11px] font-extrabold uppercase tracking-wider text-[#13234f]">Financials (THB)</span></div>
+                  <div className="grid grid-cols-2 gap-x-3">
+                    <div><label className={lbl}>Supplier cost</label><input type="number" defaultValue={!isNew ? editingService.cost : ''} className={inp} placeholder="0.00" /></div>
+                    <div><label className={lbl}>Selling price</label><input type="number" defaultValue={!isNew ? editingService.selling : ''} className={inp} placeholder="0.00" /></div>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex flex-none items-center justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-4 py-3">
-                <button type="button" onClick={() => setEditingService(null)} className="btn-secondary h-9 px-6 text-xs">Cancel</button>
-                <button type="submit" className="btn-primary h-9 min-w-[150px] justify-center gap-1.5 text-xs"><CheckCircle className="w-4 h-4" /> Save Service</button>
+              <div className="flex flex-none items-center justify-end gap-2 border-t border-slate-200 bg-white px-3.5 py-2.5">
+                <button type="button" onClick={() => setEditingService(null)} className="btn-secondary h-8 px-3.5 text-xs">Cancel</button>
+                <button type="submit" className="btn-primary h-8 justify-center gap-1.5 px-3.5 text-xs"><CheckCircle className="w-3.5 h-3.5" /> Save Service</button>
               </div>
             </form>
           </div>
@@ -1137,14 +883,14 @@ function PaymentsTab({ booking, onRecordPayment, onPersist }) {
 
   return (
     <div className="flex flex-col h-full min-h-0 overflow-y-auto lg:overflow-visible">
-      {showInvoiceSettings && <div className="modal-overlay z-50" onClick={() => setShowInvoiceSettings(false)}><div className="modal-content max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] border border-slate-300" onClick={e => e.stopPropagation()}><div className="bg-slate-100 border-b border-slate-300 px-4 py-2.5 flex items-center gap-3 shrink-0"><div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 shadow-sm flex items-center justify-center shrink-0"><FileText className="w-[18px] h-[18px] text-blue-600" /></div><div className="flex-1 min-w-0"><div className="text-sm font-extrabold text-slate-800">Invoice settings</div><div className="text-[10px] text-slate-500">Currency, percentage discount, GST/VAT and payment terms apply to the client invoice only.</div></div><button onClick={() => setShowInvoiceSettings(false)} className="p-1.5 text-slate-400 hover:bg-slate-200 rounded"><X className="w-4 h-4" /></button></div><div className="p-3 sm:px-4 overflow-y-auto min-h-0 flex-1 grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2 content-start [&_.form-input]:!h-8 [&_.form-select]:!h-8 [&_.form-input]:!py-0 [&_.form-select]:!py-0 [&_.form-input]:!text-xs [&_.form-select]:!text-xs [&_.form-label]:!mb-0.5 [&_textarea.form-input]:!h-12 [&_textarea.form-input]:!py-1.5"><label><span className="form-label">Tax treatment</span><select className="form-select" value={invoiceForm.taxTreatment} onChange={e => setInvoiceForm(x => ({ ...x, taxTreatment: e.target.value }))}><option>GST Exclude</option><option>GST Include</option></select></label><label><span className="form-label">Tax calculation basis</span><select className="form-select" value={invoiceForm.taxOn} onChange={e => setInvoiceForm(x => ({ ...x, taxOn: e.target.value }))}><option>Total Amount</option><option>Taxable Amount</option></select></label><label><span className="form-label">Currency</span><select className="form-select" value={invoiceForm.currency} onChange={e => setInvoiceForm(x => ({ ...x, currency: e.target.value }))}><option>THB</option><option>USD</option><option>EUR</option><option>INR</option></select></label><label><span className="form-label">VAT / GST %</span><input type="number" min="0" step="0.01" className="form-input" value={invoiceForm.vatPercent} onChange={e => setInvoiceForm(x => ({ ...x, vatPercent: e.target.value }))} /></label><label><span className="form-label">Discount (%)</span><input type="number" min="0" max="100" step="0.01" className="form-input" value={invoiceForm.discountPercent} onChange={e => setInvoiceForm(x => ({ ...x, discountPercent: e.target.value }))} /></label><label><span className="form-label">Bank charges</span><input type="number" min="0" step="0.01" className="form-input" value={invoiceForm.bankCharges} onChange={e => setInvoiceForm(x => ({ ...x, bankCharges: e.target.value }))} /></label><label><span className="form-label">Invoice type</span><select className="form-select" value={invoiceForm.invoiceType} onChange={e => setInvoiceForm(x => ({ ...x, invoiceType: e.target.value }))}><option>Proforma</option><option>Tax Invoice</option><option>Invoice</option></select></label><label><span className="form-label">Due date</span><DateInput className="form-input" value={inputDateValue(invoiceForm.dueDate)} onChange={value => setInvoiceForm(x => ({ ...x, dueDate: value }))} /></label><label className="col-span-2 sm:col-span-1"><span className="form-label">Invoice description</span><input className="form-input" value={invoiceForm.description} onChange={e => setInvoiceForm(x => ({ ...x, description: e.target.value }))} placeholder="e.g. 7 Nights / 8 Days Thailand Family Holiday" /></label></div><div className="border-t border-slate-300 bg-slate-50 px-4 py-2.5 flex justify-end gap-2 shrink-0"><button onClick={() => setShowInvoiceSettings(false)} className="btn-secondary h-9 px-4 text-xs">Cancel</button><button onClick={async () => { try { await onPersist({ invoiceSettings: { ...invoiceForm, vatPercent: Number(invoiceForm.vatPercent || 0), discountPercent: Math.min(100, Math.max(0, Number(invoiceForm.discountPercent || 0))), discount: 0, bankCharges: Number(invoiceForm.bankCharges || 0) } }, 'Updated client invoice settings'); setShowInvoiceSettings(false); toast.success('Invoice settings saved.'); } catch (error) { toast.error(error.message); } }} className="btn-primary h-9 px-4 text-xs">Save invoice</button></div></div></div>}
+      {showInvoiceSettings && <div className="modal-overlay as-drawer z-50" onClick={() => setShowInvoiceSettings(false)}><div className="modal-content max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] border border-slate-300" onClick={e => e.stopPropagation()}><div className="bg-slate-100 border-b border-slate-300 px-4 py-2.5 flex items-center gap-3 shrink-0"><div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 shadow-sm flex items-center justify-center shrink-0"><FileText className="w-[18px] h-[18px] text-blue-600" /></div><div className="flex-1 min-w-0"><div className="text-sm font-extrabold text-slate-800">Invoice settings</div><div className="text-[10px] text-slate-500">Currency, percentage discount, GST/VAT and payment terms apply to the client invoice only.</div></div><button onClick={() => setShowInvoiceSettings(false)} className="p-1.5 text-slate-400 hover:bg-slate-200 rounded"><X className="w-4 h-4" /></button></div><div className="p-3 sm:px-4 overflow-y-auto min-h-0 flex-1 grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2 content-start [&_.form-input]:!h-8 [&_.form-select]:!h-8 [&_.form-input]:!py-0 [&_.form-select]:!py-0 [&_.form-input]:!text-xs [&_.form-select]:!text-xs [&_.form-label]:!mb-0.5 [&_textarea.form-input]:!h-12 [&_textarea.form-input]:!py-1.5"><label><span className="form-label">Tax treatment</span><select className="form-select" value={invoiceForm.taxTreatment} onChange={e => setInvoiceForm(x => ({ ...x, taxTreatment: e.target.value }))}><option>GST Exclude</option><option>GST Include</option></select></label><label><span className="form-label">Tax calculation basis</span><select className="form-select" value={invoiceForm.taxOn} onChange={e => setInvoiceForm(x => ({ ...x, taxOn: e.target.value }))}><option>Total Amount</option><option>Taxable Amount</option></select></label><label><span className="form-label">Currency</span><select className="form-select" value={invoiceForm.currency} onChange={e => setInvoiceForm(x => ({ ...x, currency: e.target.value }))}><option>THB</option><option>USD</option><option>EUR</option><option>INR</option></select></label><label><span className="form-label">VAT / GST %</span><input type="number" min="0" step="0.01" className="form-input" value={invoiceForm.vatPercent} onChange={e => setInvoiceForm(x => ({ ...x, vatPercent: e.target.value }))} /></label><label><span className="form-label">Discount (%)</span><input type="number" min="0" max="100" step="0.01" className="form-input" value={invoiceForm.discountPercent} onChange={e => setInvoiceForm(x => ({ ...x, discountPercent: e.target.value }))} /></label><label><span className="form-label">Bank charges</span><input type="number" min="0" step="0.01" className="form-input" value={invoiceForm.bankCharges} onChange={e => setInvoiceForm(x => ({ ...x, bankCharges: e.target.value }))} /></label><label><span className="form-label">Invoice type</span><select className="form-select" value={invoiceForm.invoiceType} onChange={e => setInvoiceForm(x => ({ ...x, invoiceType: e.target.value }))}><option>Proforma</option><option>Tax Invoice</option><option>Invoice</option></select></label><label><span className="form-label">Due date</span><DateInput className="form-input" value={inputDateValue(invoiceForm.dueDate)} onChange={value => setInvoiceForm(x => ({ ...x, dueDate: value }))} /></label><label className="col-span-2 sm:col-span-1"><span className="form-label">Invoice description</span><input className="form-input" value={invoiceForm.description} onChange={e => setInvoiceForm(x => ({ ...x, description: e.target.value }))} placeholder="e.g. 7 Nights / 8 Days Thailand Family Holiday" /></label></div><div className="border-t border-slate-300 bg-slate-50 px-4 py-2.5 flex justify-end gap-2 shrink-0"><button onClick={() => setShowInvoiceSettings(false)} className="btn-secondary h-9 px-4 text-xs">Cancel</button><button onClick={async () => { try { await onPersist({ invoiceSettings: { ...invoiceForm, vatPercent: Number(invoiceForm.vatPercent || 0), discountPercent: Math.min(100, Math.max(0, Number(invoiceForm.discountPercent || 0))), discount: 0, bankCharges: Number(invoiceForm.bankCharges || 0) } }, 'Updated client invoice settings'); setShowInvoiceSettings(false); toast.success('Invoice settings saved.'); } catch (error) { toast.error(error.message); } }} className="btn-primary h-9 px-4 text-xs">Save invoice</button></div></div></div>}
 
-      {showCreditNote && <div className="modal-overlay z-50" onClick={() => setShowCreditNote(false)}><div className="modal-content max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] border border-slate-300" onClick={e => e.stopPropagation()}><div className="bg-slate-100 border-b border-slate-300 px-4 py-2.5 flex items-center gap-3 shrink-0"><div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 shadow-sm flex items-center justify-center shrink-0"><CreditCard className="w-[18px] h-[18px] text-blue-600" /></div><div className="flex-1 min-w-0"><div className="text-sm font-extrabold text-slate-800">Create credit note</div><div className="text-[10px] text-slate-500">The final credit-note amount reduces the client invoice balance.</div></div><button onClick={() => setShowCreditNote(false)} className="p-1.5 text-slate-400 hover:bg-slate-200 rounded"><X className="w-4 h-4" /></button></div><div className="p-3 sm:px-4 overflow-y-auto min-h-0 flex-1 grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2 content-start [&_.form-input]:!h-8 [&_.form-select]:!h-8 [&_.form-input]:!py-0 [&_.form-select]:!py-0 [&_.form-input]:!text-xs [&_.form-select]:!text-xs [&_.form-label]:!mb-0.5 [&_textarea.form-input]:!h-12 [&_textarea.form-input]:!py-1.5"><label className="col-span-2 sm:col-span-3"><span className="form-label">Reason</span><input className="form-input" value={creditForm.reason} onChange={e => updateCredit('reason', e.target.value)} placeholder="Reason for the client credit" /></label>{[['taxableAmount', 'Taxable Amount'], ['cgstPercent', 'CGST %'], ['cgstAmount', 'CGST Amount'], ['sgstPercent', 'SGST %'], ['sgstAmount', 'SGST Amount'], ['igstPercent', 'IGST %'], ['igstAmount', 'IGST Amount']].map(([key, label]) => <label key={key}><span className="form-label">{label}</span><input type="number" min="0" step="0.01" className="form-input" value={creditForm[key]} onChange={e => updateCredit(key, e.target.value)} /></label>)}<div className="col-span-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 self-end"><div className="text-[10px] font-bold uppercase text-blue-600">Credit note total</div><div className="text-lg font-extrabold text-blue-900">{fmtN(creditForm.totalAmount)} THB</div></div></div><div className="border-t border-slate-300 bg-slate-50 px-4 py-2.5 flex justify-end gap-2 shrink-0"><button onClick={() => setShowCreditNote(false)} className="btn-secondary h-9 px-4 text-xs">Cancel</button><button onClick={saveCreditNote} className="btn-primary h-9 px-4 text-xs">Apply credit note</button></div></div></div>}
+      {showCreditNote && <div className="modal-overlay as-drawer z-50" onClick={() => setShowCreditNote(false)}><div className="modal-content max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] border border-slate-300" onClick={e => e.stopPropagation()}><div className="bg-slate-100 border-b border-slate-300 px-4 py-2.5 flex items-center gap-3 shrink-0"><div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 shadow-sm flex items-center justify-center shrink-0"><CreditCard className="w-[18px] h-[18px] text-blue-600" /></div><div className="flex-1 min-w-0"><div className="text-sm font-extrabold text-slate-800">Create credit note</div><div className="text-[10px] text-slate-500">The final credit-note amount reduces the client invoice balance.</div></div><button onClick={() => setShowCreditNote(false)} className="p-1.5 text-slate-400 hover:bg-slate-200 rounded"><X className="w-4 h-4" /></button></div><div className="p-3 sm:px-4 overflow-y-auto min-h-0 flex-1 grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2 content-start [&_.form-input]:!h-8 [&_.form-select]:!h-8 [&_.form-input]:!py-0 [&_.form-select]:!py-0 [&_.form-input]:!text-xs [&_.form-select]:!text-xs [&_.form-label]:!mb-0.5 [&_textarea.form-input]:!h-12 [&_textarea.form-input]:!py-1.5"><label className="col-span-2 sm:col-span-3"><span className="form-label">Reason</span><input className="form-input" value={creditForm.reason} onChange={e => updateCredit('reason', e.target.value)} placeholder="Reason for the client credit" /></label>{[['taxableAmount', 'Taxable Amount'], ['cgstPercent', 'CGST %'], ['cgstAmount', 'CGST Amount'], ['sgstPercent', 'SGST %'], ['sgstAmount', 'SGST Amount'], ['igstPercent', 'IGST %'], ['igstAmount', 'IGST Amount']].map(([key, label]) => <label key={key}><span className="form-label">{label}</span><input type="number" min="0" step="0.01" className="form-input" value={creditForm[key]} onChange={e => updateCredit(key, e.target.value)} /></label>)}<div className="col-span-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 self-end"><div className="text-[10px] font-bold uppercase text-blue-600">Credit note total</div><div className="text-lg font-extrabold text-blue-900">{fmtN(creditForm.totalAmount)} THB</div></div></div><div className="border-t border-slate-300 bg-slate-50 px-4 py-2.5 flex justify-end gap-2 shrink-0"><button onClick={() => setShowCreditNote(false)} className="btn-secondary h-9 px-4 text-xs">Cancel</button><button onClick={saveCreditNote} className="btn-primary h-9 px-4 text-xs">Apply credit note</button></div></div></div>}
 
-      {showScheduleForm && <div className="modal-overlay z-50" onClick={() => setShowScheduleForm(false)}><div className="modal-content max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] border border-slate-300" onClick={e => e.stopPropagation()}><div className="bg-slate-100 border-b border-slate-300 px-4 py-2.5 flex items-center gap-3 shrink-0"><div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 shadow-sm flex items-center justify-center shrink-0"><Calendar className="w-[18px] h-[18px] text-blue-600" /></div><div className="flex-1 min-w-0"><div className="text-sm font-extrabold text-slate-800">Plan payment schedule</div><div className="text-[10px] text-slate-500">Scheduled supplier amounts appear in the central Payment Planner.</div></div><button onClick={() => setShowScheduleForm(false)} className="p-1.5 text-slate-400 hover:bg-slate-200 rounded"><X className="w-4 h-4" /></button></div><div className="p-3 sm:px-4 overflow-y-auto min-h-0 flex-1 grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2 content-start [&_.form-input]:!h-8 [&_.form-select]:!h-8 [&_.form-input]:!py-0 [&_.form-select]:!py-0 [&_.form-input]:!text-xs [&_.form-select]:!text-xs [&_.form-label]:!mb-0.5 [&_textarea.form-input]:!h-12 [&_textarea.form-input]:!py-1.5"><label><span className="form-label">Schedule type</span><select className="form-select" value={scheduleForm.type} onChange={e => setScheduleForm(x => ({ ...x, type: e.target.value, lineId: '', amount: '' }))}><option>Supplier Payment</option><option>Client Payment</option></select></label>{scheduleForm.type === 'Supplier Payment' ? <label><span className="form-label">Hotel / service</span><select className="form-select" value={scheduleForm.lineId} onChange={e => { const line = linePaymentSummaries.find(item => item.key === e.target.value); const alreadyPlanned = paymentSchedules.filter(item => item.status !== 'Cancelled' && item.type === 'Supplier Payment' && item.lineId === line?.key).reduce((sum, item) => sum + Number(item.amount || 0), 0); const available = Math.max(0, Number(line?.supplierRemaining || 0) - alreadyPlanned); setScheduleForm(x => ({ ...x, lineId: e.target.value, amount: e.target.value ? String(available) : '' })); }}><option value="">Select supplier line</option>{linePaymentSummaries.filter(line => line.supplierRemaining > 0).map(line => <option key={line.key} value={line.key}>{line.type} · {line.name} · {fmtN(line.supplierRemaining)} due</option>)}</select></label> : <label><span className="form-label">Client invoice</span><div className="form-input flex h-[42px] items-center bg-blue-50 text-sm font-semibold text-blue-800">Remaining {fmtN(clientInvoice.remaining)} THB</div></label>}<label><span className="form-label">Planned amount (THB)</span><input type="number" min="0" step="0.01" className="form-input" value={scheduleForm.amount} onChange={e => setScheduleForm(x => ({ ...x, amount: e.target.value }))} /></label><label><span className="form-label">Due date</span><input type="date" className="form-input" value={scheduleForm.dueDate} onChange={e => setScheduleForm(x => ({ ...x, dueDate: e.target.value }))} /></label><label className="col-span-2"><span className="form-label">Planning note</span><textarea className="form-input" value={scheduleForm.notes} onChange={e => setScheduleForm(x => ({ ...x, notes: e.target.value }))} placeholder="For example: 50% deposit after confirmation" /></label></div><div className="border-t border-slate-300 bg-slate-50 px-4 py-2.5 flex justify-end gap-2 shrink-0"><button onClick={() => setShowScheduleForm(false)} className="btn-secondary h-9 px-4 text-xs">Cancel</button><button onClick={saveSchedule} className="btn-primary h-9 px-4 text-xs">Add to schedule</button></div></div></div>}
+      {showScheduleForm && <div className="modal-overlay as-drawer as-drawer-narrow z-50" onClick={() => setShowScheduleForm(false)}><div className="modal-content max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)]" onClick={e => e.stopPropagation()}><div className="bg-gradient-to-r from-[#eef8f7] via-white to-white border-b border-slate-100 px-4 py-3 flex items-center gap-3 shrink-0"><div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0e8a85]/10 text-[#0e8a85] ring-1 ring-[#0e8a85]/15"><Calendar className="w-[18px] h-[18px]" /></div><div className="flex-1 min-w-0"><div className="text-[15px] font-extrabold leading-tight text-[#13234f]">Plan payment schedule</div><div className="truncate text-[11.5px] font-medium text-slate-400">Scheduled supplier amounts appear in the Payment Planner.</div></div><button onClick={() => setShowScheduleForm(false)} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-[#173567] hover:bg-[#173567] hover:text-white"><X className="w-4 h-4" /></button></div><div className="min-h-0 flex-1 overflow-y-auto bg-[#f8fafc] p-3.5"><div className="grid grid-cols-2 content-start gap-x-3 gap-y-2.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm"><label><span className="form-label">Schedule type</span><select className="form-select" value={scheduleForm.type} onChange={e => setScheduleForm(x => ({ ...x, type: e.target.value, lineId: '', amount: '' }))}><option>Supplier Payment</option><option>Client Payment</option></select></label><label><span className="form-label">Due date</span><input type="date" className="form-input" value={scheduleForm.dueDate} onChange={e => setScheduleForm(x => ({ ...x, dueDate: e.target.value }))} /></label>{scheduleForm.type === 'Supplier Payment' ? <label className="col-span-2"><span className="form-label">Hotel / service</span><select className="form-select" value={scheduleForm.lineId} onChange={e => { const line = linePaymentSummaries.find(item => item.key === e.target.value); const alreadyPlanned = paymentSchedules.filter(item => item.status !== 'Cancelled' && item.type === 'Supplier Payment' && item.lineId === line?.key).reduce((sum, item) => sum + Number(item.amount || 0), 0); const available = Math.max(0, Number(line?.supplierRemaining || 0) - alreadyPlanned); setScheduleForm(x => ({ ...x, lineId: e.target.value, amount: e.target.value ? String(available) : '' })); }}><option value="">Select supplier line</option>{linePaymentSummaries.filter(line => line.supplierRemaining > 0).map(line => <option key={line.key} value={line.key}>{line.type} · {line.name} · {fmtN(line.supplierRemaining)} due</option>)}</select></label> : <label className="col-span-2"><span className="form-label">Client invoice</span><div className="form-input flex h-9 items-center bg-[#0e8a85]/[.06] text-xs font-semibold text-[#0e8a85]">Remaining {fmtN(clientInvoice.remaining)} THB</div></label>}<label className="col-span-2"><span className="form-label">Planned amount (THB)</span><input type="number" min="0" step="0.01" placeholder="0.00" className="form-input" value={scheduleForm.amount} onChange={e => setScheduleForm(x => ({ ...x, amount: e.target.value }))} /></label><label className="col-span-2"><span className="form-label">Planning note</span><textarea rows={3} className="form-input" value={scheduleForm.notes} onChange={e => setScheduleForm(x => ({ ...x, notes: e.target.value }))} placeholder="For example: 50% deposit after confirmation" /></label></div></div><div className="border-t border-slate-200 bg-white px-3.5 py-2.5 flex justify-end gap-2 shrink-0"><button onClick={() => setShowScheduleForm(false)} className="btn-secondary h-8 px-3.5 text-xs">Cancel</button><button onClick={saveSchedule} className="btn-primary h-8 px-3.5 text-xs">Add to schedule</button></div></div></div>}
       {/* View Payment Modal */}
       {selectedPay && (
-        <div className="modal-overlay z-50" onClick={() => setSelectedPay(null)}>
+        <div className="modal-overlay as-drawer z-50" onClick={() => setSelectedPay(null)}>
           <div className="modal-content !max-w-2xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] rounded-2xl" onClick={e => e.stopPropagation()}>
             <div className="bg-gradient-to-r from-blue-50 via-white to-indigo-50 border-b border-slate-200 px-4 py-3 flex items-center gap-3 flex-shrink-0">
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md flex items-center justify-center flex-shrink-0"><CreditCard className="w-5 h-5" /></div>
@@ -1198,7 +944,7 @@ function PaymentsTab({ booking, onRecordPayment, onPersist }) {
 
       {/* Edit Payment Modal */}
       {editingPay && (
-        <div className="modal-overlay z-50" onClick={() => setEditingPay(null)}>
+        <div className="modal-overlay as-drawer z-50" onClick={() => setEditingPay(null)}>
           <div className="modal-content max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] border border-slate-300" onClick={e => e.stopPropagation()}>
             <div className="bg-slate-100 border-b border-slate-300 px-4 py-2.5 flex items-center gap-3 flex-shrink-0">
               <div className="w-9 h-9 rounded-xl bg-blue-50 shadow-sm border border-blue-100 flex items-center justify-center flex-shrink-0">
@@ -1553,7 +1299,7 @@ function SuppliersTab({ booking, supplierMasters = [] }) {
     const ok = sup.payStatus === 'Paid', dep = sup.payStatus === 'Deposit Paid';
     const tones = ['bg-indigo-100 text-indigo-600', 'bg-violet-100 text-violet-600', 'bg-emerald-100 text-emerald-600', 'bg-cyan-100 text-cyan-600', 'bg-rose-100 text-rose-600', 'bg-amber-100 text-amber-600', 'bg-blue-100 text-blue-600'];
     return (
-    <div className="modal-overlay" onClick={() => setSelected(null)}>
+    <div className="modal-overlay as-drawer" onClick={() => setSelected(null)}>
       <div className="modal-content !max-w-2xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] rounded-2xl" onClick={e => e.stopPropagation()}>
         <div className="relative flex-shrink-0 bg-gradient-to-r from-blue-50 via-white to-indigo-50 border-b border-slate-200 px-4 py-3.5 flex items-center gap-3.5">
           <SupplierAvatar supplier={sup} className="w-16 h-16" iconClassName="w-7 h-7" />
@@ -1613,7 +1359,7 @@ function SuppliersTab({ booking, supplierMasters = [] }) {
         const inp = 'form-input !h-9 text-xs font-semibold';
         const Section = ({ icon: Ic, title, tone }) => <div className="col-span-full flex items-center gap-2 pt-1"><span className={`grid h-6 w-6 place-items-center rounded-md ${tone}`}><Ic className="h-3.5 w-3.5" /></span><span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">{title}</span><span className="h-px flex-1 bg-slate-200" /></div>;
         return (
-        <div className="modal-overlay z-50" onClick={() => setEditingSupplier(null)}>
+        <div className="modal-overlay as-drawer z-50" onClick={() => setEditingSupplier(null)}>
           <div className="modal-content !max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] rounded-2xl" onClick={e => e.stopPropagation()}>
             <div className="bg-gradient-to-r from-blue-50 via-white to-indigo-50 border-b border-slate-200 px-4 py-3 flex items-center gap-3 flex-shrink-0">
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md flex items-center justify-center flex-shrink-0"><Package className="w-5 h-5" /></div>
@@ -2230,14 +1976,14 @@ export default function BookingDetail() {
         <div className="w-full max-w-2xl rounded-2xl bg-white p-5 shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
           <div className="mb-4 flex items-start justify-between gap-4"><div><h2 className="text-base font-extrabold text-slate-900">Choose voucher type</h2><p className="mt-1 text-xs text-slate-500">Create a full booking voucher or a separate voucher for one service group.</p></div><button onClick={() => setShowVoucherOptions(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"><X className="h-4 w-4" /></button></div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {[['combined', 'Full / Combined Voucher', 'All booking services, flights, hotels and itinerary', FileText], ['hotel', 'Hotel Voucher', 'Only hotel stays and saved voucher terms', Hotel], ['sightseeing', 'Sightseeing Voucher', 'Only sightseeing services and saved voucher terms', Compass], ['transfer', 'Transfer Voucher', 'Only transfers and saved voucher terms', Car], ['other', 'Other Service Voucher', 'Meals, yachts, ferries, guides and other services', Package]].map(([type, title, description, Icon]) => <button key={type} onClick={() => navigate(`/bookings/${id}/create-voucher?type=${type}`)} className="flex items-start gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-blue-400 hover:bg-blue-50"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-blue-100 text-blue-700"><Icon className="h-4 w-4" /></span><span><span className="block text-sm font-bold text-slate-800">{title}</span><span className="mt-0.5 block text-[11px] leading-relaxed text-slate-500">{description}</span></span></button>)}
+            {[['combined', 'Full / Combined Voucher', 'All booking services, flights, hotels and itinerary', FileText], ['hotel', 'Hotel Voucher', 'Only hotel stays and saved voucher terms', Hotel], ['sightseeing', 'Sightseeing Voucher', 'Only sightseeing services and saved voucher terms', Compass], ['transfer', 'Transfer Voucher', 'Only transfers and saved voucher terms', Car], ['other', 'Other Service Voucher', 'Meals, yachts, ferries, guides and other services', Package]].map(([type, title, description, Icon]) => <button key={type} onClick={() => navigate(`/app/bookings/${id}/create-voucher?type=${type}`)} className="flex items-start gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-blue-400 hover:bg-blue-50"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-blue-100 text-blue-700"><Icon className="h-4 w-4" /></span><span><span className="block text-sm font-bold text-slate-800">{title}</span><span className="mt-0.5 block text-[11px] leading-relaxed text-slate-500">{description}</span></span></button>)}
           </div>
         </div>
       </div>}
 
       {/* Payment Modal */}
       {showPaymentForm && (
-        <div className="modal-overlay" onClick={() => setShowPaymentForm(false)}>
+        <div className="modal-overlay as-drawer as-drawer-wide" onClick={() => setShowPaymentForm(false)}>
           <div className="modal-content !max-w-6xl w-[96vw] max-h-[calc(100dvh-1rem)] overflow-hidden p-0 flex flex-col rounded-2xl border border-slate-200 shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="relative border-b border-slate-200 bg-gradient-to-r from-blue-50 via-white to-orange-50/60 px-5 pt-4 pb-3">
               <button type="button" onClick={() => setShowPaymentForm(false)} className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close"><X className="h-4 w-4" /></button>

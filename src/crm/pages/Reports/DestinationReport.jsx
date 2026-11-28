@@ -1,3 +1,4 @@
+import StatTile from '../../components/ui/StatTile';
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -24,7 +25,7 @@ const trendData = [
 
 const pieData = [
   { name: 'Pattaya',        value: 35, revenue: 2037000, color: '#0e8a85' },
-  { name: 'Bangkok',        value: 26, revenue: 1513200, color: '#3b82f6' },
+  { name: 'Bangkok',        value: 26, revenue: 1513200, color: '#0e8a85' },
   { name: 'Phuket',         value: 18, revenue: 1047600, color: '#22C55E' },
   { name: 'Krabi',          value: 10, revenue: 582000,  color: '#A855F7' },
   { name: 'Koh Samui',      value: 7,  revenue: 406400,  color: '#EC4899' },
@@ -60,19 +61,10 @@ function FilterSelect({ label, options, defaultValue, value, onChange, className
   );
 }
 
-function StatCard({ icon, iconBg = 'bg-blue-50 text-blue-600 border border-blue-100', cardBorder = 'border-blue-100/80', label, value, subText }) {
-  return (
-    <div className={`card p-2.5 sm:p-3.5 bg-white border ${cardBorder} shadow-sm rounded-xl flex items-center gap-3 transition-shadow hover:shadow-md`}>
-      <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center ${iconBg} flex-shrink-0`}>
-        {icon}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">{label}</div>
-        <div className="text-lg font-black text-slate-900 leading-tight truncate">{value}</div>
-        <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">{subText}</div>
-      </div>
-    </div>
-  );
+const STAT_HEX = {blue:'#0ea5e9',rose:'#f43f5e',emerald:'#10b981',amber:'#f59e0b',purple:'#8b5cf6',indigo:'#6366f1',orange:'#f97316',teal:'#0e8a85',red:'#ef4444',cyan:'#06b6d4',sky:'#0ea5e9',violet:'#8b5cf6',green:'#16a34a',pink:'#ec4899'};
+function StatCard({ icon, iconBg = 'bg-blue-50 text-blue-600', cardBorder = 'border-blue-100/80', label, value, subText }) {
+  const name = ((String(iconBg).match(/(?:bg|text)-(\w+)-\d+/) || [])[1]) || ((String(cardBorder).match(/border-(\w+)-/) || [])[1]) || 'teal';
+  return <StatTile label={label} value={value} sub={subText} icon={() => icon} tone={STAT_HEX[name] || '#0e8a85'} />;
 }
 
 const LineTooltip = ({ active, payload, label, metric = 'Revenue' }) => {
@@ -118,7 +110,7 @@ export default function DestinationReport() {
   const [selectedDest, setSelectedDest] = useState('All');
   const { filters, updateFilter, generate, reset, loading, error, rows, options, summary } = useBusinessReport();
   const chartDestinations = summary.destinations.slice(0, 6);
-  const colors = ['#0e8a85', '#3b82f6', '#22C55E', '#A855F7', '#EC4899', '#EF4444'];
+  const colors = ['#0e8a85', '#0e8a85', '#22C55E', '#A855F7', '#EC4899', '#EF4444'];
 
   // Continuous, unbroken trend data across all recorded dates
   const trendData = useMemo(() => {
@@ -216,7 +208,7 @@ export default function DestinationReport() {
   }));
 
   return (
-    <div className="p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen bg-[#F8FAFC]">
+    <div className="report-page p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen">
 
       {/* Header */}
       <div className="flex items-center gap-3">
@@ -231,7 +223,7 @@ export default function DestinationReport() {
             <MapPin size={16} className="text-orange-600" />
           </div>
           <div>
-            <h1 className="text-[17px] font-bold text-slate-900 leading-tight">Destination Report</h1>
+            <h1 className="page-title leading-tight">Destination Report</h1>
             <p className="text-[11px] text-slate-500 leading-tight">Destination wise revenue, bookings and profitability analysis</p>
           </div>
         </div>
@@ -270,7 +262,7 @@ export default function DestinationReport() {
             <FilterSelect label="Currency" options={['All', ...(options.currencies || [])]} value={filters.currency} onChange={value => updateFilter('currency', value)} />
           </div>
           <div className="flex items-end gap-1.5 flex-shrink-0 lg:ml-1 col-span-2 lg:col-span-1 [&>button]:flex-1 [&>button]:justify-center lg:[&>button]:flex-none">
-            <button onClick={generate} disabled={loading} className="flex items-center gap-1.5 px-3.5 h-8 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg text-[11.5px] font-semibold transition-colors whitespace-nowrap shadow-sm">
+            <button onClick={generate} disabled={loading} className="flex items-center gap-1.5 px-3.5 h-8 btn-primary disabled:opacity-60 text-white rounded-lg text-[11.5px] font-semibold transition-colors whitespace-nowrap shadow-sm">
               <Search size={12} /> {loading ? 'Loading...' : 'Generate Report'}
             </button>
             <button onClick={reset} className="flex items-center gap-1.5 px-3 h-8 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-lg text-[11.5px] font-medium transition-colors whitespace-nowrap shadow-sm">
@@ -408,8 +400,8 @@ export default function DestinationReport() {
                   <stop offset="95%" stopColor="#0e8a85" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="colorTrendDest" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#0e8a85" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="#0e8a85" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
@@ -451,12 +443,12 @@ export default function DestinationReport() {
                   type="monotone"
                   dataKey="selectedVal"
                   name={selectedDest}
-                  stroke="#3b82f6"
+                  stroke="#0e8a85"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#colorTrendDest)"
                   connectNulls={true}
-                  dot={{ r: 3.5, fill: '#ffffff', stroke: '#3b82f6', strokeWidth: 2 }}
+                  dot={{ r: 3.5, fill: '#ffffff', stroke: '#0e8a85', strokeWidth: 2 }}
                   activeDot={{ r: 6 }}
                 />
               )}
@@ -531,8 +523,8 @@ export default function DestinationReport() {
               <XAxis dataKey="name" tick={{ fontSize: 9, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 9, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <Tooltip contentStyle={{ borderRadius: '8px', fontSize: '11px' }} />
-              <Bar dataKey="bookings" name="Bookings" fill="#3b82f6" radius={[3, 3, 0, 0]} barSize={12} />
-              <Bar dataKey="pax" name="Pax" fill="#3B82F6" radius={[3, 3, 0, 0]} barSize={12} />
+              <Bar dataKey="bookings" name="Bookings" fill="#0e8a85" radius={[3, 3, 0, 0]} barSize={12} />
+              <Bar dataKey="pax" name="Pax" fill="#0e8a85" radius={[3, 3, 0, 0]} barSize={12} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -578,7 +570,7 @@ export default function DestinationReport() {
               <Tooltip formatter={(v) => `THB ${Number(v).toLocaleString()}`} contentStyle={{ borderRadius: '8px', fontSize: '11px' }} />
               <Bar dataKey="avgBooking" name="Avg Booking" fill="#0e8a85" radius={[3, 3, 0, 0]} barSize={16}>
                 {destAvgBooking.map((_, i) => (
-                  <Cell key={i} fill={i === 0 ? '#1D4ED8' : '#60A5FA'} />
+                  <Cell key={i} fill={i === 0 ? '#1D4ED8' : '#5fc5bf'} />
                 ))}
               </Bar>
             </BarChart>
@@ -610,10 +602,10 @@ export default function DestinationReport() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="sticky top-0 z-20 bg-[#F1F5F9] shadow-sm">
+            <thead className="sticky top-0 z-20 bg-[#173567] shadow-sm">
               <tr>
                 {['S.No.','Destination','Total Bookings','Total Pax','Revenue (THB)','Cost (THB)','Profit (THB)','Margin %','Avg Booking Value','Latest Travel Date'].map(h => (
-                  <th key={h} className="text-left text-[10px] font-bold uppercase tracking-wider text-slate-700 px-3 py-2.5 bg-[#F1F5F9] border-b border-slate-200 whitespace-nowrap">
+                  <th key={h} className="text-left text-[10px] font-bold uppercase tracking-wider text-white px-3 py-2.5 bg-[#173567] border-b border-white/10 whitespace-nowrap">
                     {h}
                   </th>
                 ))}
@@ -621,7 +613,7 @@ export default function DestinationReport() {
             </thead>
             <tbody>
               {tableData.map((row, idx) => (
-                <tr key={row.sno} className={`border-b border-slate-100 hover:bg-blue-50/60 transition-colors ${idx % 2 === 1 ? 'bg-slate-50/40' : ''}`}>
+                <tr key={row.sno} className={`border-b border-slate-100 hover:bg-[#0e8a85]/[0.05] transition-colors ${idx % 2 === 1 ? 'bg-slate-50/40' : ''}`}>
                   <td className="px-3 py-2 text-[11.5px] text-slate-400">{row.sno}</td>
                   <td className="px-3 py-2 text-[12px] font-semibold text-blue-600 cursor-pointer hover:underline whitespace-nowrap">{row.dest}</td>
                   <td className="px-3 py-2 text-[12px] text-slate-700 text-center">{row.bookings}</td>

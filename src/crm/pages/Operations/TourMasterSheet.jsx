@@ -1,3 +1,4 @@
+import StatTile from '../../components/ui/StatTile';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -918,30 +919,30 @@ export default function TourMasterSheet() {
       <div className="flex flex-col shrink-0 gap-2 px-3 sm:px-5 pt-3 sm:pt-4 pb-2.5 bg-white border-b border-slate-200">
         <div className="flex items-center sm:items-start justify-between gap-2 sm:gap-3">
           <div className="min-w-0 flex items-center gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><CalendarDays className="h-5 w-5" /></div>
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><CalendarDays className="h-5 w-5" /></div>
             <div className="min-w-0">
               <h1 className="text-[16px] sm:text-[18px] font-extrabold text-slate-900 tracking-tight leading-tight truncate">Operations Control Center</h1>
               <p className="hidden sm:block text-xs text-slate-500 mt-0.5">Manage all transfers, tours, meals and services in one place</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} className={`flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-bold ${filtersOpen ? "bg-blue-50 border-blue-300 text-blue-700" : "bg-slate-50 border-slate-200 text-slate-700"}`}><SlidersHorizontal className="h-3.5 w-3.5" /> Filter</button>
-            <button type="button" onClick={() => refreshData(["bookings"])} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition-colors shadow-sm">
+            <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} className={`flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-bold ${filtersOpen ? "bg-teal-50 border-teal-300 text-teal-800" : "bg-slate-50 border-slate-200 text-slate-700"}`}><SlidersHorizontal className="h-3.5 w-3.5" /> Filter</button>
+            <button type="button" onClick={() => refreshData(["bookings"])} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-gradient-to-br from-[#119a94] to-[#0b6f6b] text-white text-xs font-bold hover:-translate-y-px hover:shadow-md shadow-sm shadow-[#0e8a85]/25 transition-all">
               <RefreshCw className="h-3.5 w-3.5" /> <span className="hidden min-[420px]:inline">Save</span>
             </button>
-            <button type="button" onClick={download} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition-colors shadow-sm">
+            <button type="button" onClick={download} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-[#173567] text-white text-xs font-bold hover:bg-[#1b3068] hover:-translate-y-px transition-all shadow-sm">
               <Download className="h-3.5 w-3.5" /> <span className="hidden min-[420px]:inline">Export</span>
             </button>
             <button type="button"
               onClick={() => copyRows(rows.filter(r => selected.includes(`${r.booking.id}:${r.key}`)))}
-              className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-colors shadow-sm">
+              className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 hover:border-[#0e8a85]/40 transition-all shadow-sm">
               <Clipboard className="h-3.5 w-3.5" /> <span className="hidden min-[420px]:inline">Send</span>
             </button>
           </div>
         </div>
 
         {/* ── Filter Bar ── */}
-        <div className={`${filtersOpen ? "grid sm:flex" : "hidden"} grid-cols-2 sm:flex-wrap items-center gap-1.5 sm:rounded-xl sm:border sm:border-slate-300 sm:bg-slate-50 sm:p-2 [&>*]:min-w-0 max-sm:[&_input]:!w-full max-sm:[&_select]:!w-full max-sm:[&>label]:w-full`}>
+        <div className={`${filtersOpen ? "grid sm:flex" : "hidden"} grid-cols-2 sm:flex-wrap items-center gap-1.5 sm:rounded-xl sm:border sm:border-slate-200 sm:bg-slate-50/70 sm:p-2 [&>*]:min-w-0 max-sm:[&_input]:!w-full max-sm:[&_select]:!w-full max-sm:[&>label]:w-full`}>
           <div className="sm:w-[128px]"><DateInput ariaLabel="Start date" value={fromDate} onChange={setFromDate} className={`${inputClass} w-full`} compact /></div>
           <div className="sm:w-[128px]"><DateInput ariaLabel="End date" value={toDate} onChange={setToDate} className={`${inputClass} w-full`} compact /></div>
           <div className="contents">
@@ -973,7 +974,7 @@ export default function TourMasterSheet() {
           </label>
           <input value={querySearch} onChange={e => setQuerySearch(e.target.value)} placeholder="Query ID" className={`${inputClass} w-[100px]`} />
           </div>
-          <button type="button" onClick={() => refreshData(["bookings"])} className="h-7 px-3 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-colors inline-flex items-center justify-center gap-1 sm:ml-auto">
+          <button type="button" onClick={() => refreshData(["bookings"])} className="h-7 px-3 rounded-lg bg-gradient-to-br from-[#119a94] to-[#0b6f6b] text-white text-xs font-bold hover:shadow-md transition-colors inline-flex items-center justify-center gap-1 sm:ml-auto">
             <Search className="h-3 w-3" /> Search
           </button>
           <button type="button" onClick={clearFilters} className="h-7 px-3 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition-colors">
@@ -994,20 +995,14 @@ export default function TourMasterSheet() {
           { icon: Car,          label: 'Vehicles',        value: rows.filter(r => vehicleNameFor(r.service, masters.vehicles)).length, color: 'text-teal-700', bg: 'bg-teal-50', border: 'border-teal-200' },
           { icon: Clock3,       label: 'Pending',         value: rows.filter(r => serviceStatus(r.service) === 'Pending').length, color: 'text-amber-700', bg: 'bg-amber-50', border: 'border-amber-200' },
           { icon: CheckCircle,  label: 'Confirmed',       value: rows.filter(r => serviceStatus(r.service) === 'Confirm').length, color: 'text-green-700', bg: 'bg-green-50', border: 'border-green-200' },
-        ].map(({ icon: Icon, label, value, color, bg, border }) => (
-          <div key={label} className={`flex items-center gap-2 rounded-xl border ${border} ${bg} px-2.5 sm:px-3 py-1.5 sm:py-2 flex-1 basis-0 min-w-[112px]`}>
-            <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${color}`} />
-            <div>
-              <div className={`text-lg font-extrabold leading-none ${color}`}>{value}</div>
-              <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500 leading-none mt-0.5">{label}</div>
-            </div>
-          </div>
+        ].map(({ icon, label, value, color }) => (
+          <StatTile key={label} icon={icon} label={label} value={value} tone={color} compact className="flex-1 basis-0 min-w-[130px]" />
         ))}
       </div>
 
       {/* ── Selection Bar ── */}
       {selected.length > 0 && (
-        <div className="shrink-0 flex items-center justify-between bg-blue-600 px-5 py-2 text-white text-xs">
+        <div className="shrink-0 flex items-center justify-between bg-[#173567] px-5 py-2 text-white text-xs">
           <span className="font-semibold">{selected.length} service{selected.length === 1 ? '' : 's'} selected</span>
           <button type="button" onClick={() => copyRows(rows.filter(r => selected.includes(`${r.booking.id}:${r.key}`)))} className="flex items-center gap-1 font-bold hover:underline">
             <Clipboard className="h-3.5 w-3.5" /> Copy selected details

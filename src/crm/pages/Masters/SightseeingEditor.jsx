@@ -83,7 +83,7 @@ export default function SightseeingEditor() {
 
   if (loading) return <div className="min-h-[55vh] flex items-center justify-center"><Loader2 className="w-7 h-7 animate-spin text-blue-600" /></div>;
   return <div className="p-6 max-w-[1900px] mx-auto">
-    <div className="flex items-center justify-between gap-3 mb-5"><div><h1 className="text-base font-bold text-slate-900 leading-none">{isNew ? 'Add Sightseeing' : 'Edit Sightseeing'}</h1><p className="text-[10px] text-slate-500 mt-0.5 leading-none">Create activities, items, child age slabs and PDF-ready details.</p></div><button type="button" onClick={() => navigate('/app/masters/sightseeing')} className="btn-secondary"><ArrowLeft className="w-4 h-4" /> Back</button></div>
+    <div className="flex items-center justify-between gap-3 mb-5"><div><h1 className="page-title leading-tight">{isNew ? 'Add Sightseeing' : 'Edit Sightseeing'}</h1><p className="text-[10px] text-slate-500 mt-0.5 leading-none">Create activities, items, child age slabs and PDF-ready details.</p></div><button type="button" onClick={() => navigate('/app/masters/sightseeing')} className="btn-secondary"><ArrowLeft className="w-4 h-4" /> Back</button></div>
     <div className="card p-5 lg:p-6"><div className="grid grid-cols-1 xl:grid-cols-2 gap-7 xl:gap-8">
       <section className="space-y-4"><h2 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><span className="text-blue-600">→</span> Sightseeing Information</h2>
         <label><span className="form-label">Activity Name *</span><input className="form-input" value={form.name} onChange={(event) => set('name', event.target.value)} placeholder="Enter activity name" /></label>

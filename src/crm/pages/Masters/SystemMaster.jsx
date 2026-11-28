@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import FileField from '../../components/ui/FileField';
 import { useNavigate } from 'react-router-dom';
 import { Edit, FileText, Folder, Plus, Search, Upload, ArrowLeft, Trash2, MapPin, Car, Compass, PlaneLanding, PlaneTakeoff, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import useOperationsMaster from '../../hooks/useOperationsMaster';
@@ -329,13 +330,13 @@ export default function SystemMaster({ type }) {
     <label><span className="form-label">Description</span><textarea className="form-input h-10" rows="2" value={form.description || ''} onChange={(event) => set('description', event.target.value)} placeholder="Describe this itinerary template" /></label>
   </>;
 
-  const documentFields = type === 'documents' && <div className="md:col-span-2 flex flex-col gap-1"><span className="form-label mb-0">Upload documents</span>{form.files?.length > 0 && newFiles.length === 0 && <div className="flex flex-wrap gap-2 mb-1">{form.files.map(file => <a key={file.key} href={file.url} target="_blank" rel="noreferrer" className="text-[10px] text-blue-600 hover:underline flex items-center gap-1 bg-blue-50 px-2 py-1 rounded border border-blue-100"><FileText className="w-3 h-3" />{file.name}</a>)}</div>}<input className={`form-input p-0.5 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold cursor-pointer transition-colors ${newFiles.length > 0 ? 'file:bg-green-100 file:text-green-700 hover:file:bg-green-200 bg-green-50/50 border-green-200' : 'file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100'}`} type="file" accept="image/*,application/pdf" multiple onChange={(event) => setNewFiles(Array.from(event.target.files || []))} /><p className="mt-1 text-[10px] text-slate-400">Images and PDFs, maximum 8 MB each. Existing documents are kept when editing.</p></div>;
+  const documentFields = type === 'documents' && <div className="md:col-span-2 flex flex-col gap-1"><span className="form-label mb-0">Upload documents</span>{form.files?.length > 0 && newFiles.length === 0 && <div className="flex flex-wrap gap-2 mb-1">{form.files.map(file => <a key={file.key} href={file.url} target="_blank" rel="noreferrer" className="text-[10px] text-blue-600 hover:underline flex items-center gap-1 bg-blue-50 px-2 py-1 rounded border border-blue-100"><FileText className="w-3 h-3" />{file.name}</a>)}</div>}<FileField accept="image/*,application/pdf" multiple onChange={(event) => setNewFiles(Array.from(event.target.files || []))} /><p className="mt-1 text-[10px] text-slate-400">Images and PDFs, maximum 8 MB each. Existing documents are kept when editing.</p></div>;
 
   return <div className="p-6 space-y-5">
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div className="flex items-center gap-2 flex-shrink-0">
-        <button onClick={() => navigate("/masters")} className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back"><ArrowLeft className="w-4 h-4" /></button>
-        <div><h1 className="text-base font-bold text-slate-900 leading-none">{meta.title}</h1><p className="text-[10px] text-slate-500 mt-0.5 leading-none">{loading ? 'Loading records…' : `${items.length} ${items.length === 1 ? 'record' : 'records'}`} · {meta.hint}</p></div>
+        <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back"><ArrowLeft className="w-4 h-4" /></button>
+        <div><h1 className="page-title leading-tight">{meta.title}</h1><p className="text-[10px] text-slate-500 mt-0.5 leading-none">{loading ? 'Loading records…' : `${items.length} ${items.length === 1 ? 'record' : 'records'}`} · {meta.hint}</p></div>
       </div>
       <div className="flex-1 max-w-xl mx-0 md:mx-8">
         <div className="relative"><Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" /><input className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent shadow-sm transition-all" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${meta.title.toLowerCase()}...`} /></div>

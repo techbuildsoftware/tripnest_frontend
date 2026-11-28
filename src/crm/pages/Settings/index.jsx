@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Save, Building2, Users, DollarSign, FileText, Bell, Settings as SettingsIcon, Shield, Sparkles, Mail, Send, Phone, Globe, MapPin, Clock, ChevronRight, Lock, UserPlus, BadgeCheck, X as XIcon, MessageCircle, QrCode, RefreshCw, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { apiClient } from '../../lib/api';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
+import FileField from '../../components/ui/FileField';
 
 const companyLogoUrl = (value) => {
   if (!value) return '';
@@ -270,7 +271,7 @@ export default function SettingsPage() {
   }, [whatsappQr?.sessionId, whatsappQr?.id, whatsappQr?._id, whatsappQr?.status]);
 
   return (
-    <div className="p-3 sm:p-4">
+    <div className="p-3 sm:p-4 crm-settings">
       <div className="mb-3 flex items-center gap-3">
         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><SettingsIcon className="h-5 w-5" /></div>
         <div className="min-w-0">
@@ -324,23 +325,23 @@ export default function SettingsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="sm:col-span-2">
                   <label className="form-label">Company Name</label>
-                  <IconField icon={Building2}><input type="text" value={company.name} onChange={e => setCompany(prev => ({ ...prev, name: e.target.value }))} className="form-input pl-9" /></IconField>
+                  <IconField icon={Building2}><input type="text" value={company.name} placeholder="Enter company name" onChange={e => setCompany(prev => ({ ...prev, name: e.target.value }))} className="form-input pl-9" /></IconField>
                 </div>
                 <div>
                   <label className="form-label">Email</label>
-                  <IconField icon={Mail}><input type="email" value={company.email} onChange={e => setCompany(prev => ({ ...prev, email: e.target.value }))} className="form-input pl-9" /></IconField>
+                  <IconField icon={Mail}><input type="email" value={company.email} placeholder="name@company.com" onChange={e => setCompany(prev => ({ ...prev, email: e.target.value }))} className="form-input pl-9" /></IconField>
                 </div>
                 <div>
                   <label className="form-label">Phone</label>
-                  <IconField icon={Phone}><input type="text" value={company.phone} onChange={e => setCompany(prev => ({ ...prev, phone: e.target.value }))} className="form-input pl-9" /></IconField>
+                  <IconField icon={Phone}><input type="text" value={company.phone} placeholder="+66 00 000 0000" onChange={e => setCompany(prev => ({ ...prev, phone: e.target.value }))} className="form-input pl-9" /></IconField>
                 </div>
                 <div className="sm:col-span-2">
                   <label className="form-label">Address</label>
-                  <div className="relative"><MapPin className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" /><textarea value={company.address} onChange={e => setCompany(prev => ({ ...prev, address: e.target.value }))} className="form-input pl-9" rows={2} /></div>
+                  <div className="relative"><MapPin className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" /><textarea value={company.address} placeholder="Street, city, postal code, country" onChange={e => setCompany(prev => ({ ...prev, address: e.target.value }))} className="form-input pl-9" rows={2} /></div>
                 </div>
                 <div>
                   <label className="form-label">Website</label>
-                  <IconField icon={Globe}><input type="text" value={company.website} onChange={e => setCompany(prev => ({ ...prev, website: e.target.value }))} className="form-input pl-9" /></IconField>
+                  <IconField icon={Globe}><input type="text" value={company.website} placeholder="www.yourcompany.com" onChange={e => setCompany(prev => ({ ...prev, website: e.target.value }))} className="form-input pl-9" /></IconField>
                 </div>
                 <div>
                   <label className="form-label">Timezone</label>
@@ -351,12 +352,12 @@ export default function SettingsPage() {
                     <option>Asia/Dubai</option>
                   </select></IconField>
                 </div>
-                <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-2">
                       {(companyLogoPreview || companyLogoUrl(company.logo)) ? <img src={companyLogoPreview || companyLogoUrl(company.logo)} alt="Company logo" className="h-full w-full object-contain" /> : <Building2 className="h-6 w-6 text-slate-300" />}
                     </div>
-                    <div className="min-w-0 flex-1"><label className="form-label">Company Logo</label><p className="mb-2 text-xs text-slate-500">Used on client invoices and payment links. PNG, JPG, or WEBP up to 8 MB.</p><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => chooseCompanyLogo(event.target.files?.[0] || null)} className="form-input max-w-sm p-1.5 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700" /></div>
+                    <div className="min-w-0 flex-1"><label className="form-label">Company Logo</label><p className="mb-2 text-[11.5px] text-slate-400">Used on client invoices and payment links. PNG, JPG, or WEBP up to 8 MB.</p><FileField accept="image/png,image/jpeg,image/webp" className="max-w-md" existing={!companyLogoPreview && companyLogoUrl(company.logo) ? { url: companyLogoUrl(company.logo), name: 'Current logo' } : null} onChange={(event) => chooseCompanyLogo(event.target.files?.[0] || null)} /></div>
                   </div>
                 </div>
               </div>

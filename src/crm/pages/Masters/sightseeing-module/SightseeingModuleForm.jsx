@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import Modal from '../../../components/ui/Modal';
+import Modal from '../../../components/ui/Drawer';
 import SearchableSelect from '../../../components/ui/SearchableSelect';
 import RichTextEditor from '../../../components/ui/RichTextEditor';
 

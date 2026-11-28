@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Edit, Plus, Search, ArrowLeft, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import useLocations from '../../hooks/useLocations';
@@ -129,11 +129,11 @@ export default function FinanceMaster({ type }) {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-2 flex-shrink-0">
-          <button onClick={() => navigate("/masters")} className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
+          <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-base font-bold text-slate-900 leading-none">{m.title}</h1>
+            <h1 className="page-title leading-tight">{m.title}</h1>
             <p className="text-[10px] text-slate-500 mt-0.5 leading-none">Finance master configuration used across the CRM</p>
           </div>
         </div>
@@ -182,7 +182,7 @@ export default function FinanceMaster({ type }) {
       </div>
 
       <Modal isOpen={open} onClose={() => setOpen(false)} title={`${edit?.id ? 'Edit' : 'Add'} ${m.title}`} size={m.fields.length >= 6 ? 'lg' : 'md'} footer={<><button className="btn-secondary py-1 text-sm" onClick={() => setOpen(false)}>Cancel</button><button className="btn-primary py-1 text-sm flex-shrink-0" onClick={save}>Save {m.title}</button></>}>
-        <div className="bg-white -mx-6 -my-4 p-4">
+        <div className="bg-white -mx-5 -my-4 p-4">
           <div className="flex flex-wrap gap-x-2 gap-y-2">
             <label className="flex-1 min-w-[140px]"><span className="form-label mb-0">Name *</span><input className="form-input text-xs h-7 py-1 px-2.5" value={form.name || ''} onChange={e => set('name', e.target.value)} /></label>
             <label className="flex-1 min-w-[140px]"><span className="form-label mb-0">Status</span><SearchableSelect compact options={['Active', 'Inactive']} value={form.status} onChange={v => set('status', v)} /></label>

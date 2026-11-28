@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import FileField from '../../components/ui/FileField';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, FileText, Folder, FolderPlus, Search, Trash2, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import { apiClient } from '../../lib/api';
 import PageLoader from '../../components/ui/PageLoader';
@@ -129,9 +130,9 @@ export default function DocumentMaster() {
     {/* Page Header */}
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div className="flex items-center gap-2 flex-shrink-0">
-        <button onClick={() => navigate("/masters")} className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back"><ArrowLeft className="w-4 h-4" /></button>
+        <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back"><ArrowLeft className="w-4 h-4" /></button>
         <div>
-          <h1 className="text-base font-bold text-slate-900 leading-none">My Documents</h1>
+          <h1 className="page-title leading-tight">My Documents</h1>
           <p className="text-[10px] text-slate-500 mt-0.5 leading-none">Create folders, nested subfolders, and manage shared documents.</p>
         </div>
       </div>
@@ -188,13 +189,7 @@ export default function DocumentMaster() {
           </label>
           <label>
             <span className="form-label">Choose files *</span>
-            <div className={`relative flex items-center w-full bg-white border ${selectedFiles.length > 0 ? 'border-green-200 ring-1 ring-green-100' : 'border-slate-200'} rounded-lg px-2.5 py-1.5 shadow-sm transition-all hover:border-blue-300 overflow-hidden`}>
-              <input type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*,application/pdf" multiple onChange={(event) => setSelectedFiles(Array.from(event.target.files || []))} />
-              <div className={`text-xs font-medium px-2 py-0.5 rounded border mr-2 transition-colors ${selectedFiles.length > 0 ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>Choose files</div>
-              <span className={`text-xs truncate ${selectedFiles.length > 0 ? 'text-slate-900 font-medium' : 'text-slate-400'}`}>
-                {selectedFiles.length > 0 ? `${selectedFiles.length} file(s) selected` : 'No file chosen'}
-              </span>
-            </div>
+            <FileField accept="image/*,application/pdf" multiple onChange={(event) => setSelectedFiles(Array.from(event.target.files || []))} />
             <p className="mt-1.5 text-[10px] text-slate-400">Images and PDFs only, up to 10 files and 8 MB per file.</p>
           </label>
         </div>

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, Calendar, CalendarClock, CalendarDays, Clock, DollarSign, ExternalLink, Info, RefreshCw, ChevronDown, ChevronUp, Wallet, Siren, Layers } from 'lucide-react';
+import StatTile from '../../components/ui/StatTile';
 import MiniBars from '../../components/ui/MiniBars';
 import { apiClient } from '../../lib/api';
 import { formatDate } from '../../lib/date';
@@ -44,14 +45,14 @@ export default function PaymentPlanner() {
     ['Overdue', totals.overdue, Siren, 'from-red-500 to-red-700', 'text-red-600'],
     ['Total outstanding', totals.totalOutstanding, Layers, 'from-blue-500 to-indigo-600', 'text-blue-500'],
   ];
-  const openBooking = (row) => navigate(`/bookings/${row.bookingId}?tab=Payments`);
+  const openBooking = (row) => navigate(`/app/bookings/${row.bookingId}?tab=Payments`);
   const dueClass = (row) => (row.priority === 'OVERDUE' || row.priority === 'DUE TODAY') ? 'text-red-600' : 'text-slate-600';
 
   return <div className="space-y-3 p-3 sm:p-4 lg:p-5">
     <div className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2.5">
         <button type="button" onClick={() => navigate(-1)} title="Back" aria-label="Back" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-300 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900"><ArrowLeft className="h-4 w-4" /></button>
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><Wallet className="h-5 w-5" /></span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><Wallet className="h-5 w-5" /></span>
         <div className="min-w-0"><h1 className="page-title">Supplier Payment Planner</h1><p className="mt-0.5 line-clamp-2 text-xs text-slate-500 sm:text-sm">Live supplier balances and planned instalments, calculated directly from booking payments.</p></div>
       </div>
       <button type="button" onClick={loadPlanner} disabled={loading} title="Refresh live data" className="btn-secondary inline-flex h-9 shrink-0 items-center justify-center gap-2 px-2.5 text-xs sm:px-3"><RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">Refresh live data</span></button>
@@ -61,14 +62,8 @@ export default function PaymentPlanner() {
     {error && <div className="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><span>{error}</span><button type="button" onClick={loadPlanner} className="font-bold underline">Try again</button></div>}
 
     <div className="-mx-3 flex snap-x gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {kpis.map(([label, amount, Icon, grad, bar]) => (
-        <div key={label} className="group relative flex min-w-[170px] shrink-0 snap-start items-center overflow-hidden rounded-xl border border-slate-300 bg-white p-2.5 shadow-sm transition-all hover:shadow-md sm:min-w-0 sm:p-3">
-          <div className="relative z-10 flex min-w-0 items-center gap-2.5">
-            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${grad} text-white shadow-md transition-transform duration-300 group-hover:scale-105`}><Icon className="h-4 w-4" /></span>
-            <div className="min-w-0 leading-tight"><div className="truncate text-[15px] font-extrabold text-slate-800 sm:text-base">{fmt(amount)}</div><div className="truncate text-[9.5px] font-bold uppercase tracking-wide text-slate-500">{label}</div></div>
-          </div>
-          <MiniBars value={amount} className={bar} show="hidden xl:flex" />
-        </div>
+      {kpis.map(([label, amount, Icon, grad]) => (
+        <StatTile key={label} label={label} value={fmt(amount)} icon={Icon} tone={grad} className="min-w-[170px] shrink-0 snap-start sm:min-w-0" />
       ))}
     </div>
 

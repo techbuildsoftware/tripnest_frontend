@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import FileField from '../../components/ui/FileField';
 import { useNavigate } from 'react-router-dom';
 import { Edit, Mail, Phone, Plus, Search, Trash2, Users, ArrowLeft, LayoutGrid, List, User, MapPin } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { apiClient } from '../../lib/api';
 import useLocations from '../../hooks/useLocations';
@@ -133,14 +134,14 @@ export default function B2CMaster() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-2 flex-shrink-0">
           <button 
-            onClick={() => navigate("/masters")} 
-            className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm flex-shrink-0 mt-0.5"
+            onClick={() => navigate("/app/masters")} 
+            className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5"
             title="Go Back"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-base font-bold text-slate-900 leading-none">B2C Customers</h1>
+            <h1 className="page-title leading-tight">B2C Customers</h1>
             <p className="text-[10px] text-slate-500 mt-0.5 leading-none">
               {loading ? 'Loading clients…' : `${items.length} ${items.length === 1 ? 'client' : 'clients'}`} · Direct customers and their travel profiles
             </p>
@@ -357,7 +358,7 @@ export default function B2CMaster() {
           </>
         }
       >
-        <div className="bg-slate-50 -mx-6 -my-4 p-3.5 space-y-2.5">
+        <div className="bg-slate-50 -mx-5 -my-4 p-3.5 space-y-2.5">
           {/* Client Info */}
           <div className="bg-white rounded-xl border border-slate-300 px-3.5 py-3 shadow-sm relative overflow-hidden">
             <h3 className="text-[10.5px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 mb-2.5 border-b border-slate-100 pb-2">
@@ -371,8 +372,7 @@ export default function B2CMaster() {
               {renderField('GST / VAT Number', 'gstVatNumber')}
               <label>
                 <span className="form-label text-[10px] mb-0.5">Quotation Logo</span>
-                <input type="file" accept="image/*" onChange={e => setLogoFile(e.target.files?.[0] || null)} className="form-input text-xs py-0.5 h-7 file:mr-2 file:rounded file:border-0 file:bg-blue-50 file:px-2 file:py-0.5 file:text-[9px] file:font-semibold file:text-blue-700" />
-                {form.companyLogo?.url && !logoFile && <a href={form.companyLogo.url} target="_blank" rel="noreferrer" className="mt-1 block truncate text-[9px] text-blue-600 hover:underline">Current logo</a>}
+                <FileField accept="image/*" existing={form.companyLogo?.url ? { url: form.companyLogo.url, name: "Current logo" } : null} onChange={e => setLogoFile(e.target.files?.[0] || null)} />
               </label>
               <label>
                 <span className="form-label text-[10px] mb-0.5">Status</span>
@@ -451,7 +451,7 @@ export default function B2CMaster() {
         isOpen={!!viewing}
         onClose={() => setViewing(null)}
         title={viewing?.name || 'Client Details'}
-        size="lg"
+        size="md"
         footer={
           <>
             <button onClick={() => setViewing(null)} className="btn-secondary py-1 text-sm">Close</button>
@@ -462,7 +462,7 @@ export default function B2CMaster() {
         }
       >
         {viewing && (
-          <div className="text-[11px] bg-white divide-y divide-slate-100 -mx-6 -my-4">
+          <div className="text-[11px] bg-white divide-y divide-slate-100 -mx-5 -my-4">
             {/* Header Block */}
             <div className="flex items-center gap-3 bg-slate-50/80 px-4 py-3">
               <div className="w-10 h-10 rounded-lg overflow-hidden bg-primary-100 flex items-center justify-center text-primary-700 text-lg font-bold flex-shrink-0 shadow-sm border border-primary-200">

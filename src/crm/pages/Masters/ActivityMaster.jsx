@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import FileField from '../../components/ui/FileField';
 import { useNavigate } from 'react-router-dom';
 import { Edit, Plus, Search, Trash2, ArrowLeft, ImagePlus, ReceiptText, X, LayoutGrid, List } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import { apiClient } from '../../lib/api';
@@ -180,7 +181,7 @@ export default function ActivityMaster({ type }) {
 
   const open = (x = null) => {
     if (type === 'sightseeing') {
-      navigate(`/masters/sightseeing/${x?.id || 'new'}`);
+      navigate(`/app/masters/sightseeing/${x?.id || 'new'}`);
       return;
     }
     setEdit(x);
@@ -291,7 +292,7 @@ export default function ActivityMaster({ type }) {
                ))}
              </div>
           )}
-          <input type="file" accept="image/*" multiple onChange={(event) => setImageFiles(Array.from(event.target.files || []))} className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-blue-700 hover:file:bg-blue-100" />
+          <FileField accept="image/*" multiple onChange={(event) => setImageFiles(Array.from(event.target.files || []))} />
           <p className="text-xs text-slate-500 mt-2">{imageFiles.length ? `${imageFiles.length} new image${imageFiles.length > 1 ? 's' : ''} will be added to the gallery.` : `${form.images?.length || 0} saved image${(form.images?.length || 0) === 1 ? '' : 's'} in the gallery.`}</p>
         </div>
       </div>
@@ -303,7 +304,7 @@ export default function ActivityMaster({ type }) {
           {form.image?.url && !restaurantImageFile && <img src={form.image.url} alt="Restaurant" className="h-14 w-20 rounded-lg border border-slate-200 object-cover" />}
           {restaurantImageFile && <img src={URL.createObjectURL(restaurantImageFile)} alt="Restaurant upload preview" className="h-14 w-20 rounded-lg border border-slate-200 object-cover" />}
           <div className="min-w-0 flex-1">
-            <input type="file" accept="image/*" onChange={(event) => setRestaurantImageFile(event.target.files?.[0] || null)} className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-blue-700 hover:file:bg-blue-100" />
+            <FileField accept="image/*" onChange={(event) => setRestaurantImageFile(event.target.files?.[0] || null)} />
             <p className="mt-1 text-xs text-slate-500">{restaurantImageFile ? 'New image will replace the current restaurant card image.' : form.image?.url ? 'Current restaurant image. Choose a file to replace it.' : 'Upload the image to show on the restaurant card.'}</p>
           </div>
         </div>
@@ -421,11 +422,11 @@ export default function ActivityMaster({ type }) {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-2 flex-shrink-0">
-          <button onClick={() => navigate("/masters")} className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
+          <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-base font-bold text-slate-900 leading-none">{meta.title}</h1>
+            <h1 className="page-title leading-tight">{meta.title}</h1>
             <p className="text-[10px] text-slate-500 mt-0.5 leading-none">{loading ? 'Loading records…' : `${items.length} ${items.length === 1 ? meta.title.toLowerCase() : `${meta.title.toLowerCase()}s`}`} · {meta.hint}</p>
           </div>
         </div>
@@ -614,7 +615,7 @@ export default function ActivityMaster({ type }) {
           </>
         }
       >
-        <div className="bg-white -mx-6 -my-4 p-4">
+        <div className="bg-white -mx-5 -my-4 p-4">
           <h3 className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
             <span className="w-1 h-3 rounded-full bg-blue-500"></span>
             {meta.title} Details

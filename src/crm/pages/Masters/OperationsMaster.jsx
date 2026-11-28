@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import FileField from '../../components/ui/FileField';
 import { useNavigate } from 'react-router-dom';
-import { Edit, Plus, Search, Trash2, ArrowLeft, ReceiptText, LayoutGrid, List, Eye, Hash, Calendar } from 'lucide-react';
+import { Edit, Plus, Search, Trash2, ArrowLeft, ReceiptText, LayoutGrid, List, Eye, Hash, Calendar, FileText, Image as ImageIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Modal from '../../components/ui/Modal';
+import Modal from '../../components/ui/Drawer';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import { apiClient } from '../../lib/api';
@@ -256,48 +257,39 @@ export default function OperationsMaster({ type }) {
       const existingUrl = typeof fileValue === 'string' ? fileValue : fileValue?.url;
       return (
         <div key={key} className={`${wrapperClass} flex flex-col gap-1`}>
-          <span className="form-label mb-0">{label}</span>
-          {existingUrl && !files[key] && (
-            <div className="flex items-center gap-2 mb-0.5">
-               {existingUrl.match(/\.pdf(\?.*)?$/i) ? null : (
-                  <img src={existingUrl} alt="Current" className="w-6 h-6 object-cover rounded border border-slate-200" />
-               )}
-               <a href={existingUrl} target="_blank" rel="noreferrer" className="text-[10px] text-blue-600 hover:underline truncate">View current</a>
-            </div>
-          )}
-          <input type="file" accept={key === 'destinationImage' ? 'image/*' : 'image/*,application/pdf'} className={`form-input h-7 px-1.5 py-0.5 file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold cursor-pointer transition-colors ${hasFile ? 'file:bg-green-100 file:text-green-700 hover:file:bg-green-200 bg-green-50/50 border-green-200' : 'file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100'}`}
-            onChange={e => e.target.files?.[0] && setFiles(cur => ({ ...cur, [key]: e.target.files[0] }))} />
+          <span className="form-label">{label}</span>
+          <FileField existing={existingUrl ? { url: existingUrl, name: 'Current file' } : null} accept={key === 'destinationImage' ? 'image/*' : 'image/*,application/pdf'} onChange={e => setFiles(cur => ({ ...cur, [key]: e.target.files?.[0] || undefined }))} />
         </div>
       );
     }
     if (kind === 'textarea') return (
       <label key={key} className={wrapperClass}>
-        <span className="form-label mb-0">{label}</span>
-        <textarea rows="2" className="form-input text-xs py-1 min-h-[44px]" value={form[key] || ''} onChange={e => set(key, e.target.value)} />
+        <span className="form-label">{label}</span>
+        <textarea rows="2" className="form-input" placeholder={`Enter ${label.toLowerCase()}`} value={form[key] || ''} onChange={e => set(key, e.target.value)} />
       </label>
     );
     if (kind === 'richtext') return (
       <label key={key} className={wrapperClass}>
-        <span className="form-label mb-0">{label}</span>
-        <RichTextEditor value={form[key] || ''} onChange={(value) => set(key, value)} />
+        <span className="form-label">{label}</span>
+        <RichTextEditor value={form[key] || ''} onChange={(value) => set(key, value)} placeholder={`Write ${label.replace(/\(.*?\)/g, '').trim().toLowerCase()} here…`} />
       </label>
     );
     if (['select', 'country', 'destination', 'vehicle'].includes(kind)) return (
       <label key={key} className={wrapperClass}>
-        <span className="form-label mb-0">{label}</span>
+        <span className="form-label">{label}</span>
         <SearchableSelect compact value={form[key] || ''} onChange={v => set(key, v)} options={options || optionFor(kind)} placeholder={`Select ${label}`} />
       </label>
     );
     if (['multi', 'multi-destination'].includes(kind)) return (
       <label key={key} className={wrapperClass}>
-        <span className="form-label mb-0">{label}</span>
+        <span className="form-label">{label}</span>
         <SearchableSelect compact isMulti value={form[key] || []} onChange={v => set(key, key === 'operatingDays' && v.includes('All') ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : v)} options={options || optionFor(kind)} placeholder={`Select ${label}`} />
       </label>
     );
     return (
       <label key={key} className={wrapperClass}>
-        <span className="form-label mb-0">{label}</span>
-        <input type={kind} className="form-input text-xs h-7 py-1 px-2.5" value={form[key] || ''}
+        <span className="form-label">{label}</span>
+        <input type={kind} className="form-input" value={form[key] || ''}
           onChange={e => set(key, kind === 'number' ? Number(e.target.value) : e.target.value)} />
       </label>
     );
@@ -308,11 +300,11 @@ export default function OperationsMaster({ type }) {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-2 flex-shrink-0">
-          <button onClick={() => navigate("/masters")} className="p-1.5 bg-white border border-slate-200 rounded-md text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
+          <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-base font-bold text-slate-900 leading-none">{meta.plural}</h1>
+            <h1 className="page-title leading-tight">{meta.plural}</h1>
             <p className="text-[10px] text-slate-500 mt-0.5 leading-none">{loading ? 'Loading records…' : `${items.length} ${items.length === 1 ? meta.title.toLowerCase() : meta.plural.toLowerCase()}`} · {meta.hint}</p>
           </div>
         </div>
@@ -389,7 +381,7 @@ export default function OperationsMaster({ type }) {
                     <div className="flex items-center justify-end gap-1">
                       {type === 'transfers' && (
                         <button
-                          onClick={(e) => { e.stopPropagation(); navigate(`/masters/transfers/${encodeURIComponent(item.id)}/prices`); }}
+                          onClick={(e) => { e.stopPropagation(); navigate(`/app/masters/transfers/${encodeURIComponent(item.id)}/prices`); }}
                           className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
                           title="Manage prices"
                         >
@@ -469,7 +461,7 @@ export default function OperationsMaster({ type }) {
                       <span className="text-[10px] text-slate-400 font-medium">{fmtDate(item.createdAt)}</span>
                       <div className="flex items-center justify-end gap-1">
                         {type === 'transfers' && (
-                          <button onClick={(e) => { e.stopPropagation(); navigate(`/masters/transfers/${encodeURIComponent(item.id)}/prices`); }} className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="Manage prices">
+                          <button onClick={(e) => { e.stopPropagation(); navigate(`/app/masters/transfers/${encodeURIComponent(item.id)}/prices`); }} className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="Manage prices">
                             <ReceiptText className="w-3.5 h-3.5" />
                           </button>
                         )}
@@ -589,18 +581,51 @@ export default function OperationsMaster({ type }) {
           </>
         }
       >
-        <div className="bg-white -mx-6 -my-4 p-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4">
-            <label className="col-span-1">
-              <span className="form-label mb-0">Name *</span>
-              <input className="form-input text-xs h-7 py-1 px-2.5" value={form.name || ''} onChange={e => set('name', e.target.value)} placeholder={`Enter ${meta.title.toLowerCase()} name`} />
-            </label>
-            {meta.fields.map(renderField)}
-            <label className="col-span-1">
-              <span className="form-label mb-0">Status</span>
-              <SearchableSelect compact value={form.status} onChange={v => set('status', v)} options={['Active', 'Inactive']} />
-            </label>
-          </div>
+        <div className="space-y-3.5">
+          {(() => {
+            const content = meta.fields.filter(f => ['richtext', 'textarea'].includes(f[2]));
+            const media = meta.fields.filter(f => f[2] === 'file');
+            const basic = meta.fields.filter(f => !['richtext', 'textarea', 'file'].includes(f[2]));
+            const Section = ({ icon: Icon, title, hint, children }) => (
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.03)]">
+                <div className="mb-3 flex items-center gap-2.5">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#0e8a85]/10 text-[#0e8a85]"><Icon className="h-3.5 w-3.5" strokeWidth={2.2} /></span>
+                  <div className="min-w-0">
+                    <h4 className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#13234f]">{title}</h4>
+                    {hint && <p className="text-[11px] text-slate-400">{hint}</p>}
+                  </div>
+                </div>
+                {children}
+              </section>
+            );
+            return (
+              <>
+                <Section icon={FileText} title={`${meta.title} details`} hint="Name, status and the basics">
+                  <div className="grid grid-cols-2 gap-x-3.5 gap-y-3">
+                    <label className="col-span-1">
+                      <span className="form-label">Name *</span>
+                      <input className="form-input" value={form.name || ''} onChange={e => set('name', e.target.value)} placeholder={`Enter ${meta.title.toLowerCase()} name`} />
+                    </label>
+                    <label className="col-span-1">
+                      <span className="form-label">Status</span>
+                      <SearchableSelect compact={false} value={form.status} onChange={v => set('status', v)} options={['Active', 'Inactive']} />
+                    </label>
+                    {basic.map(renderField)}
+                  </div>
+                </Section>
+                {content.length > 0 && (
+                  <Section icon={Edit} title="Description & content" hint="Shown on vouchers and quotations">
+                    <div className="grid grid-cols-1 gap-3">{content.map(renderField)}</div>
+                  </Section>
+                )}
+                {media.length > 0 && (
+                  <Section icon={ImageIcon} title="Images & files" hint="Drag a file in or click to choose">
+                    <div className="grid grid-cols-2 gap-x-3.5 gap-y-3">{media.map(renderField)}</div>
+                  </Section>
+                )}
+              </>
+            );
+          })()}
           {type === 'guides' && <GuideTimingRates rates={form.timingRates || []} onChange={(timingRates) => set('timingRates', timingRates)} />}
         </div>
       </Modal>

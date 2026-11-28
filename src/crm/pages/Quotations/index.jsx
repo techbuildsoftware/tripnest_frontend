@@ -15,6 +15,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { formatDate, isTodayDate } from '../../lib/date';
 import { apiClient } from '../../lib/api';
 import { downloadExcelTable } from '../../lib/exportTable';
+import StatCards from '../../components/ui/StatCards';
 
 const STATUSES = ['All', 'Draft', 'Sent', 'Follow-up', 'Revised', 'Accepted', 'Confirmed', 'Cancelled'];
 
@@ -90,7 +91,7 @@ export default function Quotations() {
     if (quotation?.bookingId) { toast.error(`This quotation is already booked as ${quotation.bookingId}.`); return; }
     try {
       const booking = await convertQuotationToBooking(id);
-      if (booking) { reload(); toast.success(`Booking ${booking.id} created!`); navigate(`/bookings/${booking.id}`); }
+      if (booking) { reload(); toast.success(`Booking ${booking.id} created!`); navigate(`/app/bookings/${booking.id}`); }
     } catch (error) { toast.error(error.message); }
   };
 
@@ -105,14 +106,14 @@ export default function Quotations() {
       {/* Header */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><BookOpen className="h-5 w-5" /></div>
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><BookOpen className="h-5 w-5" /></div>
           <div className="min-w-0">
             <h1 className="page-title leading-tight">Quotations</h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Build and manage travel quotations</p>
           </div>
         </div>
         
-        <div className="flex flex-col sm:flex-row flex-1 max-w-2xl items-center gap-2 xl:ml-auto">
+        <div className="page-actions flex flex-col sm:flex-row flex-1 max-w-2xl items-center gap-2 xl:ml-auto">
           <div className="relative flex-1 w-full">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search quotations..." className="form-input text-xs h-8 pl-8 w-full" />
@@ -131,32 +132,18 @@ export default function Quotations() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
-        {statCards.map(({ label, count, icon: Icon, gradient, shadow, textColor }) => (
-          <div
-            key={label}
-            onClick={() => setStatusFilter(label === 'Total' ? 'All' : label)}
-            className={`bg-white rounded-xl border p-3 flex items-center justify-between cursor-pointer transition-all hover:shadow-md relative overflow-hidden group ${(label === 'Total' ? statusFilter === 'All' : statusFilter === label) ? 'border-blue-400 shadow-[0_0_0_1px_rgba(96,165,250,1)]' : 'border-slate-200 hover:border-slate-300'}`}
-          >
-            <div className="flex items-center gap-3 relative z-10">
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white shadow-md bg-gradient-to-br ${gradient} ${shadow} transform group-hover:scale-105 transition-transform duration-300 flex-shrink-0`}>
-                <Icon className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-lg font-extrabold text-slate-800 leading-none">{count}</div>
-                <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mt-1">{label}</div>
-              </div>
-            </div>
-            <MiniBars value={count} className={textColor || 'text-blue-500'} show="hidden 2xl:flex" />
-          </div>
-        ))}
-      </div>
+      <StatCards
+        cards={statCards}
+        active={statusFilter === 'All' ? 'Total' : statusFilter}
+        onSelect={(c) => setStatusFilter(c.label === 'Total' ? 'All' : c.label)}
+        cols="grid-cols-2 md:grid-cols-4 xl:grid-cols-8"
+      />
 
       {/* Table */}
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-[#173567] text-white">
               <tr>
                 <RemoteSortHeader column="id" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Quotation ID</RemoteSortHeader>
                 <RemoteSortHeader column="version" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Version</RemoteSortHeader>
@@ -176,12 +163,12 @@ export default function Quotations() {
                 <tr 
                   key={q.id} 
                   className="table-row cursor-pointer hover:bg-slate-50/80 transition-colors"
-                  onClick={() => navigate(`/quotations/${q.id}`)}
+                  onClick={() => navigate(`/app/quotations/${q.id}`)}
                 >
                   <td className="table-cell whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
                       <button 
-                        onClick={(e) => { e.stopPropagation(); navigate(`/quotations/${q.id}`); }} 
+                        onClick={(e) => { e.stopPropagation(); navigate(`/app/quotations/${q.id}`); }} 
                         className="text-primary-600 font-medium hover:text-primary-700 font-mono text-xs"
                       >
                         {q.id}
@@ -210,7 +197,7 @@ export default function Quotations() {
                   <td className="table-cell text-xs text-slate-600">{formatDate(q.validUntil)}</td>
                   <td className="table-cell">
                     <div className="flex items-center gap-1">
-                      <button onClick={(e) => { e.stopPropagation(); navigate(`/quotations/${q.id}`); }} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded" title="Open">
+                      <button onClick={(e) => { e.stopPropagation(); navigate(`/app/quotations/${q.id}`); }} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded" title="Open">
                         <Eye className="w-3.5 h-3.5" />
                       </button>
                       <div className="relative">
@@ -240,7 +227,7 @@ export default function Quotations() {
                             className="fixed mt-1 w-52 bg-white rounded-xl shadow-dropdown border border-slate-200 py-1 z-[100] fade-in"
                             style={menuPos}
                           >
-                            <button onClick={(e) => { e.stopPropagation(); navigate(`/quotations/${q.id}`); setOpenMenuId(null); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                            <button onClick={(e) => { e.stopPropagation(); navigate(`/app/quotations/${q.id}`); setOpenMenuId(null); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
                               <Edit className="w-4 h-4" /> Open Builder
                             </button>
                             <button onClick={(e) => { e.stopPropagation(); handleDuplicate(q); setOpenMenuId(null); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">

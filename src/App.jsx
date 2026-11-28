@@ -69,7 +69,7 @@ function MobileBar() {
 export default function App() {
   const path = useRoute();
   useCurrency(); // re-render the whole tree when the visitor switches currency
-  if (path === "/admin" || path.startsWith("/admin/")) { window.location.replace("/crm/login"); return <Loading />; }
+  if (path === "/admin" || path.startsWith("/admin/")) { window.location.replace("/login"); return <Loading />; }
   const detail = path.match(/^\/destinations\/([\w-]+)$/);
   const Page = ROUTES[path] || NotFound;
   return (

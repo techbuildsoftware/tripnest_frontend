@@ -9,6 +9,7 @@ import StatusBadge from '../../components/ui/StatusBadge';
 import Drawer from '../../components/ui/Drawer';
 import toast from 'react-hot-toast';
 import { downloadExcelTable } from '../../lib/exportTable';
+import StatCards from '../../components/ui/StatCards';
 
 const statusOptions = ['All', 'Pending', 'Assigned', 'On the Way', 'Confirmed', 'Picked Up', 'Completed'];
 const statusColorMap = {
@@ -89,25 +90,12 @@ export default function Operations() {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
-        {statCards.map(({ label, status, count, icon: Icon, gradient, shadow }) => (
-          <div
-            key={label}
-            onClick={() => setStatusFilter(status === 'All' ? 'All' : status)}
-            className={`bg-white rounded-xl border p-3 flex items-center justify-between cursor-pointer transition-all hover:shadow-md relative overflow-hidden group ${(status === 'All' ? statusFilter === 'All' : statusFilter === status) ? 'border-blue-400 shadow-[0_0_0_1px_rgba(96,165,250,1)]' : 'border-slate-200 hover:border-slate-300'}`}
-          >
-            <div className="flex items-center gap-3 relative z-10">
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white shadow-md bg-gradient-to-br ${gradient} ${shadow} transform group-hover:scale-105 transition-transform duration-300 flex-shrink-0`}>
-                <Icon className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-lg font-extrabold text-slate-800 leading-none">{count}</div>
-                <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mt-1">{label}</div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <StatCards
+        cards={statCards}
+        active={statusFilter === 'All' ? 'Total' : statusFilter}
+        onSelect={(c) => setStatusFilter(c.status === 'All' ? 'All' : c.status)}
+        cols="grid-cols-2 md:grid-cols-4 xl:grid-cols-7"
+      />
 
       {/* Table */}
       <div className="card overflow-hidden">

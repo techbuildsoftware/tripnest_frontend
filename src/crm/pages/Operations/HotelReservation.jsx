@@ -11,6 +11,7 @@ import {
 } from "../../lib/bookingPayments";
 import { formatDate } from "../../lib/date";
 import DateInput from "../../components/ui/DateInput";
+import StatTile from "../../components/ui/StatTile";
 import MiniBars from "../../components/ui/MiniBars";
 
 const RESERVATION_STATUSES = [
@@ -265,7 +266,7 @@ export default function HotelReservation() {
       <div className="flex flex-col shrink-0 gap-2 px-3 sm:px-5 pt-3 sm:pt-4 pb-2.5 bg-white border-b border-slate-200">
         <div className="flex items-center sm:items-start justify-between gap-2 sm:gap-3">
           <div className="min-w-0 flex items-center gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><Bed className="h-5 w-5" /></div>
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><Bed className="h-5 w-5" /></div>
             <div className="min-w-0">
               <h1 className="text-[16px] sm:text-[18px] font-extrabold text-slate-900 tracking-tight leading-tight truncate">Hotel Reservation</h1>
               <p className="hidden sm:block text-xs text-slate-500 mt-0.5">Manage hotel bookings, room allocation, confirmation, payment and operations.</p>
@@ -349,17 +350,7 @@ export default function HotelReservation() {
             ['Total Guests', rows.reduce((sum, r) => sum + Number(r.booking.adults || 0) + Number(r.booking.children || 0), 0), 'Adults + children', Users, 'from-blue-500 to-sky-600', 'text-blue-500'],
             ['Total Profit', `THB ${rows.reduce((sum, r) => sum + Number(r.payment.grossProfit || 0), 0).toLocaleString()}`, 'Gross profit', TrendingUp, 'from-purple-500 to-fuchsia-600', 'text-purple-500'],
           ].map(([label, value, sub, Icon, grad, bar]) => (
-            <div key={label} className="group relative flex h-[62px] min-w-[158px] flex-1 shrink-0 snap-start items-center overflow-hidden rounded-xl border border-slate-300 bg-white px-2.5 shadow-sm transition-all hover:shadow-md sm:min-w-[170px] sm:px-3">
-              <div className="relative z-10 flex min-w-0 items-center gap-2.5">
-                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${grad} text-white shadow-md transition-transform duration-300 group-hover:scale-105`}><Icon className="h-4 w-4" /></span>
-                <div className="min-w-0 leading-tight">
-                  <div className="truncate text-[9.5px] font-bold uppercase tracking-wide text-slate-500">{label}</div>
-                  <div className="truncate text-[15px] font-extrabold text-slate-800 sm:text-base">{value}</div>
-                  <div className="truncate text-[10px] text-slate-400">{sub}</div>
-                </div>
-              </div>
-              <MiniBars value={value} className={bar} show="hidden 2xl:flex" />
-            </div>
+            <StatTile key={label} label={label} value={value} sub={sub} icon={Icon} tone={grad} className="min-w-[158px] flex-1 shrink-0 snap-start" />
           ))}
         </div>
       </div>
@@ -370,11 +361,11 @@ export default function HotelReservation() {
         const matches = bookings.filter((b) => [b.id, b.queryId, b.guestName].join(" ").toLowerCase().includes(q));
         const initials = (name) => String(name || "G").replace(/^(mr|mrs|ms|miss|dr)\.?\s+/i, "").split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
         return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[4px] p-2 backdrop-blur-[4px]" onClick={() => setAddOpen(false)}>
+        <div className="as-drawer fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[4px] p-2 backdrop-blur-[4px]" onClick={() => setAddOpen(false)}>
           <div className="flex max-h-[min(72dvh,calc(100dvh-1rem))] w-[calc(100vw-1rem)] max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="shrink-0 border-b border-slate-200 bg-slate-50 px-3 py-2.5">
               <div className="flex items-center gap-2.5">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><Bed className="h-[18px] w-[18px]" /></div>
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><Bed className="h-[18px] w-[18px]" /></div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-extrabold leading-tight text-slate-900">Add Hotel Booking</div>
                   <div className="text-[10px] font-medium text-slate-500">Select a booking to add a hotel stay</div>
@@ -394,7 +385,7 @@ export default function HotelReservation() {
                 </thead>
                 <tbody className="[&>tr>td]:border-b [&>tr>td]:border-slate-200">
                   {matches.slice(0, 100).map((b, i) => (
-                    <tr key={b.id} onClick={() => navigate(`/bookings/${b.id}?tab=Hotels`)} className={`group cursor-pointer hover:bg-blue-50 ${i % 2 ? "bg-slate-50" : "bg-white"}`}>
+                    <tr key={b.id} onClick={() => navigate(`/app/bookings/${b.id}?tab=Hotels`)} className={`group cursor-pointer hover:bg-blue-50 ${i % 2 ? "bg-slate-50" : "bg-white"}`}>
                       <td className="px-3 py-1.5">
                         <div className="flex items-center gap-2">
                           <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-indigo-200 bg-indigo-50 text-[9px] font-extrabold text-indigo-700">{initials(b.guestName)}</span>
@@ -602,7 +593,7 @@ export default function HotelReservation() {
                   <td data-col="action" className="px-2 py-2 align-middle">
                     <button
                       type="button"
-                      onClick={() => navigate(`/bookings/${row.booking.id}?tab=Payments`)}
+                      onClick={() => navigate(`/app/bookings/${row.booking.id}?tab=Payments`)}
                       className="flex items-center justify-center h-6 w-6 rounded bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-700 transition-colors cursor-pointer"
                     >
                       <MoreVertical className="h-4 w-4" />
