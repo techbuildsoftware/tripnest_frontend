@@ -1,5 +1,5 @@
 # TripNest – React + Tailwind website (B2C + B2B)   
-
+ 
 Run: `npm install && npm run dev` · Build: `npm run build`
 
 - Stack: React 19, Vite, Tailwind CSS v4, react-icons. Tiny built-in History API router (clean URLs like `/destinations`). Production hosts must serve `index.html` for every path — `public/_redirects` (Netlify/Cloudflare) and `vercel.json` are included.
