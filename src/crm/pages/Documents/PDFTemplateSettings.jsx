@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useContext, createContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Save, Plus, Trash2, Check,
@@ -179,6 +179,7 @@ export default function PDFTemplateSettings() {
   const [saving, setSaving] = useState(false);
   const [showMenu, setShowMenu] = useState(null);
   const [activeSection, setActiveSection] = useState('format');
+  const [settingsTab, setSettingsTab] = useState('layout');
   const menuRef = useRef(null);
 
   // Close dropdown when clicking outside
@@ -424,7 +425,7 @@ export default function PDFTemplateSettings() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#f1f5f9', fontFamily: 'Inter, system-ui, sans-serif', overflow: 'hidden' }}>
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#f1f5f9', fontFamily: 'Inter, system-ui, sans-serif', overflow: 'hidden' }}>
 
       {/* ── Top Bar ───────────────────────────────────────────────────────── */}
       <div style={{ minHeight: 48, flexWrap: 'wrap', gap: 6, background: 'linear-gradient(90deg,#13234f,#173567 60%,#0e6f6b)', borderBottom: '1px solid #0e3a5a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 14px', flexShrink: 0, boxShadow: '0 2px 10px rgba(19,35,79,0.25)', zIndex: 10 }}>
@@ -480,43 +481,53 @@ export default function PDFTemplateSettings() {
       {/* ── 3-Column Body ─────────────────────────────────────────────────── */}
       <div className="flex-col lg:flex-row" style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
 
-        {/* ── COL 1: Template List (30%) ───────────────────────────────── */}
-        <div className={`${mobilePane === 'templates' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none lg:w-[30%]`} style={{ flexShrink: 0, background: 'white', borderRight: '1px solid #e2e8f0', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ padding: '10px 14px', borderBottom: '1px solid #e2e8f0', background: '#eef3f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <span style={{ fontSize: 10, fontWeight: 800, color: '#475b7a', letterSpacing: '.08em', textTransform: 'uppercase' }}>PDF Templates · {displayTemplates.length}</span>
-            <button onClick={() => setShowNewTemplate(true)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 7, background: 'linear-gradient(135deg,#14a09a,#0e8a85)', color: 'white', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>
+        {/* ── Template strip (top) ───────────────────────────────────── */}
+        <div className={`${mobilePane === 'templates' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none lg:w-[264px]`} style={{ background: '#f7f9fc', borderRight: '1px solid #e2e8f0', flexDirection: 'column', flexShrink: 0, overflow: 'hidden' }}>
+          <div className="flex items-center justify-between gap-3 px-4 py-3" style={{ background: 'white', borderBottom: '1px solid #e2e8f0' }}>
+            <span style={{ fontSize: 10, fontWeight: 800, color: '#475b7a', letterSpacing: '.08em', textTransform: 'uppercase' }}>Templates · {displayTemplates.length}</span>
+            <button onClick={() => setShowNewTemplate(true)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 7, background: 'linear-gradient(135deg,#173567,#0e8a85)', color: 'white', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>
               <Plus size={11} /> New
             </button>
           </div>
-          <div style={{ flex: 1, overflowY: 'auto', padding: '8px', display: 'grid', gridTemplateColumns: '1fr', gap: '6px', alignContent: 'start' }}>
-            {loadingTemplates && <div style={{ gridColumn: '1 / -1', padding: '16px 6px', fontSize: 11, color: '#64748b', textAlign: 'center' }}>Loading saved templates…</div>}
-            {!loadingTemplates && !displayTemplates.length && <div style={{ gridColumn: '1 / -1', padding: '16px 6px', fontSize: 11, color: '#64748b', textAlign: 'center' }}>No saved templates yet. Create one to use it in quotations.</div>}
+          <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-3">
+            {loadingTemplates && <div style={{ padding: '10px 6px', fontSize: 11, color: '#64748b' }}>Loading saved templates…</div>}
+            {!loadingTemplates && !displayTemplates.length && <div style={{ padding: '10px 6px', fontSize: 11, color: '#64748b' }}>No saved templates yet. Create one to use it in quotations.</div>}
             {displayTemplates.map(tpl => (
-              <TemplateCard
-                key={tpl.id}
-                tpl={tpl}
-                isSelected={selectedId === tpl.id}
-                showMenu={showMenu === tpl.id}
-                menuRef={menuRef}
-                onSelect={() => handleSelectTemplate(tpl)}
-                onToggleMenu={(e) => { e.stopPropagation(); setShowMenu(showMenu === tpl.id ? null : tpl.id); }}
-                onSetDefault={() => handleSetDefault(tpl.id)}
-                onToggleEnabled={() => handleEnabledChange(tpl.id, tpl.isEnabled === false)}
-                onDuplicate={() => handleDuplicate(tpl.id)}
-                onDelete={() => { setShowDeleteConfirm(tpl.id); setShowMenu(null); }}
-              />
+              <div key={tpl.id}>
+                <TemplateCard
+                  tpl={tpl}
+                  isSelected={selectedId === tpl.id}
+                  showMenu={showMenu === tpl.id}
+                  menuRef={menuRef}
+                  onSelect={() => handleSelectTemplate(tpl)}
+                  onToggleMenu={(e) => { e.stopPropagation(); setShowMenu(showMenu === tpl.id ? null : tpl.id); }}
+                  onSetDefault={() => handleSetDefault(tpl.id)}
+                  onToggleEnabled={() => handleEnabledChange(tpl.id, tpl.isEnabled === false)}
+                  onDuplicate={() => handleDuplicate(tpl.id)}
+                  onDelete={() => { setShowDeleteConfirm(tpl.id); setShowMenu(null); }}
+                />
+              </div>
             ))}
           </div>
         </div>
 
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row" style={{ overflow: 'hidden' }}>
         {/* ── COL 2: Settings Panel (30%) ─────────────────────────────── */}
-        <div className={`${mobilePane === 'settings' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none lg:w-[30%]`} style={{ flexShrink: 0, background: 'white', borderRight: '1px solid #e2e8f0', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ padding: '10px 14px', borderBottom: '1px solid #e2e8f0', background: '#eef3f9', flexShrink: 0 }}>
-            <span style={{ fontSize: 10, fontWeight: 800, color: '#475b7a', letterSpacing: '.08em', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 5 }}>
-              <Settings size={12} color="#173567" /> Design Options
-            </span>
-            {selectedTpl && <div style={{ fontSize: 10, color: '#64748b', marginTop: 2 }}>{selectedTpl.name}</div>}
+        <div className={`${mobilePane === 'settings' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none lg:w-[380px] lg:order-2`} style={{ flexShrink: 0, background: 'white', borderLeft: '1px solid #e2e8f0', boxShadow: '-6px 0 18px -12px rgba(19,35,79,.25)', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ flexShrink: 0, background: '#eef3f9', borderBottom: '1px solid #e2e8f0', padding: '8px 10px 0' }}>
+            <div style={{ fontSize: 10, color: '#64748b', padding: '0 4px 6px' }}>Editing <b style={{ color: '#13234f' }}>{selectedTpl ? selectedTpl.name : 'template'}</b></div>
+            <div style={{ display: 'flex', gap: 2, overflowX: 'auto' }}>
+              {SETTINGS_TABS.map(t => {
+                const on = settingsTab === t.id; const TI = t.icon;
+                return (
+                  <button key={t.id} onClick={() => setSettingsTab(t.id)} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 11px', border: 'none', borderRadius: '8px 8px 0 0', background: on ? 'white' : 'transparent', color: on ? '#0e6f6b' : '#64748b', fontSize: 11, fontWeight: on ? 800 : 600, cursor: 'pointer', boxShadow: on ? 'inset 0 2px 0 #0e8a85' : 'none', whiteSpace: 'nowrap' }}>
+                    <TI size={12} /> {t.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+          <TabCtx.Provider value={settingsTab}>
           <div style={{ flex: 1, overflowY: 'auto' }}>
 
             {/* Client PDF content */}
@@ -806,12 +817,13 @@ export default function PDFTemplateSettings() {
             </SettingsSection>
 
           </div>
+          </TabCtx.Provider>
         </div>
 
         {/* ── COL 3: Live PDF Preview (40%) ────────────────────────────────────── */}
-        <div className={`${mobilePane === 'preview' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none lg:w-[40%]`} style={{ flexShrink: 0, flexDirection: 'column', minWidth: 0, overflow: 'hidden', background: '#e8ecf0' }}>
+        <div className={`${mobilePane === 'preview' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:order-1`} style={{ flexDirection: 'column', minWidth: 0, overflow: 'hidden', background: 'radial-gradient(circle at 50% 0%, #e9eef5, #d9e1ec)' }}>
           {/* Preview header */}
-          <div style={{ height: 40, background: '#1e293b', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 14px', flexShrink: 0 }}>
+          <div style={{ height: 42, background: 'linear-gradient(90deg,#13234f,#173567)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 14px', flexShrink: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Eye size={13} color="#fff" />
               <span style={{ fontSize: 11, fontWeight: 600, color: '#fff' }}>Live Preview</span>
@@ -828,14 +840,15 @@ export default function PDFTemplateSettings() {
           </div>
 
           {/* Scrollable preview area */}
-          <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', padding: '12px', display: 'flex', justifyContent: 'center' }}>
-            <div style={{ transform: `scale(${zoom})`, transformOrigin: 'top center', flexShrink: 0, width: 595 }}>
+          <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', padding: '22px 16px', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ zoom, flexShrink: 0, width: 595, boxShadow: '0 12px 40px -10px rgba(19,35,79,.35)', background: 'white', alignSelf: 'flex-start' }}>
               <div id="pdf-preview-render" className="pdf-flow-preview">
                 <style>{FLOW_LAYOUT_CSS}</style>
                 {renderTemplate()}
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -894,7 +907,7 @@ function TemplateCard({ tpl, isSelected, showMenu, menuRef, onSelect, onToggleMe
       onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = '#f2f9f9'; }}
       onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = 'white'; }}
     >
-      <div style={{ width: 74, flexShrink: 0, pointerEvents: 'none' }}>
+      <div style={{ width: 58, flexShrink: 0, pointerEvents: 'none' }}>
         <MiniTemplateThumbnail id={tpl.config?.template || 'classic'} primaryColor={tpl.primaryColor} selected={false} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -935,15 +948,31 @@ function TemplateCard({ tpl, isSelected, showMenu, menuRef, onSelect, onToggleMe
 }
 
 /* ─── Collapsible settings section ─────────────────────────────────────────── */
-function SettingsSection({ title, icon: Icon, children, isOpen, onToggle }) {
+const TabCtx = createContext('layout');
+const SETTINGS_TABS = [
+  { id: 'layout', label: 'Layout', icon: Layout },
+  { id: 'style', label: 'Style', icon: Palette },
+  { id: 'cover', label: 'Cover', icon: ImageIcon },
+  { id: 'media', label: 'Media', icon: FileText },
+  { id: 'content', label: 'Content', icon: Eye },
+];
+const TAB_OF = {
+  'Client PDF Content': 'content',
+  '1. Select PDF Format': 'layout', '11. Image Layout': 'layout', '12. Print & Download Layout': 'layout', '7. Section Style': 'layout',
+  '2. Theme / Style': 'style', '8. Accent Color': 'style', '5. Typography': 'style',
+  '3. Cover Background': 'cover', '4. Cover Image': 'cover',
+  '6. Page Background': 'media', '9. Image Settings': 'media', '10. Logo': 'media',
+};
+function SettingsSection({ title, icon: Icon, children }) {
+  const tab = useContext(TabCtx);
+  if ((TAB_OF[title] || 'layout') !== tab) return null;
   return (
-    <div style={{ borderBottom: '1px solid #eef2f7', borderLeft: `3px solid ${isOpen ? '#0e8a85' : 'transparent'}`, background: isOpen ? '#fbfdfe' : 'white' }}>
-      <button onClick={onToggle} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '9px 12px', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
-        {Icon && <span style={{ width: 22, height: 22, borderRadius: 6, background: isOpen ? '#0e8a85' : '#eef3f9', display: 'grid', placeItems: 'center', flexShrink: 0 }}><Icon size={11} color={isOpen ? 'white' : '#173567'} /></span>}
-        <span style={{ flex: 1, fontSize: 11.5, fontWeight: 700, color: isOpen ? '#13234f' : '#374151' }}>{title}</span>
-        {isOpen ? <ChevronUp size={12} color="#0e8a85" /> : <ChevronDown size={12} color="#94a3b8" />}
-      </button>
-      {isOpen && <div style={{ padding: '2px 12px 12px' }}>{children}</div>}
+    <div style={{ borderBottom: '1px solid #eef2f7', padding: '12px 14px 14px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+        {Icon && <span style={{ width: 22, height: 22, borderRadius: 6, background: '#eef3f9', display: 'grid', placeItems: 'center', flexShrink: 0 }}><Icon size={11} color="#173567" /></span>}
+        <span style={{ fontSize: 11.5, fontWeight: 800, color: '#13234f', letterSpacing: '.01em' }}>{title.replace(/^\d+\.\s*/, '')}</span>
+      </div>
+      {children}
     </div>
   );
 }
