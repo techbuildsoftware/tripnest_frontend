@@ -131,128 +131,84 @@ export default function SalesMasterList({ type }) {
 
   const filtered = items.filter(x => x.name.toLowerCase().includes(search.toLowerCase()));
 
+  const extraOf = (item) => (type === "room-types" ? item.size : type === "markup-categories" ? (item.markupPercent !== undefined ? `${item.markupPercent}%` : '') : type === "query-types" ? (item.feedbackTypes || []).join(", ") : "");
+  const extraLabel = type === "room-types" ? "Size" : type === "markup-categories" ? "Markup" : type === "query-types" ? "Feedback" : "";
+  const activeCount = items.filter(x => x.status === "Active").length;
+
   return (
-    <div className="p-6 space-y-5">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <div>
-            <h1 className="page-title leading-tight">{title}</h1>
-            <p className="text-[10px] text-slate-500 mt-0.5 leading-none">{loading ? "Loading records..." : `${items.length} ${items.length === 1 ? "record" : "records"}`} · {hint}</p>
-          </div>
+    <div className="space-y-3 p-3 sm:p-5">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:border-[#173567] hover:bg-[#173567] hover:text-white" title="Back to masters"><ArrowLeft className="h-4 w-4" /></button>
+        <div className="mr-auto min-w-0">
+          <h1 className="text-[19px] font-extrabold leading-tight tracking-tight text-[#13234f]">{title}</h1>
+          <p className="truncate text-[12px] font-medium text-slate-500">{loading ? "Loading…" : `${items.length} total · ${activeCount} active`} · {hint}</p>
         </div>
-        <div className="flex-1 max-w-xl mx-0 md:mx-8">
-          <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <input className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent shadow-sm transition-all" placeholder={`Search ${title.toLowerCase()}...`} value={search} onChange={e => setSearch(e.target.value)} />
-          </div>
+        <div className="relative min-w-[180px] flex-1 sm:w-64 sm:flex-none">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-medium outline-none focus:border-[#0e8a85] focus:ring-2 focus:ring-[#0e8a85]/20" placeholder={`Search ${title.toLowerCase()}…`} value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <button onClick={() => open()} className="btn-primary text-xs h-8 px-3 flex-shrink-0">
-          <Plus className="w-3.5 h-3.5 mr-1" /> Add {title}
-        </button>
+        <button onClick={() => open()} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#173567] to-[#0e8a85] px-4 text-xs font-extrabold text-white shadow-sm hover:opacity-95"><Plus className="h-4 w-4" /> Add {title}</button>
       </div>
 
-      <div className="card overflow-hidden">
-        {loading ? <PageLoader label={`Loading ${title.toLowerCase()} records...`} /> : <><div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200">
-                <th className="table-header">Name</th>
-                {type === "query-types" && <th className="table-header">Feedback Types</th>}
-                {type === "room-types" && <th className="table-header">Size</th>}
-                {type === "markup-categories" && <th className="table-header">Markup %</th>}
-                <th className="table-header">Status</th>
-                <th className="table-header">Created</th>
-                <th className="table-header text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filtered.map(item => (
-                <tr key={item.id} className="table-row hover:bg-primary-50/30 cursor-pointer" onClick={() => setViewing(item)}>
-                  <td className="table-cell">
-                    <div className="flex items-center gap-2">
-                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${chipColor}`}>
-                        <Tag className="w-3.5 h-3.5" />
-                      </div>
-                      <span className="font-medium text-slate-900">{item.name}</span>
-                    </div>
-                  </td>
-                  {type === "query-types" && <td className="table-cell text-slate-500">{item.feedbackTypes?.join(", ") || "—"}</td>}
-                  {type === "room-types" && <td className="table-cell text-slate-500">{item.size || "—"}</td>}
-                  {type === "markup-categories" && <td className="table-cell text-slate-700 font-medium">{item.markupPercent}%</td>}
-                  <td className="table-cell">
-                    <span className={item.status === "Active" ? "badge badge-green" : "badge badge-red"}>{item.status}</span>
-                  </td>
-                  <td className="table-cell text-slate-400">{formatDate(item.createdAt)}</td>
-                  <td className="table-cell">
-                    <div className="flex items-center justify-end gap-1">
-                      <button onClick={(e) => { e.stopPropagation(); setViewing(item); }} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="View"><Eye className="w-3.5 h-3.5" /></button>
-                      <button onClick={(e) => { e.stopPropagation(); open(item); }} className="p-1.5 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors" title="Edit"><Edit className="w-3.5 h-3.5" /></button>
-                      <button onClick={(e) => { e.stopPropagation(); setDeleteId(item.id); }} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete"><Trash2 className="w-3.5 h-3.5" /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {loading ? <PageLoader label={`Loading ${title.toLowerCase()} records...`} /> : filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center">
+          <div className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-slate-100 text-slate-400"><Tag className="h-5 w-5" /></div>
+          <p className="mt-2 text-sm font-extrabold text-[#13234f]">{search ? `No ${title.toLowerCase()} matches "${search}"` : `No ${title.toLowerCase()} yet`}</p>
+          {!search && <button onClick={() => open()} className="btn-primary mx-auto mt-3"><Plus className="mr-1 h-3.5 w-3.5" /> Add first {title}</button>}
         </div>
-        {filtered.length === 0 && (
-          <div className="py-16 text-center">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3"><Tag className="w-6 h-6 text-slate-300" /></div>
-            <p className="text-sm font-medium text-slate-500">{search ? `No ${title.toLowerCase()}s match "${search}"` : `No ${title.toLowerCase()}s yet`}</p>
-            {!search && <button onClick={() => open()} className="btn-primary mt-4 mx-auto"><Plus className="w-3.5 h-3.5 mr-1" /> Add first {title}</button>}
-          </div>
-        )}</>}
-      </div>
-
-      <Modal isOpen={!!viewing} onClose={() => setViewing(null)} title={viewing?.name || `${title} Details`} size="md"
-        footer={<><button onClick={() => setViewing(null)} className="btn-secondary">Close</button><button onClick={() => { const v = viewing; setViewing(null); open(v); }} className="btn-primary text-xs h-8 px-3 flex-shrink-0"><Edit className="w-4 h-4" /> Edit {title}</button></>}>
-        {viewing && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-slate-50 to-white border border-slate-200 p-3 shadow-sm">
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0 ${chipColor}`}>{viewing.name?.charAt(0)?.toUpperCase()}</div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                  <div className="text-base font-bold text-slate-900 leading-tight break-words">{viewing.name}</div>
-                  <span className={viewing.status === "Active" ? "badge badge-green" : "badge badge-red"}>{viewing.status}</span>
-                </div>
-                <div className="text-xs text-slate-500">{title} · {hint}</div>
-              </div>
-            </div>
-            <div className="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
-              <h4 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5"><Hash className="w-3.5 h-3.5 text-blue-400" /> Details</h4>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Name" value={viewing.name} />
-                <Field label="Status" value={viewing.status} />
-                {type === "room-types" && <Field label="Room Size" value={viewing.size} />}
-                {type === "markup-categories" && <Field label="Markup %" value={viewing.markupPercent !== undefined ? `${viewing.markupPercent}%` : undefined} />}
-                {type === "query-types" && (
-                  <div className="col-span-2">
-                    <div className="text-[9px] text-slate-400 font-semibold uppercase tracking-wide mb-1">Feedback Types</div>
-                    {viewing.feedbackTypes?.length ? (
-                      <div className="flex flex-wrap gap-1">{viewing.feedbackTypes.map(ft => <span key={ft} className="px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full text-[11px] font-medium border border-purple-100">{ft}</span>)}</div>
-                    ) : <div className="text-xs text-slate-400">—</div>}
+      ) : (
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {filtered.map(item => {
+            const extra = extraOf(item);
+            const on = item.status === "Active";
+            return (
+              <div key={item.id} onClick={() => setViewing(item)} className="group relative cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white p-3 transition hover:border-[#0e8a85]/50 hover:shadow-md">
+                <span className={`absolute inset-y-0 left-0 w-1 ${on ? 'bg-[#0e8a85]' : 'bg-slate-300'}`} />
+                <div className="flex items-start gap-2.5 pl-1.5">
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-sm font-extrabold ${chipColor}`}>{item.name?.charAt(0)?.toUpperCase()}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[13px] font-extrabold text-[#13234f]" title={item.name}>{item.name}</div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[10.5px] text-slate-400">
+                      <span className={`inline-flex items-center gap-1 font-bold ${on ? 'text-emerald-600' : 'text-rose-500'}`}><i className={`h-1.5 w-1.5 rounded-full ${on ? 'bg-emerald-500' : 'bg-rose-400'}`} />{item.status}</span>
+                      <span>{formatDate(item.createdAt)}</span>
+                    </div>
+                    {extra && <div className="mt-1.5 truncate rounded-md bg-slate-50 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600" title={extra}><span className="text-slate-400">{extraLabel}: </span>{extra}</div>}
                   </div>
-                )}
+                  <div className="flex shrink-0 flex-col gap-0.5 opacity-0 transition group-hover:opacity-100 max-sm:opacity-100" onClick={(e) => e.stopPropagation()}>
+                    <button onClick={() => open(item)} title="Edit" className="grid h-6 w-6 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-[#173567]"><Edit className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => setDeleteId(item.id)} title="Delete" className="grid h-6 w-6 place-items-center rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button>
+                  </div>
+                </div>
               </div>
+            );
+          })}
+        </div>
+      )}
+
+      <Modal isOpen={!!viewing} onClose={() => setViewing(null)} title={viewing?.name || `${title} Details`} subtitle={`${title} · ${hint}`} size="md"
+        footer={<><button onClick={() => setViewing(null)} className="btn-secondary">Close</button><button onClick={() => { const v = viewing; setViewing(null); open(v); }} className="btn-primary">Edit</button></>}>
+        {viewing && (
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-slate-50 p-3.5">
+              <Field label="Name" value={viewing.name} />
+              <Field label="Status" value={viewing.status} />
+              {type === "room-types" && <Field label="Room size" value={viewing.size} />}
+              {type === "markup-categories" && <Field label="Markup %" value={viewing.markupPercent !== undefined ? `${viewing.markupPercent}%` : undefined} />}
+              {type === "query-types" && (
+                <div className="col-span-2">
+                  <div className="mb-1 text-[9px] font-semibold uppercase tracking-wide text-slate-400">Feedback types</div>
+                  {viewing.feedbackTypes?.length ? <div className="flex flex-wrap gap-1">{viewing.feedbackTypes.map(ft => <span key={ft} className="rounded-full bg-[#173567]/10 px-2 py-0.5 text-[11px] font-semibold text-[#173567]">{ft}</span>)}</div> : <div className="text-xs text-slate-400">—</div>}
+                </div>
+              )}
             </div>
-            <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
-              <h4 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 mb-2"><Calendar className="w-3.5 h-3.5 text-slate-400" /> Record Info</h4>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Created" value={formatDate(viewing.createdAt)} />
-                <Field label="Last Updated" value={formatDate(viewing.updatedAt)} />
-                <Field label="ID" value={viewing.id} />
-              </div>
-            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 px-1 text-[11px] text-slate-400"><span>Created {formatDate(viewing.createdAt)}</span><span>Updated {formatDate(viewing.updatedAt)}</span><span className="font-mono">{viewing.id}</span></div>
           </div>
         )}
       </Modal>
 
       <Modal isOpen={isOpen} onClose={close} title={`${editing ? "Edit" : "Add"} ${title}`} size={type === "query-types" ? "lg" : "md"}
         footer={<><button className="btn-secondary py-1 text-sm" onClick={close}>Cancel</button><button className="btn-primary py-1 text-sm flex-shrink-0" onClick={save}>Save {title}</button></>}>
-        <div className="bg-white -mx-5 -my-4 p-4">
+        <div className="bg-white -mx-4 -my-3.5 p-4">
           <div className={`grid gap-3 grid-cols-1 ${["query-types","room-types","markup-categories"].includes(type) ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
             <label>
               <span className="form-label text-[10px]">Name *</span>

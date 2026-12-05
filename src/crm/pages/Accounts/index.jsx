@@ -95,8 +95,12 @@ export default function Accounts() {
       </div>
       <div className={`${filtersOpen ? 'flex' : 'hidden'} xl:flex w-full gap-2 xl:w-auto`}><div className="relative min-w-0 flex-1 xl:w-72"><Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} className="form-input h-8 w-full pl-8 text-xs" placeholder="Booking, guest, supplier or service" /></div><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="form-select h-8 w-28 py-1 text-xs"><option>All</option><option>Open</option><option>Overdue</option><option>Settled</option></select></div>
     </div>
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6 [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1">{cards.map(({ label, value, sub, icon: Icon, color }) => <StatTile key={label} label={label} value={value} sub={sub} icon={Icon} tone={color} bars={false} />)}</div>
-    <section className="acct-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,.05)]">
+    <div className="grid grid-cols-2 divide-x divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white sm:grid-cols-3 sm:divide-y-0 xl:grid-cols-6">
+      {cards.map(({ label, value, sub, icon: Icon }) => (
+        <div key={label} className="px-3.5 py-2.5"><div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400"><Icon className="h-3 w-3 text-[#0e8a85]" />{label}</div><div className="mt-0.5 text-[16px] font-black leading-tight text-[#13234f]">{value}</div><div className="truncate text-[10.5px] font-medium text-slate-400" title={sub}>{sub}</div></div>
+      ))}
+    </div>
+    <section className="acct-card overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,.05)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
         <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((tab) => { const Icon = TAB_ICON[tab]; const active = activeTab === tab; const count = TAB_COUNT[tab]; return (

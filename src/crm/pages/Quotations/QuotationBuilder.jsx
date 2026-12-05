@@ -1021,41 +1021,33 @@ export default function QuotationBuilder() {
       {emailLogsOpen && <QuotationEmailHistory logs={quotationEmailLogs} onClose={() => setEmailLogsOpen(false)} />}
       {historyPreview && <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-900">Previewing historical V{historyPreview.version}. This is read-only until restored. <button type="button" onClick={returnToCurrentQuotation} className="ml-2 underline">Return to current V{liveQuotationBeforePreview?.version}</button></div>}
       {/* Header & Actions */}
-      <div className="bg-white/90 backdrop-blur-md border-b border-slate-200 px-2.5 sm:px-4 py-1.5 flex-shrink-0 flex items-center justify-between gap-x-3 gap-y-1.5 flex-wrap lg:flex-nowrap no-print lg:overflow-x-auto shadow-[0_2px_10px_rgb(0,0,0,0.02)] z-20">
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 lg:shrink-0">
-          <button onClick={() => navigate('/app/quotations')} className="w-6 h-6 flex items-center justify-center text-slate-400 hover:text-[#0e8a85] hover:bg-blue-50 rounded-full transition-all border border-transparent hover:border-blue-100">
-            <ArrowLeft className="w-3.5 h-3.5" />
+      <div className="qb-header bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex-shrink-0 flex items-center justify-between gap-x-4 gap-y-2 flex-wrap lg:flex-nowrap no-print lg:overflow-x-auto z-20">
+        <div className="flex items-center gap-3 min-w-0 lg:shrink-0">
+          <button onClick={() => navigate('/app/quotations')} title="Back to quotations" className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-[#0e8a85] hover:text-[#0e8a85]">
+            <ArrowLeft className="h-4 w-4" />
           </button>
-          
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-md bg-gradient-to-br from-[#10b981] to-[#047857] flex items-center justify-center text-white shadow-sm shadow-emerald-500/20 flex-shrink-0">
-              <FileText className="w-3.5 h-3.5" />
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white shadow-md shadow-[#0e8a85]/25" style={{ background: 'linear-gradient(135deg,#13234f,#0e8a85)' }}>
+            <FileText className="h-[18px] w-[18px]" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Quotation</span>
+              <span className="font-mono text-[15px] font-extrabold leading-none text-[#13234f]">{quotation.id || 'NEW'}</span>
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">V{quotation.version}</span>
+              <span className={`badge ${statusColors[quotation.status] || 'badge-gray'} py-0.5 px-2 text-[10px]`}>{quotation.status}</span>
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <h1 className="text-[13px] font-extrabold text-slate-900 leading-none">
-                  QUOTATION
-                </h1>
-                <span className="px-1.5 py-0.5 rounded-sm bg-[#eff6ff] text-[#0e8a85] text-[9px] font-bold tracking-wider uppercase border border-blue-200 shadow-sm">{quotation.id || 'NEW'}</span>
-                <span className="text-[10px] font-semibold text-slate-400">V{quotation.version}</span>
-                <span className={`badge ${statusColors[quotation.status] || 'badge-gray'} ml-0.5 py-0.5 px-1.5 text-[9px] shadow-sm`}>{quotation.status}</span>
-              </div>
-              <div className="flex items-center gap-2 mt-0.5">
-                {quotation.queryId && (
-                  <button
-                    onClick={() => navigate(`/app/queries/${quotation.queryId}`)}
-                    className="text-[10px] text-[#0e8a85] hover:text-[#0b6f6b] hover:underline font-medium"
-                    title="Open source query"
-                  >
-                    Source: {quotation.queryId}
-                  </button>
-                )}
-              </div>
+            <div className="mt-1 flex items-center gap-2 text-[11.5px] font-medium text-slate-500">
+              <span className="truncate max-w-[340px]">{[quotation.guestName, quotation.destination].filter(Boolean).join(' · ') || 'Untitled quotation'}</span>
+              {quotation.queryId && (
+                <button onClick={() => navigate(`/app/queries/${quotation.queryId}`)} className="shrink-0 font-semibold text-[#0e8a85] hover:underline" title="Open source query">
+                  ↗ {quotation.queryId}
+                </button>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap lg:flex-nowrap lg:shrink-0 w-full lg:w-auto">
+        <div className="qb-toolbar flex items-center gap-1.5 flex-wrap lg:flex-nowrap lg:shrink-0 w-full lg:w-auto">
           {/* View toggle */}
           {!agentPortal && <div className="flex items-center rounded-md border border-slate-200 p-0.5 bg-slate-50 shadow-sm">
             <button
@@ -1144,7 +1136,7 @@ export default function QuotationBuilder() {
 
       {/* Editable Quotation Info Bar */}
       {viewMode === 'internal' && (
-        <div className="bg-white border-b border-slate-200 px-2.5 sm:px-4 py-1.5 flex-shrink-0 no-print max-h-[60vh] overflow-y-auto md:max-h-none md:overflow-visible">
+        <div className="qb-info bg-[#f8fafc] border-b border-slate-200 px-3 sm:px-5 py-2.5 flex-shrink-0 no-print max-h-[60vh] overflow-y-auto md:max-h-none md:overflow-visible">
           <button type="button" onClick={() => setInfoOpen((open) => !open)} className="md:hidden w-full flex items-center justify-between gap-2 text-left py-0.5" aria-expanded={infoOpen}>
             <div className="min-w-0">
               <div className="text-[11px] font-bold text-slate-800 truncate">{quotation.guestName || 'Guest not set'} · {quotation.destination || 'Destination'}</div>
@@ -1152,10 +1144,10 @@ export default function QuotationBuilder() {
             </div>
             <span className="flex items-center gap-1 text-[10px] font-bold text-primary-600 shrink-0">{infoOpen ? 'Hide' : 'Edit details'}<ChevronDown className={`w-3.5 h-3.5 transition-transform ${infoOpen ? 'rotate-180' : ''}`} /></span>
           </button>
-          <div className={`${infoOpen ? 'grid' : 'hidden'} grid-cols-6 gap-x-2 gap-y-1.5 mt-1.5 md:mt-0 md:flex md:items-end md:gap-2 md:flex-nowrap md:overflow-x-auto`}>
+          <div className={`${infoOpen ? 'grid' : 'hidden'} md:!grid grid-cols-6 md:grid-cols-12 gap-x-2.5 gap-y-2 mt-1.5 md:mt-0`}>
 
             {/* Agent */}
-            <div className="col-span-3 md:col-span-1 md:shrink-0 md:w-[160px]">
+            <div className="col-span-3 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Agent</label>
               <select value={b2cMode ? quotation.salesAgentId || '' : quotation.agentId || ''} onChange={e => {
                 const agent = availableAgents.find(a => a.id === e.target.value);
@@ -1168,7 +1160,7 @@ export default function QuotationBuilder() {
               </select>
             </div>
 
-            {b2cMode && <div className="col-span-3 md:col-span-1 md:shrink-0 md:w-[170px]">
+            {b2cMode && <div className="col-span-3 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">B2C Client</label>
               <select value={selectedB2cId || ''} onChange={e => {
                 const client = b2cClients.find((item) => item.id === e.target.value);
@@ -1180,7 +1172,7 @@ export default function QuotationBuilder() {
             </div>}
 
             {/* Guest */}
-            <div className="col-span-3 md:col-span-1 md:shrink-0 md:w-[140px]">
+            <div className="col-span-3 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Guest</label>
               <input type="text" value={quotation.guestName || ''} onChange={e => {
                 const name = e.target.value;
@@ -1190,25 +1182,25 @@ export default function QuotationBuilder() {
             </div>
 
             {/* Destination */}
-            <div className={`${b2cMode ? 'col-span-3' : 'col-span-6'} md:col-span-1 md:shrink-0 md:w-[170px]`}>
+            <div className={`${b2cMode ? 'col-span-3' : 'col-span-6'} md:col-span-2`}>
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Destination</label>
               <input type="text" value={quotation.destination || ''} onChange={e => updateQuot({ destination: e.target.value })} className="w-full text-[11px] h-7 md:h-6 px-1.5 rounded border border-slate-200 bg-white focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" placeholder="Destination" />
             </div>
 
             {/* Travel */}
-            <div className="col-span-2 md:col-span-1 md:shrink-0 md:w-[98px]">
+            <div className="col-span-2 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Travel</label>
               <DateInput compact value={quotation.travelDate || ''} onChange={(travelDate) => updateQuot({ travelDate, duration: durationFromTravelDates(travelDate, quotation.endDate) })} className="w-full text-[11px] h-7 md:h-6 px-1 rounded border border-slate-200 bg-white focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" ariaLabel="Travel date in DD-MM-YYYY format" />
             </div>
 
             {/* End */}
-            <div className="col-span-2 md:col-span-1 md:shrink-0 md:w-[98px]">
+            <div className="col-span-2 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">End</label>
               <DateInput compact value={quotation.endDate || ''} min={quotation.travelDate || undefined} onChange={(endDate) => updateQuot({ endDate, duration: durationFromTravelDates(quotation.travelDate, endDate) })} className="w-full text-[11px] h-7 md:h-6 px-1 rounded border border-slate-200 bg-white focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" ariaLabel="End date in DD-MM-YYYY format" />
             </div>
 
             {/* Pax */}
-            <div className="col-span-3 md:col-span-1 md:shrink-0 md:w-[72px]">
+            <div className="col-span-3 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Adults / Children</label>
               <div className="flex gap-0.5">
                 <input type="number" value={quotation.adults ?? ''} onChange={e => updateQuot({ adults: e.target.value === '' ? '' : Number(e.target.value) })} className="w-full text-[11px] h-7 md:h-6 px-0.5 rounded border border-slate-200 bg-white text-center focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" min="1" title="Adults" />
@@ -1217,24 +1209,24 @@ export default function QuotationBuilder() {
             </div>
 
             {/* Rooms */}
-            <div className="col-span-3 md:col-span-1 md:shrink-0 md:w-[36px]">
+            <div className="col-span-3 md:col-span-1">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Rms</label>
               <input type="number" value={quotation.rooms ?? ''} onChange={e => updateQuot({ rooms: e.target.value === '' ? '' : Number(e.target.value) })} className="w-full text-[11px] h-7 md:h-6 px-0.5 rounded border border-slate-200 bg-white text-center focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" min="1" />
             </div>
 
             {/* Valid Until */}
-            <div className="col-span-2 md:col-span-1 md:shrink-0 md:w-[98px]">
+            <div className="col-span-2 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Valid Until</label>
               <DateInput compact value={quotation.validUntil || ''} onChange={(validUntil) => updateQuot({ validUntil })} className="w-full text-[11px] h-7 md:h-6 px-1 rounded border border-slate-200 bg-white focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" ariaLabel="Valid-until date in DD-MM-YYYY format" />
             </div>
 
             {/* Divider */}
-            <div className="hidden md:block shrink-0 w-px h-8 bg-slate-200 mx-1 self-end mb-0.5" />
+            <div className="hidden" />
 
             {/* Room Allocation */}
             <div className="col-span-6 md:hidden text-[8px] font-bold text-slate-400 uppercase tracking-widest -mb-0.5 mt-0.5">Room allocation</div>
             {[['sgl', 'SGL'], ['dbl', 'DBL'], ['adultExtraBed', 'EXB'], ['cwb', 'CWB'], ['cnb', 'CNB'], ['inf', 'INF']].map(([key, label]) => (
-              <div key={key} className="col-span-1 md:shrink-0 md:w-[40px]">
+              <div key={key} className="col-span-1">
                 <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5 text-center">{label}</label>
                 <input type="number" min="0" value={quotation.roomAllocation?.[key] || ''} onChange={e => updateRoomAllocation(key, e.target.value)} className="w-full text-[11px] h-7 md:h-6 px-0.5 rounded border border-slate-200 bg-white text-center focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" title={label} />
               </div>
@@ -1242,7 +1234,7 @@ export default function QuotationBuilder() {
 
             {/* Child age badges */}
             {quotation.children > 0 && (
-              <div className="col-span-6 flex flex-wrap md:flex-nowrap items-end gap-1 pb-0.5 md:ml-1">
+              <div className="col-span-6 md:col-span-12 flex flex-wrap items-end gap-1 pb-0.5">
                 {Array.from({ length: Math.max(0, Number(quotation.children || 0)) }, (_, index) => {
                   const age = quotation.childAges?.[index];
                   const hasAge = age !== '' && age !== null && age !== undefined && Number.isFinite(Number(age));
@@ -1260,7 +1252,7 @@ export default function QuotationBuilder() {
       )}
 
       {/* Tabs */}
-        <div className="flex items-center gap-0 overflow-x-auto border-b -mb-px pt-1 no-print [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="qb-tabs flex items-center gap-1 overflow-x-auto bg-white border-b border-slate-200 px-3 sm:px-5 py-2 no-print [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {visibleTabs.map(tab => (
             <button
               key={tab.id}
@@ -1268,7 +1260,7 @@ export default function QuotationBuilder() {
                 setActiveTab(tab.id);
                 setViewMode(agentPortal || tab.id === 'preview' ? 'client' : 'internal');
               }}
-              className={activeTab === tab.id ? 'tab-active' : 'tab-inactive'}
+              className={activeTab === tab.id ? 'qb-tab qb-tab-on' : 'qb-tab'}
             >
               <span className="flex items-center gap-1.5">
                 <tab.icon className="w-3.5 h-3.5" />
@@ -1315,7 +1307,7 @@ export default function QuotationBuilder() {
       )}
 
       {/* Content Area */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="qb-content flex flex-1 overflow-hidden bg-[#f4f7fb]">
         {activeTab === 'itinerary' && (
           <>
             <div className="flex-1 min-w-0 flex flex-col overflow-hidden">

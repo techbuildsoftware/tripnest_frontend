@@ -100,32 +100,32 @@ export default function Drawer(props) {
       aria-label={typeof title === 'string' ? title : undefined}
     >
       <aside className={`crm-drawer modal-content ${WIDTHS[size] || WIDTHS.md} ${closing ? 'is-closing' : ''}`}>
-        <header className="relative z-10 flex shrink-0 items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-[#eef8f7] via-white to-white px-5 py-3.5">
+        <header className="relative z-10 flex shrink-0 items-center gap-3 bg-gradient-to-r from-[#13234f] via-[#173567] to-[#0e6f6b] px-4 py-3 text-white">
           {Icon && (
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0e8a85]/10 text-[#0e8a85] ring-1 ring-[#0e8a85]/15">
-              <Icon className="h-5 w-5" strokeWidth={2.1} />
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/15 text-white ring-1 ring-white/20">
+              <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[16px] font-extrabold leading-tight tracking-tight text-[#13234f]">{title}</h2>
-            {subtitle && <p className="truncate text-[12px] font-medium text-slate-400">{subtitle}</p>}
+            <h2 className="truncate text-[15px] font-extrabold leading-tight tracking-tight">{title}</h2>
+            {subtitle && <p className="truncate text-[11.5px] font-medium text-white/65">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-[#173567] hover:bg-[#173567] hover:text-white"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white/75 transition hover:bg-white/15 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </header>
 
-        <div ref={bodyRef} className="crm-drawer-body min-h-0 flex-1 overflow-y-auto bg-[#f8fafc] px-5 py-4">
+        <div ref={bodyRef} className="crm-drawer-body min-h-0 flex-1 overflow-y-auto bg-[#f4f7fb] px-4 py-3.5">
           {children}
         </div>
 
         {footer && (
-          <footer className="flex shrink-0 items-center justify-end gap-2.5 border-t border-slate-200 bg-white px-5 py-3">
+          <footer className="flex shrink-0 items-center justify-end gap-2.5 border-t border-slate-200 bg-white px-4 py-2.5">
             {footer}
           </footer>
         )}

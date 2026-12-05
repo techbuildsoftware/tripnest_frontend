@@ -268,13 +268,13 @@ export default function HotelReservation() {
           <div className="min-w-0 flex items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><Bed className="h-5 w-5" /></div>
             <div className="min-w-0">
-              <h1 className="text-[16px] sm:text-[18px] font-extrabold text-slate-900 tracking-tight leading-tight truncate">Hotel Reservation</h1>
+              <h1 className="truncate text-[17px] font-extrabold leading-tight tracking-tight text-[#13234f]">Hotel Reservation</h1>
               <p className="hidden sm:block text-xs text-slate-500 mt-0.5">Manage hotel bookings, room allocation, confirmation, payment and operations.</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} className={`flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-bold ${filtersOpen ? "bg-blue-50 border-blue-300 text-blue-700" : "bg-slate-50 border-slate-200 text-slate-700"}`}><SlidersHorizontal className="h-3.5 w-3.5" /></button>
-            <button type="button" onClick={() => refreshData(["bookings"])} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition-colors shadow-sm">
+            <button type="button" onClick={() => refreshData(["bookings"])} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold hover:bg-slate-100 transition-colors shadow-sm">
               <RefreshCw className="h-3.5 w-3.5" /> <span className="hidden min-[480px]:inline">Save</span>
             </button>
             <button type="button" onClick={exportCsv} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 hover:bg-slate-100 transition-colors shadow-sm">
@@ -305,7 +305,7 @@ export default function HotelReservation() {
                 </>
               )}
             </div>
-            <button type="button" onClick={() => setAddOpen(true)} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm">
+            <button type="button" onClick={() => setAddOpen(true)} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] text-white text-xs font-extrabold shadow-sm hover:opacity-95">
               <Plus className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Add Hotel Booking</span><span className="sm:hidden">Add</span>
             </button>
           </div>
@@ -339,20 +339,15 @@ export default function HotelReservation() {
         </div>
       </div>
 
-      {/* ── Stats Row ── */}
-      <div className="shrink-0 border-b border-slate-200 bg-white px-3 py-2 sm:px-5 sm:py-2.5">
-        <div className="-mx-3 flex snap-x gap-2 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:gap-2.5 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          {[
-            ['Total Bookings', rows.length, 'All hotel bookings', Bed, 'from-indigo-500 to-violet-600', 'text-indigo-500'],
-            ['Confirmed', rows.filter(r => r.status === 'Confirmed').length, 'Ready to travel', CheckCircle, 'from-emerald-400 to-green-600', 'text-emerald-500'],
-            ['Pending', rows.filter(r => r.status === 'Pending').length, 'Awaiting confirmation', Clock3, 'from-amber-400 to-orange-500', 'text-orange-500'],
-            ['Cancelled', rows.filter(r => r.status === 'Cancelled').length, 'Cancelled stays', XCircle, 'from-rose-400 to-red-600', 'text-rose-500'],
-            ['Total Guests', rows.reduce((sum, r) => sum + Number(r.booking.adults || 0) + Number(r.booking.children || 0), 0), 'Adults + children', Users, 'from-blue-500 to-sky-600', 'text-blue-500'],
-            ['Total Profit', `THB ${rows.reduce((sum, r) => sum + Number(r.payment.grossProfit || 0), 0).toLocaleString()}`, 'Gross profit', TrendingUp, 'from-purple-500 to-fuchsia-600', 'text-purple-500'],
-          ].map(([label, value, sub, Icon, grad, bar]) => (
-            <StatTile key={label} label={label} value={value} sub={sub} icon={Icon} tone={grad} className="min-w-[158px] flex-1 shrink-0 snap-start" />
-          ))}
-        </div>
+      {/* ── Status tabs ── */}
+      <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 py-1.5 sm:px-5 [scrollbar-width:none]">
+        {[['All Status', 'All', rows.length], ...RESERVATION_STATUSES.map((st) => [st, st, rows.filter(r => r.status === st).length])].map(([val, label, n]) => (
+          <button key={val} type="button" onClick={() => setStatusFilter(val)} className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${statusFilter === val ? 'bg-[#13234f] text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>{label}<span className={`rounded-full px-1.5 text-[10px] ${statusFilter === val ? 'bg-white/20' : 'bg-white'}`}>{n}</span></button>
+        ))}
+        <span className="ml-auto hidden shrink-0 gap-3 pl-3 text-[11px] font-semibold text-slate-500 md:flex">
+          <span>{rows.reduce((n, r) => n + Number(r.booking.adults || 0) + Number(r.booking.children || 0), 0)} guests</span>
+          <span>Profit <b className="text-[#0e8a85]">THB {rows.reduce((n, r) => n + Number(r.payment.grossProfit || 0), 0).toLocaleString()}</b></span>
+        </span>
       </div>
 
       {hiddenCss && <style>{`${hiddenCss}{display:none}`}</style>}
@@ -363,12 +358,12 @@ export default function HotelReservation() {
         return (
         <div className="as-drawer fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[4px] p-2 backdrop-blur-[4px]" onClick={() => setAddOpen(false)}>
           <div className="flex max-h-[min(72dvh,calc(100dvh-1rem))] w-[calc(100vw-1rem)] max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="shrink-0 border-b border-slate-200 bg-slate-50 px-3 py-2.5">
+            <div className="shrink-0 bg-gradient-to-r from-[#13234f] to-[#173567] px-3 py-2.5 text-white">
               <div className="flex items-center gap-2.5">
                 <div className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><Bed className="h-[18px] w-[18px]" /></div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-extrabold leading-tight text-slate-900">Add Hotel Booking</div>
-                  <div className="text-[10px] font-medium text-slate-500">Select a booking to add a hotel stay</div>
+                  <div className="text-sm font-extrabold leading-tight">Add Hotel Booking</div>
+                  <div className="text-[10px] font-medium text-white/65">Select a booking to add a hotel stay</div>
                 </div>
                 <span className="shrink-0 rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-600">{matches.length} bookings</span>
                 <button type="button" onClick={() => setAddOpen(false)} aria-label="Close" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-slate-300 bg-white text-base font-bold leading-none text-slate-500 hover:bg-slate-100">×</button>
@@ -380,7 +375,7 @@ export default function HotelReservation() {
             </div>
             <div className="min-h-0 flex-1 overflow-auto">
               <table className="w-full text-xs">
-                <thead className="sticky top-0 z-10 bg-[#173567] text-left text-[9px] font-extrabold uppercase tracking-wider text-white">
+                <thead className="sticky top-0 z-10 bg-[#eef3f9] text-[#475b7a] text-left text-[9px] font-extrabold uppercase tracking-wider">
                   <tr><th className="px-3 py-1.5">Guest</th><th className="px-2 py-1.5 whitespace-nowrap">Query ID</th><th className="px-2 py-1.5 whitespace-nowrap">Arrival</th><th className="px-3 py-1.5 text-right">Add</th></tr>
                 </thead>
                 <tbody className="[&>tr>td]:border-b [&>tr>td]:border-slate-200">
@@ -406,211 +401,86 @@ export default function HotelReservation() {
         );
       })()}
 
-      {/* ── Table ── */}
-      <div className="flex-none lg:flex-1 overflow-x-auto lg:overflow-auto">
-        <table className="w-full min-w-[1900px] text-xs">
-          <thead className="bg-[#173567] text-left text-[9px] uppercase tracking-wide text-white">
-            <tr>
-              {[
-                "",
-                "Query ID\nBooking ID",
-                "Guest Name",
-                "Pax",
-                "Hotel / Details",
-                "Stay Details",
-                "Room & Meal",
-                "Pax (s)",
-                "Supplier",
-                "Confirmation",
-                "Booking Status",
-                "Payment Status",
-                "Voucher",
-                "Profit\n(THB)",
-                "Action",
-              ].map((heading, index) => {
-                let widthClass = "";
-                let stickyClass = "";
-                if (index === 0) {
-                  widthClass = "w-[40px]";
-                  stickyClass = "lg:sticky left-0 z-20";
-                }
-                if (index === 1) {
-                  widthClass = "min-w-[140px]";
-                  stickyClass = "lg:sticky left-[40px] z-20 shadow-[inset_-2px_0_2px_-2px_rgba(0,0,0,0.3)]";
-                }
-                if (heading === "Stay Details") widthClass = "min-w-[150px]";
-                if (heading === "Hotel / Details") widthClass = "min-w-[270px]";
-                
-                return (
-                  <th key={heading} data-col={COL_KEYS[index]} data-sort-header={heading ? "true" : undefined} className={`px-2 py-2 font-extrabold whitespace-pre-line text-[9px] uppercase tracking-wider ${widthClass} ${stickyClass} ${index === 0 ? 'border-l border-white/30' : ''}`}
-                      style={stickyClass ? { background: '#173567' } : { background: '#173567' }}>
-                    {heading}
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody className="bg-white [&>tr>td]:border-b [&>tr>td]:border-slate-200">
-            {rows.map((row, rowIdx) => {
-              const hotel = row.hotel;
-              const hotelName = hotel.name || hotel.hotel || "Hotel";
-              const supplierStatus =
-                row.payment.supplierRemaining > 0
-                  ? row.payment.supplierPaid > 0
-                    ? "Part Paid"
-                    : "Pending"
-                  : "Paid";
-              const bookingStatus =
-                row.clientPayment.remaining > 0
-                  ? row.clientPayment.paid > 0
-                    ? "Part Paid"
-                    : "Pending"
-                  : "Paid";
-              const busy = savingKey === `${row.booking.id}:${row.key}`;
-              const isEven = rowIdx % 2 === 0;
-              const rowBg = isEven ? 'bg-white' : 'bg-slate-50';
-              return (
-                <tr
-                  key={`${row.booking.id}-${row.key}`}
-                  className={`group align-middle hover:bg-blue-50 ${rowBg}`}
-                >
-                  <td data-col="check" className={`px-2 py-2 lg:sticky left-0 z-10 ${rowBg} group-hover:bg-blue-50 border-r-0 align-middle`}>
-                    <input type="checkbox" className="rounded border-slate-300" />
-                  </td>
-                  <td data-col="query" className={`px-2 py-2 lg:sticky z-10 ${rowBg} group-hover:bg-blue-50 shadow-[inset_-2px_0_2px_-2px_rgba(0,0,0,0.1)]`} style={{ left: '40px' }}>
-                    <div className="font-bold text-slate-800 text-[11px] leading-tight">
-                      {row.booking.queryId || row.booking.id}
-                    </div>
-                    <div className="font-mono font-medium text-emerald-600 text-[9px] mt-0.5">
-                      BKG-00125
-                    </div>
-                    <div className="mt-1.5 inline-flex rounded bg-emerald-500 px-1.5 py-[1px] text-[8.5px] font-bold text-white shadow-sm leading-none">
-                      {row.booking.company || "TripNest Pvt Ltd"}
-                    </div>
-                  </td>
-                  <td data-col="guest" className="px-2 py-2">
-                    <div className="font-bold text-slate-800 text-[11px] max-w-40 leading-tight">
-                      {row.booking.guestName || "Guest"}
-                    </div>
-                    <div className="mt-1 text-[10px] font-medium text-slate-500">
-                      {row.booking.mobile || row.booking.phone || ""}
-                    </div>
-                  </td>
-                  <td data-col="pax" className="px-2 py-2 font-extrabold text-slate-800 text-center align-middle">
-                    <div className="text-sm leading-none">{Number(row.booking.adults || 0) + Number(row.booking.children || 0)}</div>
-                    <div className="text-[9px] font-bold text-slate-400 leading-none mt-0.5">(A-{row.booking.adults || 0})</div>
-                  </td>
-                  <td data-col="hotel" className="px-2 py-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="h-14 w-[68px] shrink-0 overflow-hidden rounded-lg border border-slate-300 bg-slate-100 shadow-sm">
-                        {row.imageUrl ? <img src={row.imageUrl} className="h-full w-full object-cover" alt={hotelName} onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <Bed className="m-auto h-full w-5 text-slate-400" />}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-extrabold text-slate-800 text-[11px] leading-tight max-w-[200px]">{hotelName} <span className="font-bold text-amber-600">3 Star</span></div>
-                        <div className="mt-0.5 text-[11px] leading-none text-amber-400 tracking-tight">★★★</div>
-                        <div className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-blue-600"><MapPin className="h-3 w-3" />{hotel.city || hotel.itineraryDestination || row.booking.destination || "Pattaya"}</div>
-                        <div className="text-[9.5px] font-medium text-slate-500 leading-tight">{hotel.contactNumber || hotel.phone || hotel.landline || "+66 3842 2331"}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td data-col="stay" className="px-2 py-2">
-                    <div className="flex flex-col gap-1">
-                      {row.nights.map((night, index) => (
-                        <div key={night} className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 shadow-sm">
-                          <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-50 text-[9px] font-extrabold text-indigo-700 ring-1 ring-indigo-200">{index + 1}</span>
-                          <div className="leading-tight">
-                            <div className="whitespace-nowrap text-[10.5px] font-bold text-slate-700">{formatDate(night)}</div>
-                            <div className="text-[9px] font-medium text-slate-400">{ORDINAL(index + 1)} Night</div>
+      {/* ── Reservations table ── */}
+      <div className="flex-none p-3 sm:p-4 lg:flex-1 lg:overflow-auto">
+        {rows.length > 0 ? (
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+            <table className="w-full min-w-[1500px] border-collapse text-left">
+              <thead>
+                <tr className="bg-[#eef3f9] text-[10px] font-bold uppercase tracking-wider text-[#475b7a]">
+                  <th data-col="query" className="px-3 py-2.5">Query ID</th>
+                  <th data-col="guest" className="px-3 py-2.5">Guest</th>
+                  <th data-col="pax" className="px-2 py-2.5 text-center">Pax</th>
+                  <th data-col="hotel" className="px-3 py-2.5">Hotel</th>
+                  <th data-col="stay" className="px-3 py-2.5">Check-in → Out</th>
+                  <th data-col="room" className="px-3 py-2.5">Room · Meal</th>
+                  <th data-col="paxs" className="px-3 py-2.5">Room pax</th>
+                  <th data-col="supplier" className="px-3 py-2.5">Supplier</th>
+                  <th data-col="confirm" className="px-3 py-2.5">Conf. no</th>
+                  <th data-col="status" className="px-2 py-2.5">Status</th>
+                  <th data-col="payment" className="px-3 py-2.5">Payment</th>
+                  <th data-col="profit" className="px-3 py-2.5 text-right">Profit</th>
+                  <th data-col="action" className="px-2 py-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, ri) => {
+                  const hotel = row.hotel;
+                  const hotelName = hotel.name || hotel.hotel || "Hotel";
+                  const bookingStatus = row.clientPayment.remaining > 0 ? (row.clientPayment.paid > 0 ? "Part Paid" : "Pending") : "Paid";
+                  const supplierDone = row.payment.supplierRemaining <= 0;
+                  const busy = savingKey === `${row.booking.id}:${row.key}`;
+                  const pax = Number(row.booking.adults || 0) + Number(row.booking.children || 0);
+                  const nights = row.nights.length;
+                  return (
+                    <tr key={`${row.booking.id}-${row.key}`} className={`hv-row border-t border-slate-100 align-middle hover:bg-[#e9f6f5] ${ri % 2 ? 'bg-[#f9fbfd]' : 'bg-white'} ${busy ? 'opacity-60' : ''}`}>
+                      <td data-col="query" className="whitespace-nowrap px-3 py-1.5 font-mono text-[10.5px] font-bold text-[#0e8a85]">{row.booking.queryId || row.booking.id}</td>
+                      <td data-col="guest" className="whitespace-nowrap px-3 py-1.5 text-[12px] font-bold text-[#13234f]">{row.booking.guestName || "Guest"}</td>
+                      <td data-col="pax" className="px-2 py-1.5 text-center text-[11.5px] font-semibold text-slate-600">{pax}</td>
+                      <td data-col="hotel" className="max-w-[240px] px-3 py-1.5">
+                        <div className="flex items-center gap-2">
+                          <div className="h-8 w-11 shrink-0 overflow-hidden rounded bg-slate-100">
+                            {row.imageUrl ? <img src={row.imageUrl} className="h-full w-full object-cover" alt={hotelName} onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <Bed className="m-auto mt-2 h-4 w-4 text-slate-300" />}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="truncate text-[12px] font-extrabold text-[#13234f]" title={hotelName}>{hotelName}</div>
+                            <div className="flex items-center gap-1 truncate text-[10.5px] text-slate-500"><MapPin className="h-3 w-3 text-[#0e8a85]" />{hotel.city || hotel.itineraryDestination || row.booking.destination || '—'}</div>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  </td>
-                  <td data-col="room" className="px-2 py-2">
-                    <div className="flex flex-col gap-1">
-                      {row.nights.map((night) => (
-                        <div key={night} className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 shadow-sm">
-                          <span className="max-w-[120px] truncate rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200">{hotel.roomType || "Superior Room"}</span>
-                          <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">{hotel.mealPlan || hotel.boardBasis || "—"}</span>
+                      </td>
+                      <td data-col="stay" className="whitespace-nowrap px-3 py-1.5 text-[11.5px] font-bold text-[#13234f]">{formatDate(row.nights[0] || hotel.checkIn)} <span className="text-slate-300">→</span> {formatDate(hotel.checkOut)} <span className="ml-1 rounded bg-[#0e8a85]/10 px-1.5 text-[10px] text-[#0e8a85]">{nights || '—'}N</span></td>
+                      <td data-col="room" className="px-3 py-1.5"><div className="max-w-[160px] truncate text-[11.5px] font-semibold text-slate-700">{hotel.roomType || "Room"}</div><div className="text-[10px] font-bold text-emerald-700">{hotel.mealPlan || hotel.boardBasis || "—"}</div></td>
+                      <td data-col="paxs" className="max-w-[180px] truncate px-3 py-1.5 text-[11px] text-slate-500" title={roomLines(hotel, row.booking).join(' · ')}>{roomLines(hotel, row.booking).join(' · ') || '—'}</td>
+                      <td data-col="supplier" className="max-w-[170px] truncate px-3 py-1.5 text-[11.5px] font-semibold text-slate-700">{hotel.supplier || hotel.supplierName || '—'}</td>
+                      <td data-col="confirm" className="whitespace-nowrap px-3 py-1.5 text-[11.5px] font-bold text-slate-700">{hotel.confirmationNo || hotel.confirmationNumber || '—'}</td>
+                      <td data-col="status" className="w-[120px] px-2 py-1.5">
+                        <select value={row.status} onChange={(event) => saveHotel(row, { reservationStatus: event.target.value, reservationStatusManuallySet: true, status: event.target.value })} className={`h-7 w-full cursor-pointer rounded-md border border-slate-200 px-1.5 text-[11px] font-bold outline-none ${statusStyle(row.status)}`}>
+                          {RESERVATION_STATUSES.map((status) => <option key={status}>{status}</option>)}
+                        </select>
+                      </td>
+                      <td data-col="payment" className="px-3 py-1.5">
+                        <div className="flex flex-col items-start gap-0.5">
+                          <span className={`whitespace-nowrap rounded-full px-2 py-px text-[10px] font-bold ${paymentStyle(bookingStatus)}`}>Client: {bookingStatus}</span>
+                          <span className={`whitespace-nowrap rounded-full px-2 py-px text-[10px] font-bold ${supplierDone ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>Supplier: {supplierDone ? 'Paid' : 'Due'}</span>
                         </div>
-                      ))}
-                    </div>
-                  </td>
-                  <td data-col="paxs" className="px-2 py-2">
-                    <div className="flex flex-col gap-1">
-                      {row.nights.map((night) => (
-                        <div key={night} className="flex min-h-9 flex-col justify-center rounded-lg border border-slate-200 bg-white px-2 text-[10px] font-bold leading-tight text-slate-700 shadow-sm whitespace-nowrap">
-                          {roomLines(hotel, row.booking).map((part, k) => <span key={k} className={k ? "font-medium text-slate-500" : ""}>{part}</span>)}
+                      </td>
+                      <td data-col="profit" className={`whitespace-nowrap px-3 py-1.5 text-right text-[12px] font-extrabold ${Number(row.payment.grossProfit || 0) >= 0 ? "text-emerald-600" : "text-red-600"}`}>฿{Number(row.payment.grossProfit || 0).toLocaleString()}</td>
+                      <td data-col="action" className="px-2 py-1.5">
+                        <div className="flex justify-end gap-1">
+                          <button type="button" title="Voucher" onClick={() => navigate(`/app/bookings/${row.booking.id}/voucher`)} className="grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#0e8a85] hover:text-[#0e8a85]"><FileText className="h-3.5 w-3.5" /></button>
+                          <button type="button" title="Open booking" onClick={() => navigate(`/app/bookings/${row.booking.id}?tab=Hotels`)} className="grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Eye className="h-3.5 w-3.5" /></button>
+                          <button type="button" title="Payments" onClick={() => navigate(`/app/bookings/${row.booking.id}?tab=Payments`)} className="grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#0e8a85] hover:text-[#0e8a85]"><MoreVertical className="h-3.5 w-3.5" /></button>
                         </div>
-                      ))}
-                    </div>
-                  </td>
-                  <td data-col="supplier" className="px-2 py-2 align-middle">
-                     <div className="font-bold text-slate-800 text-[11px] leading-tight">Golden Beach</div>
-                  </td>
-                  <td data-col="confirm" className="px-2 py-2 align-middle">
-                     <div className="font-bold text-slate-800 text-[11px] leading-none mb-1">
-                       RR159581
-                     </div>
-                     <div className="text-[9px] font-medium text-slate-500 leading-none">(06-09-2026)</div>
-                  </td>
-                  <td data-col="status" className="px-2 py-2 align-middle">
-                    <select
-                      value={row.status}
-                      onChange={(event) =>
-                        saveHotel(row, {
-                          reservationStatus: event.target.value,
-                          reservationStatusManuallySet: true,
-                          status: event.target.value,
-                        })
-                      }
-                      className={`h-6 rounded border border-slate-200 px-1.5 text-[9.5px] font-bold outline-none cursor-pointer ${statusStyle(row.status)}`}
-                    >
-                      {RESERVATION_STATUSES.map((status) => (
-                        <option key={status}>{status}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td data-col="payment" className="px-2 py-2 align-middle">
-                    <span
-                      className={`rounded px-1.5 py-1 text-[9.5px] font-bold ${paymentStyle(bookingStatus)}`}
-                    >
-                      {bookingStatus}
-                    </span>
-                  </td>
-                  <td data-col="voucher" className="px-2 py-2 align-middle">
-                    <div className="flex items-center gap-2 text-blue-600">
-                      <FileText className="h-4 w-4 cursor-pointer hover:text-blue-800" />
-                      <Download className="h-4 w-4 cursor-pointer hover:text-blue-800" />
-                      <div className="text-[#25D366] cursor-pointer hover:opacity-80">
-                         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="css-i6dzq1"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                      </div>
-                    </div>
-                  </td>
-                  <td data-col="profit" className={`px-2 py-2 align-middle font-extrabold text-[11px] ${Number(row.payment.grossProfit || 0) >= 0 ? "text-slate-800" : "text-red-700"}`}>
-                    {Number(row.payment.grossProfit || 0).toLocaleString()}
-                  </td>
-                  <td data-col="action" className="px-2 py-2 align-middle">
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/app/bookings/${row.booking.id}?tab=Payments`)}
-                      className="flex items-center justify-center h-6 w-6 rounded bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-700 transition-colors cursor-pointer"
-                    >
-                      <MoreVertical className="h-4 w-4" />
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-            {!rows.length && (
-              <tr>
-                <td colSpan="15" className="p-12 text-center text-slate-400">
-                  No live hotel stays match these filters.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm font-semibold text-slate-400">No live hotel stays match these filters.</div>
+        )}
       </div>
     </div>
   );

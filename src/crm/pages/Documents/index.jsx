@@ -101,8 +101,8 @@ export default function Documents() {
           </div>
         </div>
         <div className="hidden items-center gap-2 md:flex">
-          {[['Quotations', counts.Quotation, '#0e8a85'], ['Vouchers', counts.Voucher, '#f59e0b']].map(([label, n, c]) => (
-            <span key={label} className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold" style={{ background: `${c}10`, borderColor: `${c}33`, color: c }}>
+          {[['Quotations', counts.Quotation], ['Vouchers', counts.Voucher]].map(([label, n]) => (
+            <span key={label} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#475b7a] shadow-sm">
               <b className="text-base font-extrabold text-slate-800">{n}</b>{label}
             </span>
           ))}
@@ -171,7 +171,7 @@ export default function Documents() {
         {/* desktop table */}
         <div className="hidden overflow-x-auto md:block">
           <table className="acct-table w-full">
-            <thead className="bg-[#173567]">
+            <thead className="bg-[#eef3f9]">
               <tr>{['Type', 'Title', 'Client / Agent', 'Created on', 'Status', 'Action'].map((h) => <th key={h} className="table-header">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -210,30 +210,27 @@ export default function Documents() {
 
 /* ─── Tool card ─────────────────────────────────────────────────────────── */
 function ToolCard({ tool, index, onNavigate }) {
-  const { c } = tool; const Icon = tool.icon;
+  const Icon = tool.icon;
   return (
-    <div className="tk-in group relative flex flex-col overflow-hidden rounded-2xl border p-3.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-      style={{ background: `linear-gradient(180deg, ${c}10, ${c}06)`, borderColor: `${c}33`, animationDelay: `${60 + index * 70}ms`, '--tc': c }}>
-      <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-60 blur-2xl transition-opacity duration-500 group-hover:opacity-100" style={{ background: `${c}26` }} />
-      <div className="relative hidden h-[116px] items-center justify-center overflow-hidden rounded-xl border bg-white/70 min-[560px]:flex" style={{ borderColor: `${c}26`, backgroundImage: `radial-gradient(${c}1f 1px, transparent 1px)`, backgroundSize: '12px 12px' }}>
-        <div className="transition-transform duration-500 group-hover:scale-110"><ToolPreview id={tool.id} iconBg={c} /></div>
-      </div>
-      <div className="relative mt-3 flex items-center gap-2.5">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ background: `${c}22`, color: c }}><Icon size={18} strokeWidth={2.2} /></span>
-        <div className="min-w-0">
-          <h3 className="truncate text-[15px] font-extrabold text-[#13234f]">{tool.title}</h3>
-          <span className="inline-block rounded-md px-1.5 py-px text-[9px] font-bold uppercase tracking-wide" style={{ background: `${c}1c`, color: c }}>{tool.tag}</span>
+    <div className="tk-in group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-[#0e8a85]/50 hover:shadow-md" style={{ animationDelay: `${60 + index * 60}ms` }}>
+      <span className="absolute inset-y-0 left-0 w-1 bg-[#173567] transition-colors group-hover:bg-[#0e8a85]" />
+      <div className="flex items-start gap-3 py-3.5 pl-5 pr-3.5">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#173567] to-[#0e8a85] text-white"><Icon size={18} strokeWidth={2.2} /></span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <h3 className="truncate text-[14px] font-extrabold text-[#13234f]">{tool.title}</h3>
+            <span className="rounded bg-[#eef3f9] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-[#475b7a]">{tool.tag}</span>
+          </div>
+          <p className="mt-1 line-clamp-3 text-[11.5px] leading-relaxed text-slate-500">{tool.desc}</p>
         </div>
       </div>
-      <p className="relative mb-3.5 mt-2 flex-1 text-[12px] leading-relaxed text-slate-500">{tool.desc}</p>
-      <div className="relative flex gap-2">
-        <button onClick={() => onNavigate(tool.path)} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl text-[13px] font-bold text-white shadow-md transition-all hover:-translate-y-px hover:shadow-lg"
-          style={{ background: `linear-gradient(135deg, ${c}, ${c}cc)`, boxShadow: `0 6px 16px ${c}40` }}>
-          {tool.btnLabel}<ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+      <div className="mt-auto flex gap-2 border-t border-slate-100 bg-[#f7f9fc] px-4 py-2.5">
+        <button onClick={() => onNavigate(tool.path)} className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] text-xs font-bold text-white shadow-sm hover:opacity-95">
+          {tool.btnLabel}<ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
         </button>
         {tool.settingsPath && (
-          <button onClick={() => onNavigate(tool.settingsPath)} title="Template settings" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border bg-white text-slate-500 transition hover:bg-slate-50" style={{ borderColor: `${c}40` }}>
-            <Settings size={14} />
+          <button onClick={() => onNavigate(tool.settingsPath)} title="Template settings" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:border-[#0e8a85] hover:text-[#0e8a85]">
+            <Settings size={13} />
           </button>
         )}
       </div>

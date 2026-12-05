@@ -130,69 +130,36 @@ export default function B2CMaster() {
 
   return (
     <div className="p-6 space-y-5">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <button 
-            onClick={() => navigate("/app/masters")} 
-            className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5"
-            title="Go Back"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <div>
-            <h1 className="page-title leading-tight">B2C Customers</h1>
-            <p className="text-[10px] text-slate-500 mt-0.5 leading-none">
-              {loading ? 'Loading clients…' : `${items.length} ${items.length === 1 ? 'client' : 'clients'}`} · Direct customers and their travel profiles
-            </p>
-          </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-[#173567] hover:text-white" title="Back">
+          <ArrowLeft className="w-4 h-4" />
+        </button>
+        <div className="mr-auto">
+          <h1 className="page-title leading-tight">B2C Customers</h1>
+          <p className="text-[11px] text-slate-500">Direct customers and their travel profiles</p>
         </div>
+        <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm">
+          <button onClick={() => switchView('rows')} title="Table" className={`rounded-md p-1.5 ${viewMode === 'rows' ? 'bg-[#173567] text-white' : 'text-slate-400'}`}><List className="w-3.5 h-3.5" /></button>
+          <button onClick={() => switchView('cards')} title="Cards" className={`rounded-md p-1.5 ${viewMode === 'cards' ? 'bg-[#173567] text-white' : 'text-slate-400'}`}><LayoutGrid className="w-3.5 h-3.5" /></button>
+        </div>
+        <button onClick={() => open()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] px-4 text-xs font-semibold text-white shadow-sm hover:opacity-95">
+          <Plus className="w-3.5 h-3.5" /> Add B2C Client
+        </button>
+      </div>
 
-        {/* Middle Search Bar */}
-        <div className="flex-1 max-w-xl mx-0 md:mx-8">
-          <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <input
-              className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent shadow-sm transition-all"
-              placeholder="Search name, email, phone..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-          </div>
-        </div>
+      <div className="grid grid-cols-3 divide-x divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        {[
+          ['Clients', loading ? '…' : items.length, 'text-[#13234f]'],
+          ['Active', items.filter(x => x.status === 'Active').length, 'text-[#0e8a85]'],
+          ['Matching', filtered.length, 'text-[#13234f]'],
+        ].map(([l, v, c]) => (
+          <div key={l} className="px-4 py-2.5"><div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{l}</div><div className={`text-lg font-bold leading-tight ${c}`}>{v}</div></div>
+        ))}
+      </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {/* View toggle */}
-          <div className="hidden sm:flex items-center gap-0 rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden flex-shrink-0">
-            <button
-              onClick={() => switchView('cards')}
-              title="Card view"
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 rounded-l-[5px]
-                ${viewMode === 'cards'
-                  ? 'bg-[#DFF2FE] text-[#0069a8] ring-1 ring-inset ring-blue-300'
-                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'}`}
-            >
-              <LayoutGrid className="w-3 h-3" />
-              <span>Cards</span>
-            </button>
-            <div className="w-px h-5 bg-slate-200" />
-            <button
-              onClick={() => switchView('rows')}
-              title="Row view"
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 rounded-r-[5px]
-                ${viewMode === 'rows'
-                  ? 'bg-[#DFF2FE] text-[#0069a8] ring-1 ring-inset ring-blue-300'
-                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'}`}
-            >
-              <List className="w-3 h-3" />
-              <span>Rows</span>
-            </button>
-          </div>
-          <button onClick={() => open()} className="btn-primary text-xs h-8 px-3 flex-shrink-0">
-            <Plus className="w-3.5 h-3.5 mr-1" />
-            Add B2C Client
-          </button>
-        </div>
+      <div className="relative rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+        <Search className="absolute left-5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        <input className="h-8 w-full rounded-md border border-slate-200 bg-[#f7f9fc] pl-8 pr-3 text-xs focus:border-[#0e8a85] focus:outline-none focus:ring-1 focus:ring-[#0e8a85]" placeholder="Search name, email, phone…" value={search} onChange={e => setSearch(e.target.value)} />
       </div>
 
       {/* Table / Cards */}
@@ -201,131 +168,73 @@ export default function B2CMaster() {
       ) : filtered.length > 0 ? (
         <>
           {viewMode === 'cards' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filtered.map(x => (
-                <div key={x.id} onClick={() => setViewing(x)} className={`bg-white border border-slate-300 rounded-2xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_24px_-4px_rgba(0,0,0,0.1)] transition-all duration-300 group flex flex-col cursor-pointer hover:-translate-y-1 overflow-hidden`}>
-                  <div className="p-4 pb-3">
-                    <div className="flex items-start justify-between mb-3 gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 bg-primary-100 border border-slate-300 shadow-sm rounded-xl flex items-center justify-center overflow-hidden text-primary-700 font-bold text-xs flex-shrink-0">
-                          {x.name?.charAt(0)?.toUpperCase() || 'C'}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-semibold text-slate-900 text-sm truncate">{x.name}</div>
-                          {x.familyMembers?.length > 0 && <div className="text-[11px] text-slate-500 truncate">{x.familyMembers.length} family member{x.familyMembers.length > 1 ? 's' : ''}</div>}
-                        </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              {filtered.map(x => {
+                const active = x.status === 'Active';
+                return (
+                  <div key={x.id} onClick={() => setViewing(x)} className="relative cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-[#0e8a85]/50 hover:shadow-md">
+                    <span className={`absolute inset-y-0 left-0 w-1 ${active ? 'bg-[#0e8a85]' : 'bg-red-400'}`} />
+                    <div className="flex items-center gap-3 py-3 pl-4 pr-2.5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#173567] to-[#0e8a85] text-sm font-bold text-white">{x.name?.charAt(0)?.toUpperCase() || 'C'}</div>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-[13px] font-bold text-[#13234f]">{x.name}</div>
+                        <div className="truncate text-[11px] text-slate-500">{[x.city, x.state, x.country].filter(Boolean).join(', ') || 'Location not set'}</div>
                       </div>
-                      <div className="flex items-center gap-1 flex-shrink-0">
-                        <span className={x.status === 'Active' ? 'badge badge-green' : 'badge badge-red'}>{x.status}</span>
-                        <div className="relative">
-                          <button
-                            onClick={(e) => { e.stopPropagation(); setDeleteId(x.id); }}
-                            className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
+                      <button onClick={(e) => { e.stopPropagation(); setDeleteId(x.id); }} className="rounded p-1 text-slate-300 hover:bg-red-50 hover:text-red-600" title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>
-                    
-                    <div className="grid grid-cols-1 gap-y-1.5 text-[11px] mb-3">
-                      <div className="flex items-center gap-1.5 text-slate-600">
-                        <Mail className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" /> <span className="truncate">{x.email || '—'}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-slate-600">
-                        <Phone className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" /> <span className="truncate">{x.phone || '—'}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-slate-600">
-                        <span className="text-slate-400 flex-shrink-0">Loc:</span> <span className="truncate">{[x.city, x.state, x.country].filter(Boolean).join(', ') || '—'}</span>
-                      </div>
+                    <div className="space-y-1 border-t border-slate-100 bg-[#f7f9fc] px-4 py-2 text-[11px] text-slate-600">
+                      <div className="flex items-center gap-1.5"><Mail className="h-3 w-3 shrink-0 text-slate-400" /><span className="truncate">{x.email || '—'}</span></div>
+                      <div className="flex items-center gap-1.5"><Phone className="h-3 w-3 shrink-0 text-slate-400" /><span className="truncate">{x.phone || '—'}</span></div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 px-4 py-1.5 text-[10px] text-slate-500">
+                      <span className="truncate"><b className="font-semibold text-slate-600">Sales:</b> {x.salesPerson || '—'}</span>
+                      <span className={`shrink-0 font-bold ${active ? 'text-[#0e8a85]' : 'text-red-500'}`}>{x.status}</span>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between px-3 py-2.5 bg-slate-50/80 group-hover:bg-slate-100/50 transition-colors rounded-b-2xl mt-auto border-t border-slate-100 text-[10px]">
-                    <div className="text-slate-500 truncate mr-2"><span className="font-medium">Sales:</span> {x.salesPerson || '—'}</div>
-                    <div className="text-slate-400 flex-shrink-0">{formatDate(x.createdAt)}</div>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
           {viewMode === 'rows' && (
-            <div className="card overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200">
-                      <th className="table-header">Client Name</th>
-                      <th className="table-header">Contact Info</th>
-                      <th className="table-header">Location</th>
-                      <th className="table-header">Sales Person</th>
-                      <th className="table-header">Status</th>
-                      <th className="table-header">Created</th>
-                      <th className="table-header text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filtered.map(x => (
-                      <tr key={x.id} className="table-row hover:bg-primary-50/30 cursor-pointer" onClick={() => setViewing(x)}>
-                        <td className="table-cell">
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-primary-100 text-primary-700 font-bold text-xs flex items-center justify-center flex-shrink-0">
-                              {x.name?.charAt(0)?.toUpperCase() || 'C'}
-                            </div>
-                            <div>
-                              <div className="font-medium text-slate-900">{x.name}</div>
-                              {x.familyMembers?.length > 0 && (
-                                <div className="text-xs text-slate-400">{x.familyMembers.length} family member{x.familyMembers.length > 1 ? 's' : ''}</div>
-                              )}
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+              <table className="w-full min-w-[820px] border-collapse text-left">
+                <thead>
+                  <tr className="bg-[#eef3f9] text-[10px] font-bold uppercase tracking-wider text-[#475b7a]">
+                    <th className="px-4 py-2.5">Client</th><th className="px-3 py-2.5">Contact</th><th className="px-3 py-2.5">Location</th><th className="px-3 py-2.5">Sales person</th><th className="px-3 py-2.5">Status</th><th className="px-3 py-2.5">Created</th><th className="px-3 py-2.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((x, i) => {
+                    const active = x.status === 'Active';
+                    return (
+                      <tr key={x.id} onClick={() => setViewing(x)} className={`hv-row cursor-pointer border-t border-slate-100 hover:bg-[#e9f6f5] ${i % 2 ? 'bg-[#f9fbfd]' : 'bg-white'}`}>
+                        <td className="relative px-4 py-2">
+                          <span className={`absolute inset-y-0 left-0 w-1 ${active ? 'bg-[#0e8a85]' : 'bg-red-400'}`} />
+                          <div className="flex items-center gap-2.5">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#173567] to-[#0e8a85] text-xs font-bold text-white">{x.name?.charAt(0)?.toUpperCase() || 'C'}</div>
+                            <div className="min-w-0">
+                              <div className="truncate text-xs font-bold text-[#13234f]">{x.name}</div>
+                              {x.familyMembers?.length > 0 && <div className="text-[10px] text-slate-400">{x.familyMembers.length} family member{x.familyMembers.length > 1 ? 's' : ''}</div>}
                             </div>
                           </div>
                         </td>
-                        <td className="table-cell">
-                          <div className="space-y-0.5">
-                            <div className="flex items-center gap-1 text-xs text-slate-600">
-                              <Mail className="w-3 h-3 text-slate-400" />{x.email || '—'}
-                            </div>
-                            <div className="flex items-center gap-1 text-xs text-slate-600">
-                              <Phone className="w-3 h-3 text-slate-400" />{x.phone || '—'}
-                            </div>
-                          </div>
-                        </td>
-                        <td className="table-cell text-slate-500">
-                          {[x.city, x.state, x.country].filter(Boolean).join(', ') || '—'}
-                        </td>
-                        <td className="table-cell text-slate-600">{x.salesPerson || '—'}</td>
-                        <td className="table-cell">
-                          <span className={x.status === 'Active' ? 'badge badge-green' : 'badge badge-red'}>
-                            {x.status}
-                          </span>
-                        </td>
-                        <td className="table-cell text-slate-400">
-                          {formatDate(x.createdAt)}
-                        </td>
-                        <td className="table-cell">
+                        <td className="px-3 py-2"><div className="max-w-[200px] truncate text-xs text-slate-700">{x.email || '—'}</div><div className="text-[10px] text-slate-500">{x.phone || '—'}</div></td>
+                        <td className="px-3 py-2 text-xs text-slate-600">{[x.city, x.state, x.country].filter(Boolean).join(', ') || '—'}</td>
+                        <td className="px-3 py-2 text-xs text-slate-600">{x.salesPerson || '—'}</td>
+                        <td className="px-3 py-2"><span className={x.status === 'Active' ? 'badge badge-green' : 'badge badge-red'}>{x.status}</span></td>
+                        <td className="px-3 py-2 text-xs text-slate-400">{formatDate(x.createdAt)}</td>
+                        <td className="px-3 py-2">
                           <div className="flex items-center justify-end gap-1">
-                            <button
-                              onClick={(e) => { e.stopPropagation(); open(x); }}
-                              className="p-1.5 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
-                              title="Edit"
-                            >
-                              <Edit className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={(e) => { e.stopPropagation(); setDeleteId(x.id); }}
-                              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                              title="Delete"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            <button onClick={(e) => { e.stopPropagation(); open(x); }} className="rounded-md p-1.5 text-slate-400 hover:bg-[#eef3f9] hover:text-[#173567]" title="Edit"><Edit className="h-3.5 w-3.5" /></button>
+                            <button onClick={(e) => { e.stopPropagation(); setDeleteId(x.id); }} className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600" title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
                           </div>
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </>

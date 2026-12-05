@@ -130,7 +130,7 @@ export default function Queries() {
       <th
         onClick={() => handleSort(column)}
         aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
-        className={`group cursor-pointer select-none whitespace-nowrap px-3 py-3 text-left text-[10px] font-extrabold uppercase tracking-[0.09em] ${active ? 'text-[#5eead4]' : 'text-white/80 hover:bg-white/10 hover:text-white'} ${className}`}
+        className={`group cursor-pointer select-none whitespace-nowrap px-2 py-2.5 text-left text-[10px] font-extrabold uppercase tracking-[0.09em] ${active ? 'text-[#0e8a85]' : 'text-[#475b7a] hover:bg-white/60 hover:text-white'} ${className}`}
       >
         <span className="inline-flex items-center gap-1">
           {children}
@@ -143,142 +143,93 @@ export default function Queries() {
   const activeFilters = (statusFilter !== 'All' ? 1 : 0) + (priorityFilter !== 'All' ? 1 : 0) + (search.trim() ? 1 : 0);
 
   return (
-    <div className="qlist space-y-4 p-6">
-      <style>{`
-        @keyframes ql-rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
-        .qlist .ql-in { animation: ql-rise .45s cubic-bezier(.2,.7,.2,1) both }
-        .qlist tbody tr.ql-row { animation: ql-rise .35s cubic-bezier(.2,.7,.2,1) both }
-        .qlist tbody tr.ql-row:hover { background: linear-gradient(90deg, rgba(14,138,133,.07), rgba(14,138,133,.015)) }
-        @media (prefers-reduced-motion: reduce) { .qlist .ql-in, .qlist tbody tr.ql-row { animation: none } }
-      `}</style>
-
-      {/* Header */}
-      <div className="ql-in flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#0e8a85]/25 bg-[#0e8a85]/10 text-[#0e8a85]"><Search className="h-5 w-5" /></div>
-            <div className="min-w-0">
-              <h1 className="text-[22px] font-extrabold leading-tight tracking-tight text-[#13234f]">Queries</h1>
-              <p className="mt-0.5 text-xs text-slate-400 sm:text-[13px]"><b className="font-extrabold text-[#0e8a85]">{totalCount}</b> travel enquiries &amp; leads in your pipeline</p>
-            </div>
-          </div>
-          <button type="button" title="Filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(o => !o)} className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border shadow-sm sm:hidden ${filtersOpen ? 'border-[#0e8a85]/40 bg-[#0e8a85]/10 text-[#0e8a85]' : 'border-slate-200 bg-white text-slate-600'}`}>
-            <SlidersHorizontal className="h-4 w-4" />
-            {activeFilters > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#0e8a85]" />}
-          </button>
+    <div className="qlist space-y-3 p-3 sm:p-5">
+      {/* Top bar */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="mr-auto min-w-0">
+          <h1 className="text-[19px] font-extrabold leading-tight tracking-tight text-[#13234f]">Queries</h1>
+          <p className="text-[12px] font-medium text-slate-500"><b className="text-[#0e8a85]">{totalCount}</b> enquiries in pipeline</p>
         </div>
-
-        <div className="flex max-w-4xl flex-1 flex-col items-center gap-2 sm:flex-row xl:ml-auto">
-          <div className="relative w-full flex-1">
-            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search by Query ID, agent, destination…"
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-[12.5px] font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#0e8a85] focus:ring-4 focus:ring-[#0e8a85]/10"
-            />
-            {search && <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
-          </div>
-          <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Status filter" className={`${filtersOpen ? 'block' : 'hidden'} h-10 w-full flex-shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-[12.5px] font-bold text-[#13234f] shadow-sm outline-none focus:border-[#0e8a85] sm:block sm:w-32`}>
-            {STATUSES.map(s => <option key={s} value={s}>{s === 'All' ? 'All status' : s}</option>)}
-          </select>
-          <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)} aria-label="Priority filter" className={`${filtersOpen ? 'block' : 'hidden'} h-10 w-full flex-shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-[12.5px] font-bold text-[#13234f] shadow-sm outline-none focus:border-[#0e8a85] sm:block sm:w-32`}>
-            {PRIORITIES.map(p => <option key={p} value={p}>{p === 'All' ? 'All priority' : p}</option>)}
-          </select>
-          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
-            <button type="button" onClick={exportQueries} disabled={exporting} className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-[12.5px] font-bold text-slate-600 shadow-sm transition hover:border-[#0e8a85]/40 hover:text-[#0e8a85] disabled:opacity-60 sm:w-auto"><Download className="h-3.5 w-3.5" /> {exporting ? 'Exporting…' : 'Export'}</button>
-            <button onClick={() => navigate('/app/queries/new')} className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-[12.5px] font-bold text-white shadow-lg shadow-[#0e8a85]/30 transition hover:-translate-y-0.5 sm:w-auto" style={{ background: 'linear-gradient(135deg,#0e8a85,#13234f)' }}>
-              <Plus className="h-4 w-4" /> New Query
-            </button>
-          </div>
+        <div className="relative min-w-[190px] flex-1 sm:w-72 sm:flex-none">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search ID, agent, destination…" className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#0e8a85] focus:ring-2 focus:ring-[#0e8a85]/20" />
+          {search && <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
         </div>
+        <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)} aria-label="Priority filter" className="h-9 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 outline-none focus:border-[#0e8a85]">
+          {PRIORITIES.map(p => <option key={p} value={p}>{p === 'All' ? 'All priority' : p}</option>)}
+        </select>
+        <button type="button" onClick={exportQueries} disabled={exporting} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85] disabled:opacity-60"><Download className="h-3.5 w-3.5" />{exporting ? 'Exporting…' : 'Export'}</button>
+        <button onClick={() => navigate('/app/queries/new')} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#173567] to-[#0e8a85] px-4 text-xs font-extrabold text-white shadow-sm hover:opacity-95"><Plus className="h-4 w-4" /> New query</button>
       </div>
 
-      {/* Stat cards */}
-      <StatCards
-        cards={statCards}
-        active={statusFilter === 'All' ? 'Total' : statusFilter}
-        onSelect={(c) => setStatusFilter(c.label === 'Total' ? 'All' : c.label)}
-        cols="grid-cols-2 md:grid-cols-3 xl:grid-cols-6"
-      />
+      {/* Pipeline tabs */}
+      <div className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 [scrollbar-width:none]">
+        {statCards.map((c) => {
+          const key = c.label === 'Total' ? 'All' : c.label;
+          const on = (statusFilter === 'All' ? 'All' : statusFilter) === key;
+          const bar = (STATUS_UI[key] || {}).bar || '#13234f';
+          return (
+            <button key={c.label} type="button" onClick={() => setStatusFilter(key)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${on ? 'bg-[#13234f] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
+              {key !== 'All' && <i className="h-2 w-2 rounded-full" style={{ background: bar }} />}
+              {c.label === 'Total' ? 'All' : c.label}
+              <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${on ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{c.count}</span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* Table */}
-      <div className="ql-in overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(19,35,79,.04),0_14px_32px_-22px_rgba(19,35,79,.28)]" style={{ animationDelay: '120ms' }}>
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-[#173567]">
+          <table className="w-full min-w-[980px]">
+            <thead className="border-b border-slate-200 bg-[#eef3f9]">
               <tr>
-                <SortTh column="id" className="pl-5">Query ID</SortTh>
-                <SortTh column="queryDate">Query Date</SortTh>
-                <SortTh column="travelDate">Travel Date</SortTh>
-                <SortTh column="agentName">Agent</SortTh>
-                <SortTh column="contactPerson">Client</SortTh>
+                <SortTh column="id" className="pl-4">Query</SortTh>
+                <SortTh column="contactPerson">Client · Agent</SortTh>
                 <SortTh column="destination">Destination</SortTh>
+                <SortTh column="travelDate">Travel</SortTh>
                 <SortTh column="adults">Pax</SortTh>
                 <SortTh column="priority">Priority</SortTh>
                 <SortTh column="status">Status</SortTh>
                 <SortTh column="followUpDate">Follow-up</SortTh>
-                <th className="whitespace-nowrap px-3 py-3 text-right text-[10px] font-extrabold uppercase tracking-[0.09em] text-white/80">Actions</th>
+                <th className="whitespace-nowrap px-2 py-2.5 text-right text-[10px] font-extrabold uppercase tracking-[0.09em] text-[#475b7a]"> </th>
               </tr>
             </thead>
-            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-slate-100">
-              {queries.map((q, idx) => {
+            <tbody className="divide-y divide-slate-100">
+              {queries.map((q) => {
                 const st = STATUS_UI[q.status] || STATUS_UI.Lost;
                 const pr = PRIORITY_UI[q.priority] || PRIORITY_UI.Normal;
                 const fu = followUpState(q);
-                const dests = String(q.destination || '').split(',').map((d) => d.trim()).filter(Boolean);
                 return (
-                  <tr key={q.id} className="ql-row group cursor-pointer transition-colors" style={{ animationDelay: `${Math.min(idx, 14) * 22}ms` }} onClick={() => setViewQuery(q)}>
-                    <td className="whitespace-nowrap py-2.5 pl-5 pr-3">
+                  <tr key={q.id} className="hv-row group cursor-pointer odd:bg-white even:bg-slate-50/50 hover:bg-[#e9f6f5]" onClick={() => setViewQuery(q)}>
+                    <td className="whitespace-nowrap py-1.5 pl-4 pr-2">
                       <div className="flex items-center gap-1.5">
-                        <button onClick={(e) => { e.stopPropagation(); navigate(`/app/queries/${q.id}`); }} className="rounded-md bg-[#0e8a85]/8 px-1.5 py-0.5 font-mono text-[11.5px] font-bold text-[#0e8a85] transition hover:bg-[#0e8a85]/15" style={{ background: 'rgba(14,138,133,.08)' }}>
-                          {q.id}
-                        </button>
-                        {isRecordNew(q.createdAt || q.queryDate) && (
-                          <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-emerald-700">New</span>
-                        )}
+                        <span className="h-6 w-1 rounded-full" style={{ background: st.bar }} />
+                        <div>
+                          <button onClick={(e) => { e.stopPropagation(); navigate(`/app/queries/${q.id}`); }} className="font-mono text-[11.5px] font-bold text-[#0e8a85] hover:underline">{q.id}</button>
+                          <div className="text-[10px] text-slate-400">{formatDate(q.queryDate)}{isRecordNew(q.createdAt || q.queryDate) && <span className="ml-1 rounded bg-emerald-100 px-1 text-[8.5px] font-extrabold uppercase text-emerald-700">New</span>}</div>
+                        </div>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-xs font-medium text-slate-500">{formatDate(q.queryDate)}</td>
-                    <td className="whitespace-nowrap px-3 py-2.5">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#13234f]"><Plane className="h-3 w-3 text-[#0e8a85]" />{formatDate(q.travelDate)}</span>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5">
+                    <td className="px-2 py-1.5">
                       <div className="flex items-center gap-2">
-                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[9px] font-extrabold text-white" style={{ background: toneOf(q.agentName) }}>{initialsOf(q.agentName)}</span>
-                        <span className="text-[12.5px] font-bold text-[#13234f]">{q.agentName || '—'}</span>
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-extrabold text-white" style={{ background: toneOf(q.agentName) }}>{initialsOf(q.agentName)}</span>
+                        <div className="min-w-0"><div className="truncate text-[12.5px] font-extrabold text-[#13234f]">{q.contactPerson || '—'}</div><div className="truncate text-[10.5px] text-slate-500">{q.agentName || '—'}</div></div>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-[12.5px] text-slate-600">{q.contactPerson || '—'}</td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex flex-wrap gap-1">
-                        {dests.length ? dests.map((d) => (
-                          <span key={d} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-50 px-2 py-0.5 text-[11.5px] font-semibold text-slate-600 ring-1 ring-slate-200"><MapPin className="h-2.5 w-2.5 text-[#0e8a85]" />{d}</span>
-                        )) : <span className="text-xs text-slate-300">—</span>}
-                      </div>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5">
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-100">
-                        <Users className="h-3 w-3 text-slate-400" />
-                        <b className="text-[#13234f]">{q.adults || 0}</b>A <b className="text-[#13234f]">{q.children || 0}</b>C
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${pr.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${pr.dot}`} />{q.priority || 'Normal'}</span>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${st.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />{q.status}</span>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5">
+                    <td className="max-w-[200px] truncate px-2 py-1.5 text-xs font-semibold text-slate-600" title={q.destination}>{q.destination || '—'}</td>
+                    <td className="whitespace-nowrap px-2 py-1.5 text-xs font-semibold text-[#13234f]">{formatDate(q.travelDate)}</td>
+                    <td className="whitespace-nowrap px-2 py-1.5 text-xs font-semibold text-slate-600"><b className="text-[#13234f]">{q.adults || 0}</b>A <b className="text-[#13234f]">{q.children || 0}</b>C</td>
+                    <td className="whitespace-nowrap px-2 py-1.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${pr.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${pr.dot}`} />{q.priority || 'Normal'}</span></td>
+                    <td className="whitespace-nowrap px-2 py-1.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${st.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />{q.status}</span></td>
+                    <td className="whitespace-nowrap px-2 py-1.5">
                       <span className={`inline-flex items-center gap-1 text-xs font-semibold ${fu === 'overdue' ? 'text-rose-600' : fu === 'today' ? 'text-amber-600' : 'text-slate-500'}`}>
-                        {fu === 'overdue' && <i className="h-1.5 w-1.5 rounded-full bg-rose-500" />}
-                        {fu === 'today' && <i className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />}
                         {formatDate(q.followUpDate)}
                         {fu === 'overdue' && <span className="rounded bg-rose-50 px-1 text-[9px] font-extrabold uppercase">Due</span>}
                         {fu === 'today' && <span className="rounded bg-amber-50 px-1 text-[9px] font-extrabold uppercase">Today</span>}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-2 py-1.5">
                       <div className="relative flex items-center justify-end gap-0.5">
                         <button onClick={(e) => { e.stopPropagation(); setViewQuery(q); }} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-[#0e8a85]/10 hover:text-[#0e8a85]" title="View">
                           <Eye className="h-3.5 w-3.5" />
@@ -340,11 +291,9 @@ export default function Queries() {
                 );
               })}
               {!loading && queries.length === 0 && (
-                <tr><td colSpan="11" className="py-14 text-center">
-                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-400"><Search className="h-5 w-5" /></span>
-                  <div className="mt-3 text-sm font-semibold text-slate-500">No queries found</div>
+                <tr><td colSpan="9" className="py-12 text-center">
+                  <div className="text-sm font-extrabold text-[#13234f]">No queries found</div>
                   <p className="mt-0.5 text-xs text-slate-400">Try changing the filters, or start a new enquiry.</p>
-                  <button onClick={() => navigate('/app/queries/new')} className="mx-auto mt-4 inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-bold text-white shadow-lg shadow-[#0e8a85]/30" style={{ background: 'linear-gradient(135deg,#0e8a85,#13234f)' }}><Plus className="h-4 w-4" /> Create first query</button>
                 </td></tr>
               )}
             </tbody>

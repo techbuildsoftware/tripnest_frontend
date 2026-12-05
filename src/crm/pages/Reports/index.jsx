@@ -225,25 +225,19 @@ export default function Reports() {
             ))}
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-2.5 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {filteredCards.map((card) => {
-            const Icon = card.icon; const c = hexOf(card);
+            const Icon = card.icon;
             return (
               <button type="button" key={card.title} onClick={() => card.path && navigate(card.path)}
-                style={{ background: `${c}0d`, borderColor: `${c}30` }}
-                className="group flex flex-col rounded-xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                <div className="flex items-start gap-2.5">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-transform duration-300 group-hover:scale-105" style={{ background: `${c}24`, color: c }}><Icon size={17} strokeWidth={2.2} /></span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-[13px] font-extrabold text-slate-800">{card.title}</h3>
-                    <span className="mt-0.5 inline-block rounded-md px-1.5 py-px text-[9px] font-bold uppercase tracking-wide" style={{ background: `${c}1c`, color: c }}>{card.badge}</span>
-                  </div>
+                className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-slate-200 bg-white py-2.5 pl-4 pr-3 text-left transition hover:border-[#0e8a85]/50 hover:bg-[#f2f9f9] hover:shadow-sm">
+                <span className="absolute inset-y-0 left-0 w-1 bg-[#173567] transition-colors group-hover:bg-[#0e8a85]" />
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#eef3f9] text-[#173567] transition group-hover:bg-[#0e8a85] group-hover:text-white"><Icon size={16} strokeWidth={2.2} /></span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-[12.5px] font-extrabold text-[#13234f]">{card.title}</h3>
+                  <p className="line-clamp-2 text-[10.5px] leading-snug text-slate-500">{card.description}</p>
                 </div>
-                <p className="mt-2 line-clamp-2 min-h-[30px] text-[11px] leading-snug text-slate-500">{card.description}</p>
-                <div className="mt-2 flex items-center justify-between border-t pt-2" style={{ borderColor: `${c}22` }}>
-                  <span className="text-[11px] font-bold" style={{ color: c }}>Generate report</span>
-                  <ArrowRight size={13} style={{ color: c }} className="transition-transform duration-300 group-hover:translate-x-1" />
-                </div>
+                <ArrowRight size={13} className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#0e8a85]" />
               </button>
             );
           })}
@@ -261,7 +255,7 @@ export default function Reports() {
         </header>
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-[#173567] text-white">
+            <thead className="bg-[#eef3f9] text-[#475b7a]">
               <tr>
                 {['#', 'Agent', 'Bookings', 'Revenue', 'Profit', 'Margin %'].map(h => (
                   <th key={h} className={`whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wider ${h === 'Bookings' ? 'text-center' : ['Revenue', 'Profit', 'Margin %'].includes(h) ? 'text-right' : 'text-left'} ${h === '#' ? 'w-12' : ''}`}>{h}</th>

@@ -46,80 +46,23 @@ const variantImage = (variant = {}) => (variant.images || []).find((image) => im
 
 const SECTION_THEMES = [
   {
-    name: 'blue',
-    cardBorder: 'border-blue-200',
-    cardBg: 'bg-gradient-to-b from-blue-50/30 via-white to-blue-50/15',
-    headerBg: 'bg-gradient-to-r from-blue-100/70 via-blue-50/40 to-white',
-    pinColor: 'text-blue-600 fill-blue-600',
-    badgeBg: 'bg-blue-100 text-blue-700 border border-blue-200/60',
-    planeColor: 'text-blue-300',
-    dayButtonBg: 'bg-blue-100 hover:bg-blue-200 text-blue-700 border border-blue-200/60',
-    daysContainerBg: 'bg-blue-50/25',
-    timelineLine: 'bg-blue-300',
-    timelineDot: 'bg-blue-600 ring-4 ring-blue-100',
-    dayBadge: 'bg-blue-600 text-white shadow-2xs',
-    collapsedDayBg: 'bg-white hover:bg-blue-50/40 border-blue-200/80 hover:border-blue-300 shadow-2xs hover:shadow-xs',
-    expandedDayBg: 'bg-white border-blue-300 border-l-4 border-l-blue-600 ring-2 ring-blue-500/40 shadow-md',
-    expandedHeaderBg: 'bg-gradient-to-r from-blue-100/90 via-blue-50/50 to-white border-b border-blue-200',
-    activeBadgeBg: 'bg-blue-600 text-white',
-    serviceBadge: 'bg-blue-50 text-blue-700 border border-blue-200/60 hover:bg-blue-100',
-  },
-  {
-    name: 'emerald',
-    cardBorder: 'border-emerald-200',
-    cardBg: 'bg-gradient-to-b from-emerald-50/30 via-white to-emerald-50/15',
-    headerBg: 'bg-gradient-to-r from-emerald-100/70 via-emerald-50/40 to-white',
-    pinColor: 'text-emerald-600 fill-emerald-600',
-    badgeBg: 'bg-emerald-100 text-emerald-800 border border-emerald-200/60',
-    planeColor: 'text-emerald-300',
-    dayButtonBg: 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-200/60',
-    daysContainerBg: 'bg-emerald-50/25',
-    timelineLine: 'bg-emerald-300',
-    timelineDot: 'bg-emerald-600 ring-4 ring-emerald-100',
-    dayBadge: 'bg-emerald-600 text-white shadow-2xs',
-    collapsedDayBg: 'bg-white hover:bg-emerald-50/40 border-emerald-200/80 hover:border-emerald-300 shadow-2xs hover:shadow-xs',
-    expandedDayBg: 'bg-white border-emerald-300 border-l-4 border-l-emerald-600 ring-2 ring-emerald-500/40 shadow-md',
-    expandedHeaderBg: 'bg-gradient-to-r from-emerald-100/90 via-emerald-50/50 to-white border-b border-emerald-200',
-    activeBadgeBg: 'bg-emerald-600 text-white',
-    serviceBadge: 'bg-emerald-50 text-emerald-700 border border-emerald-200/60 hover:bg-emerald-100',
-  },
-  {
-    name: 'violet',
-    cardBorder: 'border-violet-200',
-    cardBg: 'bg-gradient-to-b from-violet-50/30 via-white to-violet-50/15',
-    headerBg: 'bg-gradient-to-r from-violet-100/70 via-violet-50/40 to-white',
-    pinColor: 'text-violet-600 fill-violet-600',
-    badgeBg: 'bg-violet-100 text-violet-800 border border-violet-200/60',
-    planeColor: 'text-violet-300',
-    dayButtonBg: 'bg-violet-100 hover:bg-violet-200 text-violet-800 border border-violet-200/60',
-    daysContainerBg: 'bg-violet-50/25',
-    timelineLine: 'bg-violet-300',
-    timelineDot: 'bg-violet-600 ring-4 ring-violet-100',
-    dayBadge: 'bg-violet-600 text-white shadow-2xs',
-    collapsedDayBg: 'bg-white hover:bg-violet-50/40 border-violet-200/80 hover:border-violet-300 shadow-2xs hover:shadow-xs',
-    expandedDayBg: 'bg-white border-violet-300 border-l-4 border-l-violet-600 ring-2 ring-violet-500/40 shadow-md',
-    expandedHeaderBg: 'bg-gradient-to-r from-violet-100/90 via-violet-50/50 to-white border-b border-violet-200',
-    activeBadgeBg: 'bg-violet-600 text-white',
-    serviceBadge: 'bg-violet-50 text-violet-700 border border-violet-200/60 hover:bg-violet-100',
-  },
-  {
-    name: 'amber',
-    cardBorder: 'border-amber-200',
-    cardBg: 'bg-gradient-to-b from-amber-50/30 via-white to-amber-50/15',
-    headerBg: 'bg-gradient-to-r from-amber-100/70 via-amber-50/40 to-white',
-    pinColor: 'text-amber-600 fill-amber-600',
-    badgeBg: 'bg-amber-100 text-amber-800 border border-amber-200/60',
-    planeColor: 'text-amber-300',
-    dayButtonBg: 'bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200/60',
-    daysContainerBg: 'bg-amber-50/25',
-    timelineLine: 'bg-amber-300',
-    timelineDot: 'bg-amber-600 ring-4 ring-amber-100',
-    dayBadge: 'bg-amber-600 text-white shadow-2xs',
-    collapsedDayBg: 'bg-white hover:bg-amber-50/40 border-amber-200/80 hover:border-amber-300 shadow-2xs hover:shadow-xs',
-    expandedDayBg: 'bg-white border-amber-300 border-l-4 border-l-amber-600 ring-2 ring-amber-500/40 shadow-md',
-    expandedHeaderBg: 'bg-gradient-to-r from-amber-100/90 via-amber-50/50 to-white border-b border-amber-200',
-    activeBadgeBg: 'bg-amber-600 text-white',
-    serviceBadge: 'bg-amber-50 text-amber-700 border border-amber-200/60 hover:bg-amber-100',
+    name: 'brand',
+    cardBorder: 'border-slate-200',
+    cardBg: 'bg-white',
+    headerBg: 'bg-white',
+    pinColor: 'text-[#0e8a85]',
+    badgeBg: 'bg-[#0e8a85]/10 text-[#0e8a85] ring-1 ring-[#0e8a85]/20',
+    planeColor: 'text-slate-300',
+    dayButtonBg: 'bg-white hover:bg-slate-50 text-[#13234f] border border-slate-200',
+    daysContainerBg: 'bg-[#f8fafc]',
+    timelineLine: 'bg-slate-200',
+    timelineDot: 'bg-[#0e8a85] ring-4 ring-[#0e8a85]/15',
+    dayBadge: 'bg-[#13234f] text-white',
+    collapsedDayBg: 'bg-white border-slate-200 hover:border-[#0e8a85]/50 hover:shadow-sm',
+    expandedDayBg: 'bg-white border-[#0e8a85]/40 ring-2 ring-[#0e8a85]/15 shadow-md',
+    expandedHeaderBg: 'bg-gradient-to-r from-[#0e8a85]/10 via-[#0e8a85]/[.04] to-white border-b border-[#0e8a85]/15',
+    activeBadgeBg: 'bg-[#0e8a85] text-white',
+    serviceBadge: 'bg-slate-100 text-[#13234f] hover:bg-slate-200',
   },
 ];
 
@@ -182,6 +125,17 @@ const formatDayDate = (value) => {
 };
 
 const fmt = (n) => (n ? `฿${Number(n).toLocaleString()}` : '฿0');
+
+const shortDay = (value) => {
+  const m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return { wk: '', dm: '' };
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  if (Number.isNaN(dt.getTime())) return { wk: '', dm: '' };
+  return {
+    wk: new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }).format(dt),
+    dm: new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(dt),
+  };
+};
 const shiftDate = (date, amount) => {
   const value = new Date(`${date}T00:00:00`);
   value.setDate(value.getDate() + amount);
@@ -320,7 +274,7 @@ function ServiceCard({ service, onEdit, onDelete, onDuplicate, viewMode, canDupl
   const { icon: Icon, iconBg, iconColor } = serviceIcon(service.type);
 
   return (
-    <div {...cardProps} className={`bg-white border border-slate-200/90 rounded-lg p-2 sm:p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2.5 group hover:border-slate-300 hover:shadow-2xs transition-all duration-150 ${dragClass}`}>
+    <div {...cardProps} className={`bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 group hover:border-[#0e8a85]/40 hover:shadow-sm transition-all duration-150 ${dragClass}`}>
       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
         {/* Grip handle */}
         {draggable && <button type="button" {...dragProps} title="Drag to change service sequence" aria-label="Drag to change service sequence" className="cursor-grab touch-none rounded p-1 text-slate-300 transition-colors hover:bg-blue-50 hover:text-blue-600 active:cursor-grabbing shrink-0">
@@ -328,13 +282,13 @@ function ServiceCard({ service, onEdit, onDelete, onDuplicate, viewMode, canDupl
         </button>}
 
         {/* Icon */}
-        <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 ${iconBg || 'bg-slate-100'} ${iconColor || 'text-slate-600'}`}>
+        <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg || 'bg-slate-100'} ${iconColor || 'text-slate-600'}`}>
           <Icon className="w-4 h-4" />
         </div>
 
         {/* Info */}
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-bold text-slate-900 line-clamp-2 sm:line-clamp-none sm:truncate">
+          <div className="text-[13px] font-extrabold text-[#13234f] line-clamp-2 sm:line-clamp-none sm:truncate">
             {service.name}
           </div>
           <div className="text-[11px] text-slate-500 font-medium mt-0.5 line-clamp-2 sm:line-clamp-none sm:truncate">
@@ -378,7 +332,7 @@ function ServiceCard({ service, onEdit, onDelete, onDuplicate, viewMode, canDupl
                 <div className="text-[10px] text-slate-500 font-medium">
                   Cost: {fmt(service.totalSupplierCost ?? service.supplierCost)}
                 </div>
-                <div className="text-xs font-bold text-slate-900 leading-tight">
+                <div className="text-[13px] font-extrabold text-[#0e8a85] leading-tight">
                   Sell: {fmt(service.totalSellingPrice ?? service.sellingPrice)}
                 </div>
                 {service.markup !== undefined && service.markup !== null && (
@@ -503,233 +457,115 @@ function DayCard({
       .filter(Boolean)
       .join(' · ');
 
+  const dayTotal = visibleServices.reduce((n, sv) => n + (sv.linkedStay ? 0 : Number(sv.totalSellingPrice ?? sv.sellingPrice ?? 0)), 0);
+  const fieldCls = 'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-[#0e8a85] focus:outline-none focus:ring-2 focus:ring-[#0e8a85]/20';
+
   return (
-    <div
-      className={`rounded-xl border transition-all duration-200 ${
-        isExpanded
-          ? theme?.expandedDayBg || 'bg-white border-blue-400 border-l-4 border-l-blue-600 ring-2 ring-blue-500/40 shadow-md'
-          : theme?.collapsedDayBg || 'bg-white hover:bg-blue-50/40 border-slate-200/90 hover:border-blue-300 shadow-2xs hover:shadow-xs'
-      }`}
-    >
-      {/* Day header */}
-      <div
-        className={`flex items-center justify-between gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-2 cursor-pointer select-none transition-colors ${
-          isExpanded
-            ? theme?.expandedHeaderBg || 'bg-gradient-to-r from-blue-100/90 via-blue-50/50 to-white border-b border-blue-200'
-            : ''
-        }`}
-        onClick={onToggle}
-      >
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
-          {/* Day pill badge */}
-          <div
-            className={`${
-              theme?.dayBadge || 'bg-blue-600 text-white'
-            } px-2 sm:px-2.5 py-0.5 rounded-md text-[11px] font-bold shrink-0 shadow-2xs`}
-          >
-            Day {day.day}
-          </div>
-
-          {/* Title and Date */}
-          <div className="min-w-0">
-            <div className="text-xs sm:text-[13px] font-bold text-slate-800 truncate">
-              {day.title || `Day ${day.day}`}
-            </div>
-            <div className="text-[10px] sm:text-[11px] text-slate-500 font-medium flex items-center gap-1 mt-0.5 min-w-0">
-              <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
-              <span className="truncate">{formatDayDate(day.date)}</span>
-            </div>
-          </div>
-
-          {/* Highlight badge when open */}
-          {isExpanded && (
-            <span
-              className={`hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-2xs shrink-0 ${
-                theme?.activeBadgeBg || 'bg-blue-600 text-white'
-              }`}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-              Active Day
-            </span>
-          )}
-
-          {/* Collapsed services summary chips */}
-          {!isExpanded && serviceSummary.length > 0 && (
-            <div className="hidden sm:flex flex-wrap items-center gap-1.5 ml-2">
-              {serviceSummary.slice(0, 4).map((name) => (
-                <span
-                  key={name}
-                  title={name}
-                  className="max-w-[200px] truncate rounded border border-slate-200/90 bg-white/90 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 shadow-2xs"
-                >
-                  {name}
-                </span>
-              ))}
-              {serviceSummary.length > 4 && (
-                <span className="rounded border border-slate-200/90 bg-white/90 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 shadow-2xs">
-                  +{serviceSummary.length - 4} more
-                </span>
-              )}
-            </div>
-          )}
+    <>
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {/* header bar */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-slate-200 bg-[#f8fafc] px-4 py-2.5">
+          <span className="rounded-lg bg-[#13234f] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">Day {day.day}</span>
+          <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-slate-600"><Calendar className="h-3.5 w-3.5 text-slate-400" />{formatDayDate(day.date)}</span>
+          {day.destination && <span className="inline-flex items-center gap-1 rounded-full bg-[#0e8a85]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0e8a85]"><MapPin className="h-3 w-3" />{day.destination}</span>}
+          <span className="ml-auto text-[11.5px] font-semibold text-slate-500">
+            {visibleServices.length} service{visibleServices.length === 1 ? '' : 's'}
+            {viewMode === 'internal' && dayTotal > 0 && <> · <b className="text-[#13234f]">{fmt(dayTotal)}</b></>}
+          </span>
+          <button type="button" onClick={() => onDeleteDay(day.day)} title="Delete this day" className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button>
         </div>
 
-        {/* Right side: services count badge */}
-        <div className="flex shrink-0 items-center gap-2">
-          <div
-            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold flex items-center gap-1 ${
-              theme?.serviceBadge || 'bg-blue-50 text-blue-600'
-            } transition-colors`}
-          >
-            <span>{visibleServices.length}<span className="hidden sm:inline"> services</span></span>
-            <ChevronRight
-              className={`w-3.5 h-3.5 text-current transition-transform duration-200 ${
-                isExpanded ? 'rotate-90' : ''
-              }`}
-            />
-          </div>
+        {/* title + description */}
+        <div className="grid gap-3 p-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Day title</span>
+            <input type="text" value={day.title || ''} onChange={(e) => onUpdateDay({ ...day, title: e.target.value })} placeholder="e.g. Arrival in Phuket" className={fieldCls} />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Description (shown to client)</span>
+            <input type="text" value={day.description || ''} onChange={(e) => onUpdateDay({ ...day, description: e.target.value })} placeholder="Short note about the day" className={fieldCls} />
+          </label>
         </div>
-      </div>
 
-      {/* Expanded body */}
-      {isExpanded && (
-        <div className="p-2 sm:p-3.5 space-y-2 sm:space-y-2.5 bg-slate-50/40">
-          {/* Apply Itinerary Master */}
-          <div className="rounded-lg border border-blue-200/80 bg-blue-50/70 p-2 sm:p-2.5 shadow-2xs">
-            <label className="mb-1 block text-xs font-bold text-slate-800">
-              Apply Itinerary Master
-            </label>
-            <div className="relative">
+        {day.requiresAccommodation && !isCoveredByHotel && (
+          <div className="mx-4 mb-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+            Hotel missing for {day.destination || 'this stay'} — add one hotel stay covering all nights.
+          </div>
+        )}
+
+        {/* services */}
+        <div className="border-t border-slate-100 px-4 pb-3 pt-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-[12px] font-extrabold uppercase tracking-wider text-[#13234f]">Services <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">{visibleServices.length}</span></h3>
+            <div className="relative w-full sm:w-64">
               <select
                 value=""
                 onChange={(event) => event.target.value && onApplyItineraryMaster(day, event.target.value)}
                 disabled={!matchingItineraryMasters.length}
-                className="w-full h-7.5 px-2.5 pr-8 rounded-md border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 cursor-pointer appearance-none shadow-2xs"
+                aria-label="Apply itinerary master"
+                className="h-8 w-full cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white px-2.5 pr-7 text-[11.5px] font-semibold text-slate-600 focus:border-[#0e8a85] focus:outline-none focus:ring-2 focus:ring-[#0e8a85]/20 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <option value="">
-                  {matchingItineraryMasters.length
-                    ? 'Select itinerary master'
-                    : day.destination
-                      ? `No active itinerary masters for ${day.destination}`
-                      : 'No active itinerary masters available'}
+                  {matchingItineraryMasters.length ? 'Apply itinerary master…' : day.destination ? `No masters for ${day.destination}` : 'No itinerary masters'}
                 </option>
                 {matchingItineraryMasters.length > 0 && (
-                  <optgroup label={day.destination ? `${day.destination} itinerary masters` : 'Available itinerary masters'}>
+                  <optgroup label={day.destination ? `${day.destination} masters` : 'Itinerary masters'}>
                     {matchingItineraryMasters.map((master) => (
-                      <option key={master.id} value={master.id}>
-                        {masterLabel(master)}
-                      </option>
+                      <option key={master.id} value={master.id}>{masterLabel(master)}</option>
                     ))}
                   </optgroup>
                 )}
               </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             </div>
-            <p className="hidden sm:block mt-1 text-[10px] text-blue-600 font-medium">
-              Only the selected master is applied. Your manually added services are never replaced.
-            </p>
           </div>
 
-          {/* Title & Description inputs */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <input
-              type="text"
-              value={day.title || ''}
-              onChange={(e) => onUpdateDay({ ...day, title: e.target.value })}
-              placeholder="Day title (e.g., Phuket Arrival)"
-              className="w-full h-7.5 px-2.5 rounded-md border border-slate-200 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 shadow-2xs"
-            />
-            <input
-              type="text"
-              value={day.description || ''}
-              onChange={(e) => onUpdateDay({ ...day, description: e.target.value })}
-              placeholder="Day description..."
-              className="w-full h-7.5 px-2.5 rounded-md border border-slate-200 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 shadow-2xs"
-            />
-          </div>
-
-          {/* Services list */}
-          <div className="space-y-1.5">
-            {visibleServices.map((service) => (
-              <ServiceCard
-                key={`${service.id}-${service.linkedStay ? day.day : 'source'}`}
-                service={service}
-                onEdit={setEditingService}
-                onDelete={() => onDeleteService(day, service)}
-                onDuplicate={duplicateService}
-                viewMode={viewMode}
-                canDuplicate={!service.linkedStay}
-                draggable={!service.linkedStay}
-                dragProps={!service.linkedStay ? serviceDrag.handleProps(service.id) : undefined}
-                cardProps={!service.linkedStay ? serviceDrag.cardProps(service.id) : undefined}
-                dragClass={!service.linkedStay ? serviceDrag.cardClass(service.id) : ''}
-              />
-            ))}
-            {visibleServices.length === 0 && (
-              <div className="py-3 text-center border-2 border-dashed border-slate-200 rounded-lg bg-white">
-                <div className="text-slate-400 text-xs font-medium">No services added</div>
-              </div>
-            )}
-            {day.requiresAccommodation && !isCoveredByHotel && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/90 px-3 py-1.5 text-xs">
-                <span className="text-amber-900 font-medium flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                  Accommodation is still required for {day.destination || 'Phuket'}.
-                </span>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded bg-amber-100/90 text-amber-900 font-semibold text-xs whitespace-nowrap self-start sm:self-auto shadow-2xs">
-                  Add one hotel stay for all covered nights.
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Action buttons row */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-200/80">
-            {SERVICE_TYPES.filter(({ type }) => allowedServiceTypes.includes(type)).map(({ type, icon: Icon }) => {
-              const needsAttention = masterWarnings?.includes(type) || aiWarnings?.includes(type);
-              return (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => {
-                    setAddServiceType(type);
-                    setShowAddService(true);
-                  }}
-                  className={`flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold rounded-full border border-dashed transition-all shadow-2xs ${
-                    needsAttention
-                      ? 'border-red-400 text-red-700 bg-red-50 hover:bg-red-100 hover:border-red-500'
-                      : 'border-blue-300 text-blue-700 bg-white hover:bg-blue-50/80 hover:border-blue-400'
-                  }`}
-                  title={
-                    needsAttention
-                      ? `The AI or selected itinerary master needs a valid ${type.toLowerCase()} setup. Complete it here manually.`
-                      : undefined
-                  }
-                >
-                  <Icon className="w-3 h-3 shrink-0" />
-                  <span>+ {type}</span>
-                  {needsAttention && (
-                    <span
-                      aria-label={`${type} needs attention`}
-                      className="ml-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-red-600 text-[9px] leading-none text-white font-bold"
-                    >
-                      !
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => onDeleteDay(day.day)}
-              className="ml-auto flex items-center gap-1 px-2 py-0.5 text-xs font-semibold text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
-            >
-              <Trash2 className="w-3 h-3 shrink-0" />
-              <span>Delete Day</span>
-            </button>
-          </div>
+          {visibleServices.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-5 text-center text-[12px] font-medium text-slate-500">
+              No services on this day yet. Use <b className="text-[#13234f]">Add service</b> below or apply an itinerary master.
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              {visibleServices.map((service) => (
+                <ServiceCard
+                  key={`${service.id}-${service.linkedStay ? day.day : 'source'}`}
+                  service={service}
+                  onEdit={setEditingService}
+                  onDelete={() => onDeleteService(day, service)}
+                  onDuplicate={duplicateService}
+                  viewMode={viewMode}
+                  canDuplicate={!service.linkedStay}
+                  draggable={!service.linkedStay}
+                  dragProps={!service.linkedStay ? serviceDrag.handleProps(service.id) : undefined}
+                  cardProps={!service.linkedStay ? serviceDrag.cardProps(service.id) : undefined}
+                  dragClass={!service.linkedStay ? serviceDrag.cardClass(service.id) : ''}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      )}
+
+        {/* add service bar */}
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-200 bg-[#f8fafc] px-4 py-2.5">
+          <span className="mr-1 text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Add service</span>
+          {SERVICE_TYPES.filter(({ type }) => allowedServiceTypes.includes(type)).map(({ type, icon: Icon, iconColor }) => {
+            const needsAttention = masterWarnings?.includes(type) || aiWarnings?.includes(type);
+            return (
+              <button
+                key={type}
+                type="button"
+                onClick={() => { setAddServiceType(type); setShowAddService(true); }}
+                title={needsAttention ? `The AI or selected itinerary master needs a valid ${type.toLowerCase()} setup. Complete it here manually.` : `Add ${type}`}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11.5px] font-bold transition ${needsAttention ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-slate-200 bg-white text-slate-700 hover:border-[#0e8a85] hover:text-[#0e8a85]'}`}
+              >
+                <Icon className={`h-3.5 w-3.5 ${needsAttention ? '' : iconColor || ''}`} />{type}
+                {needsAttention && <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-rose-600 text-[9px] font-bold text-white">!</span>}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Service form modal */}
       <Modal
@@ -778,7 +614,7 @@ function DayCard({
           />
         )}
       </Modal>
-    </div>
+    </>
   );
 }
 
@@ -859,6 +695,11 @@ export default function ItineraryBuilder({
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!expandedDay) return;
+    document.getElementById(`itn-chip-${expandedDay}`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [expandedDay]);
 
   const selectExpandedDay = (dayNumber) => {
     setExpandedDay(dayNumber);
@@ -1321,6 +1162,10 @@ export default function ItineraryBuilder({
         `Departure from ${finalSegment.arrivalDestination}. Plan checkout, transfer, sightseeing or other services before departure.`,
     };
   });
+  const activeDay = displayDays.find((d) => d.day === expandedDay) || displayDays[0];
+  const activeIdx = displayDays.findIndex((d) => d.day === activeDay?.day);
+  const prevDay = activeIdx > 0 ? displayDays[activeIdx - 1] : null;
+  const nextDay = activeIdx >= 0 && activeIdx < displayDays.length - 1 ? displayDays[activeIdx + 1] : null;
   const dayGroups = displayDays.reduce((groups, day) => {
     const segmentIndex = Number.isInteger(day.segmentIndex) ? day.segmentIndex : null;
     const key = segmentIndex === null ? 'additional' : `segment-${segmentIndex}`;
@@ -1335,19 +1180,25 @@ export default function ItineraryBuilder({
   }, []);
 
   return (
-    <div className="w-full p-2 sm:p-4 space-y-2.5 sm:space-y-3">
+    <div className="w-full p-3 sm:p-4 space-y-3">
       {/* Top Header */}
       <div className="flex items-center justify-between gap-2 pb-0.5">
-        <h2 className="text-base font-bold text-slate-900 tracking-tight">Day-wise Itinerary</h2>
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-extrabold text-[#13234f] tracking-tight">Day-wise itinerary</h2>
+          <p className="mt-0.5 text-[11.5px] font-medium text-slate-500">
+            {dayGroups.length} {dayGroups.length === 1 ? 'leg' : 'legs'} · {days.length} {days.length === 1 ? 'day' : 'days'} · {days.reduce((n, d) => n + (d.services?.length || 0), 0)} services
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           {lastServiceMove && <button type="button" onClick={undoLastServiceMove} className="border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs px-3 py-1 rounded-lg transition-colors shadow-2xs">Undo last move</button>}
           <button
             type="button"
             onClick={addDay}
-            className="border border-blue-400/90 bg-white hover:bg-blue-50/80 text-blue-600 font-semibold text-xs px-3 py-1 rounded-lg flex items-center gap-1.5 transition-colors shadow-2xs"
+            className="text-white font-bold text-xs px-3.5 h-8 rounded-xl flex items-center gap-1.5 transition hover:-translate-y-0.5 shadow-md shadow-[#0e8a85]/25"
+            style={{ background: 'linear-gradient(135deg,#0e8a85,#13234f)' }}
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add Day</span>
+            <span>Add day</span>
           </button>
         </div>
       </div>
@@ -1375,161 +1226,95 @@ export default function ItineraryBuilder({
           </button>
         </div>
       ) : (
-        <div className="space-y-3.5">
-          {dayGroups.map((group, groupIndex) => {
-            const departure = group.segment?.departureDestination;
-            const arrival = group.segment?.arrivalDestination || group.days[0]?.destination;
-            const label =
-              departure && arrival
-                ? `${departure} → ${arrival}`
-                : group.key === 'additional'
-                ? 'Additional itinerary days'
-                : arrival || 'Itinerary';
-            const theme = SECTION_THEMES[groupIndex % SECTION_THEMES.length];
-            const groupStart = group.segment?.fromDate ? new Date(`${group.segment.fromDate}T00:00:00.000Z`) : null;
-            const groupEnd = group.segment?.toDate ? new Date(`${group.segment.toDate}T00:00:00.000Z`) : null;
-            const groupNights =
-              groupStart && groupEnd && !Number.isNaN(groupStart.valueOf()) && !Number.isNaN(groupEnd.valueOf())
-                ? Math.max(0, Math.round((groupEnd - groupStart) / (24 * 60 * 60 * 1000)))
-                : null;
-            const groupDuration =
-              groupNights === null
-                ? `${group.days.length} ${group.days.length === 1 ? 'Day' : 'Days'}`
-                : `${groupNights} ${groupNights === 1 ? 'Night' : 'Nights'} / ${group.days.length} ${
-                    group.days.length === 1 ? 'Day' : 'Days'
-                  }`;
-            const thumbnailUrl = getDestinationImage(arrival, departure, label);
-
-            return (
-              <section
-                key={group.key}
-                className={`rounded-2xl border ${theme.cardBorder} ${theme.cardBg} shadow-2xs overflow-hidden`}
-              >
-                {/* Destination Header */}
-                <div
-                  className={`px-2.5 py-2 sm:px-3.5 sm:py-2.5 ${theme.headerBg} flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-100/90`}
-                >
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    {/* Destination Thumbnail */}
-                    <img
-                      src={thumbnailUrl}
-                      alt={label}
-                      className="w-12 h-9 sm:w-20 sm:h-12 rounded-lg object-cover shadow-2xs border border-white/80 shrink-0"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <MapPin className={`w-4 h-4 shrink-0 ${theme.pinColor}`} />
-                        <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">
-                          {label}
-                        </h3>
+        <div className="grid items-start gap-4 lg:grid-cols-[250px_minmax(0,1fr)]">
+          {/* ── Outline: legs and days ── */}
+          <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-0">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafc] px-3 py-2.5">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#13234f]">Trip outline</span>
+              <span className="text-[11px] font-semibold text-slate-500">{days.length} days</span>
+            </div>
+            <div className="max-h-[46vh] space-y-3 overflow-y-auto p-2 lg:max-h-[calc(100vh-290px)]">
+              {dayGroups.map((group) => {
+                const departure = group.segment?.departureDestination;
+                const arrival = group.segment?.arrivalDestination || group.days[0]?.destination;
+                const label = departure && arrival && departure !== arrival ? `${departure} → ${arrival}` : arrival || (group.key === 'additional' ? 'Extra days' : 'Itinerary');
+                const gs = group.segment?.fromDate ? new Date(`${group.segment.fromDate}T00:00:00.000Z`) : null;
+                const ge = group.segment?.toDate ? new Date(`${group.segment.toDate}T00:00:00.000Z`) : null;
+                const nights = gs && ge && !Number.isNaN(gs.valueOf()) && !Number.isNaN(ge.valueOf()) ? Math.max(0, Math.round((ge - gs) / 86400000)) : null;
+                return (
+                  <div key={group.key}>
+                    <div className="mb-1 flex items-center gap-2 px-1.5">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0e8a85]" />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-[12px] font-extrabold text-[#13234f]" title={label}>{label}</div>
+                        <div className="text-[10px] font-semibold text-slate-400">{nights !== null ? `${nights} night${nights === 1 ? '' : 's'} · ` : ''}{group.days.length} day{group.days.length === 1 ? '' : 's'}</div>
                       </div>
-                      {group.segment?.fromDate && (
-                        <div className="flex items-center gap-1 text-[11px] text-slate-500 font-medium mt-0.5">
-                          <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
-                          <span>
-                            {formatSegmentDate(group.segment.fromDate)} to {formatSegmentDate(group.segment.toDate)}
-                          </span>
+                      {group.segmentIndex !== null && (
+                        <div className="flex items-center overflow-hidden rounded-md border border-slate-200">
+                          <button type="button" onClick={() => adjustSegmentDays(group.segmentIndex, -1)} disabled={group.days.length <= 1} title="Remove one stay day from this destination" className="grid h-6 w-6 place-items-center text-slate-500 hover:bg-slate-100 disabled:opacity-30"><Minus className="h-3 w-3" /></button>
+                          <button type="button" onClick={() => adjustSegmentDays(group.segmentIndex, 1)} title="Add one stay day to this destination (later destinations shift)" className="grid h-6 w-6 place-items-center border-l border-slate-200 text-slate-500 hover:bg-slate-100"><Plus className="h-3 w-3" /></button>
                         </div>
                       )}
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto sm:shrink-0 justify-between sm:justify-end">
-                    {/* Duration badge */}
-                    <div className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${theme.badgeBg} shadow-2xs`}>
-                      {groupDuration}
+                    <div className="space-y-0.5">
+                      {group.days.map((d) => {
+                        const on = activeDay?.day === d.day;
+                        const sd = shortDay(d.date);
+                        const count = d.services?.length || 0;
+                        return (
+                          <button
+                            key={d.day}
+                            type="button"
+                            onClick={() => selectExpandedDay(d.day)}
+                            className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition ${on ? 'bg-[#13234f] text-white shadow' : 'hover:bg-slate-100'}`}
+                          >
+                            <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md text-[12px] font-extrabold ${on ? 'bg-white/15 text-white' : 'bg-slate-100 text-[#13234f]'}`}>{d.day}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className={`block truncate text-[12px] font-bold ${on ? 'text-white' : 'text-slate-800'}`}>{d.title || 'Untitled day'}</span>
+                              <span className={`block text-[10px] font-medium ${on ? 'text-white/65' : 'text-slate-400'}`}>{sd.wk} {sd.dm}</span>
+                            </span>
+                            <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${count ? (on ? 'bg-amber-400 text-[#13234f]' : 'bg-[#0e8a85]/12 text-[#0e8a85]') : on ? 'bg-white/15 text-white/70' : 'bg-slate-100 text-slate-400'}`}>{count}</span>
+                          </button>
+                        );
+                      })}
                     </div>
-
-                    {/* Faint plane watermark */}
-                    <Plane className={`w-4 h-4 ${theme.planeColor} rotate-45 hidden md:block`} />
-
-                    {/* - Day / + Day buttons */}
-                    {group.segmentIndex !== null && (
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => adjustSegmentDays(group.segmentIndex, -1)}
-                          disabled={group.days.length <= 1}
-                          title="Remove one stay day"
-                          className={`flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[11px] font-bold ${theme.dayButtonBg} transition-all disabled:opacity-40 disabled:cursor-not-allowed`}
-                        >
-                          <Minus className="w-3 h-3" /> Day
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => adjustSegmentDays(group.segmentIndex, 1)}
-                          title="Add one stay day and shift later destinations"
-                          className={`flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[11px] font-bold ${theme.dayButtonBg} transition-all`}
-                        >
-                          <Plus className="w-3 h-3" /> Day
-                        </button>
-                      </div>
-                    )}
                   </div>
-                </div>
+                );
+              })}
+            </div>
+            <button type="button" onClick={addDay} className="flex w-full items-center justify-center gap-1.5 border-t border-slate-200 bg-[#f8fafc] py-2.5 text-[12px] font-bold text-[#0e8a85] transition hover:bg-[#0e8a85]/5"><Plus className="h-3.5 w-3.5" /> Add day</button>
+          </aside>
 
-                {/* Days list with continuous timeline and light background */}
-                <div className={`p-1.5 sm:p-3.5 ${theme.daysContainerBg} space-y-1.5 sm:space-y-2`}>
-                  {group.days.map((day, idx) => (
-                    <div key={day.day} className="flex items-start gap-1.5 sm:gap-2.5">
-                      {/* Timeline column */}
-                      <div className="flex flex-col items-center shrink-0 self-stretch pt-2.5">
-                        {/* Connecting line from above */}
-                        <div className={`w-0.5 h-2.5 ${theme.timelineLine}`} />
-                        {/* Node / dot on timeline */}
-                        <div
-                          className={`w-2.5 h-2.5 rounded-full ${theme.timelineDot} border-2 border-white shrink-0 z-10 shadow-2xs`}
-                        />
-                        {/* Line downwards connecting to next day */}
-                        {idx < group.days.length - 1 ? (
-                          <div className={`w-0.5 flex-1 ${theme.timelineLine}`} />
-                        ) : (
-                          <div className="w-0.5 h-1.5 opacity-0" />
-                        )}
-                      </div>
-
-                      {/* Day Card */}
-                      <div className="flex-1 min-w-0">
-                        <DayCard
-                          day={day}
-                          days={days}
-                          onUpdateDay={updateDay}
-                          onSaveService={saveService}
-                          onDeleteService={deleteService}
-                          onReorderService={(sourceId, targetId) => reorderService(day, sourceId, targetId)}
-                          onDeleteDay={deleteDay}
-                          viewMode={viewMode}
-                          quotation={quotation}
-                          allowedServiceTypes={availableServiceTypes}
-                          theme={theme}
-                          itineraryMasters={itineraryMasterData.masters}
-                          onApplyItineraryMaster={applyItineraryMaster}
-                          masterWarnings={masterWarnings[day.day] || []}
-                          aiWarnings={aiWarnings[day.date] || []}
-                          agentPortal={agentPortal}
-                          isExpanded={expandedDay === day.day}
-                          onToggle={() => selectExpandedDay(expandedDay === day.day ? null : day.day)}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-
-          {/* Add Day bottom button */}
-          <button
-            type="button"
-            onClick={addDay}
-            className="w-full py-2 border-2 border-dashed border-blue-300 hover:border-blue-400 bg-blue-50/40 hover:bg-blue-50/80 rounded-xl text-blue-600 hover:text-blue-700 transition-colors text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Day {days.length + 1}</span>
-          </button>
+          {/* ── Selected day editor ── */}
+          {activeDay && (
+            <div className="min-w-0">
+              <DayCard
+                key={activeDay.day}
+                day={activeDay}
+                days={days}
+                onUpdateDay={updateDay}
+                onSaveService={saveService}
+                onDeleteService={deleteService}
+                onReorderService={(sourceId, targetId) => reorderService(activeDay, sourceId, targetId)}
+                onDeleteDay={deleteDay}
+                viewMode={viewMode}
+                quotation={quotation}
+                allowedServiceTypes={availableServiceTypes}
+                theme={SECTION_THEMES[0]}
+                itineraryMasters={itineraryMasterData.masters}
+                onApplyItineraryMaster={applyItineraryMaster}
+                masterWarnings={masterWarnings[activeDay.day] || []}
+                aiWarnings={aiWarnings[activeDay.date] || []}
+                agentPortal={agentPortal}
+                isExpanded
+                onToggle={() => {}}
+              />
+              <div className="mt-3 flex items-center justify-between">
+                <button type="button" disabled={!prevDay} onClick={() => prevDay && selectExpandedDay(prevDay.day)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85] disabled:opacity-40"><ChevronRight className="h-3.5 w-3.5 rotate-180" /> Previous day</button>
+                <button type="button" disabled={!nextDay} onClick={() => nextDay && selectExpandedDay(nextDay.day)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85] disabled:opacity-40">Next day <ChevronRight className="h-3.5 w-3.5" /></button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

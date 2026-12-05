@@ -26,89 +26,72 @@ const blank = {
 };
 
 // ─── Hotel Card ────────────────────────────────────────────────────────────────
-function HotelCard({ hotel, expiredRate, openMenuId, setOpenMenuId, onView, onEdit, onDelete, onRates }) {
-  const topAmenities = Array.isArray(hotel.amenities) ? hotel.amenities.slice(0, 3) : [];
-  const extraAmenities = (hotel.amenities?.length || 0) - topAmenities.length;
-
+function HotelAvatar({ hotel, size = 'w-9 h-9' }) {
   return (
-    <div onClick={() => onView(hotel)} className={`bg-white border border-slate-300 rounded-2xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_24px_-4px_rgba(0,0,0,0.1)] transition-all duration-300 group flex flex-col cursor-pointer ${openMenuId === hotel.id ? 'relative z-50' : 'hover:-translate-y-1 overflow-visible'}`}>
-      <div className="p-5">
-        {/* Card Header */}
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 flex-shrink-0 overflow-hidden rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-bold">
-              {hotel.hotelImage?.url
-                ? <img src={hotel.hotelImage.url} alt={hotel.name} className="h-full w-full object-cover" />
-                : (hotel.name?.charAt(0).toUpperCase() || 'H')}
-            </div>
-            <div className="min-w-0">
-              <div className="font-semibold text-slate-900 truncate">{hotel.name}{expiredRate && <span className="ml-2 badge badge-red">Expired rate</span>}</div>
-              <div className="text-xs text-slate-500 truncate">
-                {[hotel.location, hotel.destination, hotel.country].filter(Boolean).join(', ') || 'Location not set'}
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-shrink-0 items-center gap-1">
-            <StatusBadge status={hotel.status} size="xs" />
-            <div className={`relative ${openMenuId === hotel.id ? 'z-50' : ''}`}>
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === hotel.id ? null : hotel.id); }}
-                className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors"
-              >
-                <MoreVertical className="w-3.5 h-3.5" />
-              </button>
-              {openMenuId === hotel.id && (
-                <div onMouseDown={(event) => event.stopPropagation()} className="absolute right-0 top-full mt-1 w-36 bg-white rounded-xl shadow-dropdown border border-slate-200 py-1 z-50 fade-in">
-                  <button type="button" onClick={(e) => { e.stopPropagation(); onView(hotel); setOpenMenuId(null); }} className="menu-action">
-                    <Eye className="w-3.5 h-3.5" /> View
-                  </button>
-                  <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(hotel); setOpenMenuId(null); }} className="menu-action">
-                    <Edit className="w-3.5 h-3.5" /> Edit
-                  </button>
-                  <button type="button" onClick={(e) => { e.stopPropagation(); onRates(hotel); setOpenMenuId(null); }} className="menu-action">
-                    <ReceiptText className="w-3.5 h-3.5" /> Manage rates
-                  </button>
-                  <button type="button" onClick={(e) => { e.stopPropagation(); onDelete(hotel.id); setOpenMenuId(null); }} className="menu-action text-red-600 hover:bg-red-50">
-                    <Trash2 className="w-3.5 h-3.5" /> Delete
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+    <div className={`${size} flex-shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-[#173567] to-[#0e8a85] text-white flex items-center justify-center text-xs font-bold`}>
+      {hotel.hotelImage?.url
+        ? <img src={hotel.hotelImage.url} alt={hotel.name} className="h-full w-full object-cover" />
+        : (hotel.name?.charAt(0).toUpperCase() || 'H')}
+    </div>
+  );
+}
 
-        {/* Card Meta */}
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs mb-3">
-          <div className="flex gap-1">
-            <span className="text-slate-400">Category:</span>
-            <span className="font-medium text-slate-700">{hotel.category || '—'}</span>
-          </div>
-          <div className="flex gap-1">
-            <span className="text-slate-400">Room types:</span>
-            <span className="font-medium text-slate-700">{hotel.roomTypes?.length || 0}</span>
-          </div>
-          <div className="flex items-center gap-1 truncate">
-            <Mail className="w-3 h-3 text-slate-400 flex-shrink-0" />
-            <span className="font-medium text-slate-600 truncate">{hotel.email || 'No email'}</span>
-          </div>
-          <div className="flex items-center gap-1 truncate">
-            <Phone className="w-3 h-3 text-slate-400 flex-shrink-0" />
-            <span className="font-medium text-slate-600 truncate">{hotel.phone || hotel.mobile || 'No phone'}</span>
-          </div>
+function HotelRowMenu({ hotel, openMenuId, setOpenMenuId, onView, onEdit, onDelete, onRates }) {
+  return (
+    <div className={`relative ${openMenuId === hotel.id ? 'z-50' : ''}`}>
+      <button type="button" onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === hotel.id ? null : hotel.id); }}
+        className="p-1 text-slate-400 hover:text-[#173567] hover:bg-[#eef3f9] rounded transition-colors">
+        <MoreVertical className="w-3.5 h-3.5" />
+      </button>
+      {openMenuId === hotel.id && (
+        <div onMouseDown={(e) => e.stopPropagation()} className="absolute right-0 top-full mt-1 w-36 bg-white rounded-xl shadow-dropdown border border-slate-200 py-1 z-50 fade-in text-left">
+          <button type="button" onClick={(e) => { e.stopPropagation(); onView(hotel); setOpenMenuId(null); }} className="menu-action w-full"><Eye className="w-3.5 h-3.5" /> View</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(hotel); setOpenMenuId(null); }} className="menu-action w-full"><Edit className="w-3.5 h-3.5" /> Edit</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onRates(hotel); setOpenMenuId(null); }} className="menu-action w-full"><ReceiptText className="w-3.5 h-3.5" /> Manage rates</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onDelete(hotel.id); setOpenMenuId(null); }} className="menu-action text-red-600 hover:bg-red-50 w-full"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
         </div>
+      )}
+    </div>
+  );
+}
 
-        {/* Amenities */}
-        <div className="flex flex-wrap gap-1 min-h-6 border-t border-slate-100 pt-3">
-          {topAmenities.length > 0
-            ? topAmenities.map(a => <span key={a} className="badge badge-gray">{a}</span>)
-            : <span className="text-xs text-slate-400">No amenities selected</span>}
-          {extraAmenities > 0 && <span className="badge badge-gray">+{extraAmenities}</span>}
+function HotelCard({ hotel, expiredRate, openMenuId, setOpenMenuId, onView, onEdit, onDelete, onRates }) {
+  const amenities = Array.isArray(hotel.amenities) ? hotel.amenities : [];
+  const active = String(hotel.status || '').toLowerCase() === 'active';
+  return (
+    <div onClick={() => onView(hotel)} className="group relative cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-[#0e8a85]/50 hover:shadow-md">
+      <span className={`absolute inset-y-0 left-0 w-1 ${active ? 'bg-[#0e8a85]' : 'bg-slate-300'}`} />
+      <div className="flex items-start gap-3 py-3 pl-4 pr-3">
+        <HotelAvatar hotel={hotel} size="w-11 h-11" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <div className="truncate text-[13px] font-bold text-[#13234f]">{hotel.name}</div>
+            {expiredRate && <span className="rounded bg-red-50 px-1.5 py-px text-[9px] font-bold text-red-600">RATE EXPIRED</span>}
+          </div>
+          <div className="truncate text-[11px] text-slate-500">{[hotel.location, hotel.destination, hotel.country].filter(Boolean).join(' · ') || 'Location not set'}</div>
         </div>
-        <button type="button" onClick={(e) => { e.stopPropagation(); onRates(hotel); }} className="mt-3 w-full flex items-center justify-center gap-1.5 border border-blue-200 text-blue-700 hover:bg-blue-50 rounded-lg px-3 py-2 text-xs font-medium transition-colors">
-          <ReceiptText className="w-3.5 h-3.5" /> Manage Hotel Rates
+        <HotelRowMenu {...{ hotel, openMenuId, setOpenMenuId, onView, onEdit, onDelete, onRates }} />
+      </div>
+      <div className="grid grid-cols-3 divide-x divide-slate-100 border-y border-slate-100 bg-[#f7f9fc] text-center">
+        <div className="py-1.5"><div className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">Category</div><div className="truncate px-1 text-[11px] font-bold text-slate-700">{hotel.category || '—'}</div></div>
+        <div className="py-1.5"><div className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">Room types</div><div className="text-[11px] font-bold text-slate-700">{hotel.roomTypes?.length || 0}</div></div>
+        <div className="py-1.5"><div className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">Status</div><div className={`text-[11px] font-bold ${active ? 'text-[#0e8a85]' : 'text-slate-400'}`}>{hotel.status || '—'}</div></div>
+      </div>
+      <div className="flex items-center justify-between gap-2 px-4 py-2">
+        <div className="min-w-0 space-y-0.5 text-[11px] text-slate-500">
+          <div className="flex items-center gap-1.5 truncate"><Mail className="h-3 w-3 shrink-0 text-slate-400" /><span className="truncate">{hotel.email || 'No email'}</span></div>
+          <div className="flex items-center gap-1.5 truncate"><Phone className="h-3 w-3 shrink-0 text-slate-400" /><span className="truncate">{hotel.phone || hotel.mobile || 'No phone'}</span></div>
+        </div>
+        <button type="button" onClick={(e) => { e.stopPropagation(); onRates(hotel); }} className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#0e8a85]/40 bg-[#e9f6f5] px-2.5 py-1 text-[11px] font-semibold text-[#0e6f6b] hover:bg-[#d6efed]">
+          <ReceiptText className="h-3 w-3" /> Rates
         </button>
       </div>
+      {amenities.length > 0 && (
+        <div className="flex flex-wrap gap-1 px-4 pb-2.5">
+          {amenities.slice(0, 3).map(a => <span key={a} className="rounded bg-slate-100 px-1.5 py-px text-[10px] text-slate-600">{a}</span>)}
+          {amenities.length > 3 && <span className="rounded bg-slate-100 px-1.5 py-px text-[10px] text-slate-500">+{amenities.length - 3}</span>}
+        </div>
+      )}
     </div>
   );
 }
@@ -213,168 +196,111 @@ export default function HotelMaster() {
 
   return (
     <div className="p-6 space-y-5">
-      {/* Page Header */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <button
-            onClick={() => navigate("/app/masters")}
-            className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5"
-            title="Go Back"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <div>
-            <h1 className="page-title leading-tight">Hotel Master</h1>
-            <p className="text-[10px] text-slate-500 mt-0.5 leading-none">
-              {hotels.length} {hotels.length === 1 ? 'hotel' : 'hotels'} · Hotel database, rates and configurations
-            </p>
-          </div>
+      {/* Top bar */}
+      <div className="flex flex-wrap items-center gap-3">
+        <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-[#173567] hover:bg-[#173567] hover:text-white" title="Back">
+          <ArrowLeft className="h-4 w-4" />
+        </button>
+        <div className="mr-auto">
+          <h1 className="page-title leading-tight">Hotel Master</h1>
+          <p className="text-[11px] text-slate-500">Hotel database, rates & configuration</p>
         </div>
-
-        {/* Middle Search & Filters */}
-        <div className="flex-1 flex flex-col md:flex-row gap-3 xl:mx-8">
-          <div className="relative flex-1">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <input
-              className="w-full bg-white border border-slate-200 rounded-md py-1.5 pl-8 pr-3 text-xs focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 shadow-sm transition-all h-8 transition-all"
-              placeholder="Search hotels by name, destination, email..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-          </div>
-          <div className="min-w-48">
-            <SearchableSelect value={destinationFilter} onChange={setDestinationFilter} options={destinations} placeholder="All destinations" />
-          </div>
+        <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm">
+          <button onClick={() => setViewMode('rows')} title="Table" className={`rounded-md p-1.5 ${viewMode === 'rows' ? 'bg-[#173567] text-white' : 'text-slate-400 hover:text-slate-600'}`}><List className="h-3.5 w-3.5" /></button>
+          <button onClick={() => setViewMode('cards')} title="Cards" className={`rounded-md p-1.5 ${viewMode === 'cards' ? 'bg-[#173567] text-white' : 'text-slate-400 hover:text-slate-600'}`}><LayoutGrid className="h-3.5 w-3.5" /></button>
         </div>
-
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-            <button
-              onClick={() => setViewMode('cards')}
-              className={`p-1.5 rounded-md flex items-center justify-center transition-all ${viewMode === 'cards' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
-              title="Cards View"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => setViewMode('rows')}
-              className={`p-1.5 rounded-md flex items-center justify-center transition-all ${viewMode === 'rows' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
-              title="Table View"
-            >
-              <List className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <button type="button" onClick={() => setExpiredOnly((value) => !value)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${expiredOnly ? 'bg-red-600 text-white' : 'bg-red-50 text-red-700 hover:bg-red-100'}`}>{expiredHotelIds.size} expired {expiredHotelIds.size === 1 ? 'rate' : 'rates'}</button>
-          <button type="button" onClick={() => open()} className="btn-primary text-xs h-8 px-3">
-            <Plus className="w-3.5 h-3.5 mr-1" /> Add Hotel
-          </button>
-        </div>
+        <button type="button" onClick={() => open()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] px-4 text-xs font-semibold text-white shadow-sm hover:opacity-95">
+          <Plus className="h-3.5 w-3.5" /> Add Hotel
+        </button>
       </div>
 
-      {/* Hotel Content */}
+      {/* Summary strip */}
+      <div className="grid grid-cols-2 divide-x divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:grid-cols-4">
+        {[
+          ['Total hotels', hotels.length, 'text-[#13234f]'],
+          ['Active', hotels.filter(h => String(h.status).toLowerCase() === 'active').length, 'text-[#0e8a85]'],
+          ['Destinations', destinations.length, 'text-[#13234f]'],
+          ['Rate expired', expiredHotelIds.size, expiredHotelIds.size ? 'text-red-600' : 'text-slate-400'],
+        ].map(([l, v, c]) => (
+          <div key={l} className="px-4 py-2.5">
+            <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{l}</div>
+            <div className={`text-lg font-bold leading-tight ${c}`}>{v}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input className="h-8 w-full rounded-md border border-slate-200 bg-[#f7f9fc] pl-8 pr-3 text-xs focus:border-[#0e8a85] focus:outline-none focus:ring-1 focus:ring-[#0e8a85]" placeholder="Search name, destination, email…" value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
+        <div className="w-48"><SearchableSelect compact value={destinationFilter} onChange={setDestinationFilter} options={destinations} placeholder="All destinations" /></div>
+        <button type="button" onClick={() => setExpiredOnly(v => !v)} className={`h-8 rounded-md px-3 text-xs font-semibold ${expiredOnly ? 'bg-red-600 text-white' : 'border border-red-200 bg-red-50 text-red-600 hover:bg-red-100'}`}>
+          Expired rates
+        </button>
+        <span className="ml-auto pr-1 text-[11px] text-slate-400">{filtered.length} shown</span>
+      </div>
+
+      {/* Content */}
       {filtered.length > 0 ? (
         <>
           {viewMode === 'cards' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
               {filtered.map(hotel => (
-                <HotelCard
-                  key={hotel.id}
-                  hotel={hotel}
-                  expiredRate={expiredHotelIds.has(hotel.id)}
-                  openMenuId={openMenuId}
-                  setOpenMenuId={setOpenMenuId}
-                  onView={setViewing}
-                  onEdit={open}
-                  onDelete={setDeleting}
-                  onRates={(hotel) => navigate(`/app/masters/hotels/${encodeURIComponent(hotel.id)}/rates`)}
-                />
+                <HotelCard key={hotel.id} hotel={hotel} expiredRate={expiredHotelIds.has(hotel.id)} openMenuId={openMenuId} setOpenMenuId={setOpenMenuId}
+                  onView={setViewing} onEdit={open} onDelete={setDeleting}
+                  onRates={(h) => navigate(`/app/masters/hotels/${encodeURIComponent(h.id)}/rates`)} />
               ))}
             </div>
           )}
 
           {viewMode === 'rows' && (
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-              <table className="w-full text-left border-collapse min-w-[1000px]">
+              <table className="w-full min-w-[900px] border-collapse text-left">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500 font-bold">
-                    <th className="px-4 py-3">Hotel</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Rooms / Amenities</th>
-                    <th className="px-4 py-3">Contact</th>
-                    <th className="px-4 py-3 text-right">Status & Actions</th>
+                  <tr className="bg-[#eef3f9] text-[10px] font-bold uppercase tracking-wider text-[#475b7a]">
+                    <th className="px-4 py-2.5">Hotel</th>
+                    <th className="px-3 py-2.5">Destination</th>
+                    <th className="px-3 py-2.5">Category</th>
+                    <th className="px-3 py-2.5 text-center">Rooms</th>
+                    <th className="px-3 py-2.5">Contact</th>
+                    <th className="px-3 py-2.5">Status</th>
+                    <th className="px-3 py-2.5 text-right">Rates</th>
+                    <th className="w-8 px-2 py-2.5" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filtered.map((hotel) => {
-                    const topAmenities = Array.isArray(hotel.amenities) ? hotel.amenities.slice(0, 2) : [];
-                    const extraAmenities = (hotel.amenities?.length || 0) - topAmenities.length;
-
+                <tbody>
+                  {filtered.map((hotel, i) => {
+                    const active = String(hotel.status || '').toLowerCase() === 'active';
                     return (
-                      <tr key={hotel.id} onClick={() => setViewing(hotel)} className="hover:bg-slate-50 group transition-colors cursor-pointer">
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 flex-shrink-0 overflow-hidden rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold">
-                              {hotel.hotelImage?.url
-                                ? <img src={hotel.hotelImage.url} alt={hotel.name} className="h-full w-full object-cover" />
-                                : (hotel.name?.charAt(0).toUpperCase() || 'H')}
-                            </div>
+                      <tr key={hotel.id} onClick={() => setViewing(hotel)} className={`hv-row group cursor-pointer border-t border-slate-100 transition-colors hover:bg-[#e9f6f5] ${i % 2 ? 'bg-[#f9fbfd]' : 'bg-white'}`}>
+                        <td className="relative px-4 py-2">
+                          <span className={`absolute inset-y-0 left-0 w-1 ${active ? 'bg-[#0e8a85]' : 'bg-slate-300'}`} />
+                          <div className="flex items-center gap-2.5">
+                            <HotelAvatar hotel={hotel} />
                             <div className="min-w-0">
-                              <div className="font-semibold text-slate-800 text-xs truncate">{hotel.name}{expiredHotelIds.has(hotel.id) && <span className="ml-2 badge badge-red">Expired rate</span>}</div>
-                              <div className="text-[10px] text-slate-500 truncate">
-                                {[hotel.location, hotel.destination, hotel.country].filter(Boolean).join(', ') || 'Location not set'}
-                              </div>
+                              <div className="truncate text-xs font-bold text-[#13234f]">{hotel.name}{expiredHotelIds.has(hotel.id) && <span className="ml-2 rounded bg-red-50 px-1.5 py-px text-[9px] font-bold text-red-600">EXPIRED</span>}</div>
+                              <div className="truncate text-[10px] text-slate-500">{hotel.location || '—'}</div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-600 font-medium">
-                          {hotel.category || '—'}
+                        <td className="px-3 py-2 text-xs text-slate-700">{[hotel.destination, hotel.country].filter(Boolean).join(', ') || '—'}</td>
+                        <td className="px-3 py-2 text-xs font-medium text-slate-700">{hotel.category || '—'}</td>
+                        <td className="px-3 py-2 text-center text-xs font-semibold text-slate-700">{hotel.roomTypes?.length || 0}</td>
+                        <td className="px-3 py-2">
+                          <div className="max-w-[190px] truncate text-xs text-slate-600">{hotel.email || '—'}</div>
+                          <div className="text-[10px] text-slate-500">{hotel.phone || hotel.mobile || '—'}</div>
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="text-xs text-slate-600 mb-1">{hotel.roomTypes?.length || 0} Room Types</div>
-                          <div className="flex flex-wrap gap-1">
-                            {topAmenities.map(a => <span key={a} className="badge badge-gray text-[9px] py-px px-1.5">{a}</span>)}
-                            {extraAmenities > 0 && <span className="badge badge-gray text-[9px] py-px px-1.5">+{extraAmenities}</span>}
-                          </div>
+                        <td className="px-3 py-2"><StatusBadge status={hotel.status} size="xs" /></td>
+                        <td className="px-3 py-2 text-right">
+                          <button type="button" onClick={(e) => { e.stopPropagation(); navigate(`/app/masters/hotels/${encodeURIComponent(hotel.id)}/rates`); }} className="inline-flex items-center gap-1 rounded-md border border-[#0e8a85]/40 bg-[#e9f6f5] px-2 py-1 text-[11px] font-semibold text-[#0e6f6b] hover:bg-[#d6efed]">
+                            <ReceiptText className="h-3 w-3" /> Rates
+                          </button>
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-1.5 text-xs text-slate-600 mb-0.5 truncate max-w-[180px]">
-                            <Mail className="w-3 h-3 text-slate-400 flex-shrink-0" />
-                            <span className="truncate">{hotel.email || '—'}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 truncate max-w-[180px]">
-                            <Phone className="w-3 h-3 text-slate-400 flex-shrink-0" />
-                            <span className="truncate">{hotel.phone || hotel.mobile || '—'}</span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <div className="flex items-center justify-end gap-3">
-                            <StatusBadge status={hotel.status} size="xs" />
-                            <div className={`relative ${openMenuId === hotel.id ? 'z-50' : ''}`}>
-                              <button
-                                type="button"
-                                onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === hotel.id ? null : hotel.id); }}
-                                className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors"
-                              >
-                                <MoreVertical className="w-3.5 h-3.5" />
-                              </button>
-                              {openMenuId === hotel.id && (
-                                <div onMouseDown={(event) => event.stopPropagation()} className="absolute right-0 top-full mt-1 w-36 bg-white rounded-xl shadow-dropdown border border-slate-200 py-1 z-50 fade-in text-left">
-                                  <button type="button" onClick={(e) => { e.stopPropagation(); setViewing(hotel); setOpenMenuId(null); }} className="menu-action w-full">
-                                    <Eye className="w-3.5 h-3.5" /> View
-                                  </button>
-                                  <button type="button" onClick={(e) => { e.stopPropagation(); open(hotel); setOpenMenuId(null); }} className="menu-action w-full">
-                                    <Edit className="w-3.5 h-3.5" /> Edit
-                                  </button>
-                                  <button type="button" onClick={(e) => { e.stopPropagation(); navigate(`/app/masters/hotels/${encodeURIComponent(hotel.id)}/rates`); setOpenMenuId(null); }} className="menu-action w-full">
-                                    <ReceiptText className="w-3.5 h-3.5" /> Manage rates
-                                  </button>
-                                  <button type="button" onClick={(e) => { e.stopPropagation(); setDeleting(hotel.id); setOpenMenuId(null); }} className="menu-action text-red-600 hover:bg-red-50 w-full">
-                                    <Trash2 className="w-3.5 h-3.5" /> Delete
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          </div>
+                        <td className="px-2 py-2">
+                          <HotelRowMenu hotel={hotel} openMenuId={openMenuId} setOpenMenuId={setOpenMenuId} onView={setViewing} onEdit={open} onDelete={setDeleting}
+                            onRates={(h) => navigate(`/app/masters/hotels/${encodeURIComponent(h.id)}/rates`)} />
                         </td>
                       </tr>
                     );
@@ -385,18 +311,11 @@ export default function HotelMaster() {
           )}
         </>
       ) : (
-        /* Empty State */
-        <div className="card p-16 text-center">
-          <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3">
-            <Hotel className="w-6 h-6 text-slate-300" />
-          </div>
-          <p className="text-sm font-medium text-slate-500">
-            {search || destinationFilter ? 'No hotels match the selected filters.' : 'No hotels registered yet.'}
-          </p>
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-14 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#eef3f9]"><Hotel className="h-6 w-6 text-[#475b7a]" /></div>
+          <p className="text-sm font-medium text-slate-500">{search || destinationFilter ? 'No hotels match the selected filters.' : 'No hotels registered yet.'}</p>
           {!search && !destinationFilter && (
-            <button type="button" onClick={() => open()} className="btn-primary mt-4 mx-auto">
-              <Plus className="w-3.5 h-3.5 mr-1" /> Add first hotel
-            </button>
+            <button type="button" onClick={() => open()} className="btn-primary mx-auto mt-4"><Plus className="mr-1 h-3.5 w-3.5" /> Add first hotel</button>
           )}
         </div>
       )}

@@ -61,6 +61,9 @@ const paymentLineDateLabel = (line = {}) => {
   return dates.serviceDate ? formatDate(dates.serviceDate) : '—';
 };
 
+const TAB_ICONS = { Overview: Info, Payments: CreditCard, Hotels: Hotel, Services: Compass, Suppliers: Users, 'Activity Log': Activity };
+const isoDayOf = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : '');
+const dayGap = (a, b) => Math.round((new Date(`${b}T00:00:00Z`) - new Date(`${a}T00:00:00Z`)) / 86400000);
 const TABS = ['Overview', 'Payments', 'Hotels', 'Services', 'Suppliers', 'Activity Log'];
 const progressSteps = [
   { key: 'query', label: 'Query' }, { key: 'quoted', label: 'Quoted' },
@@ -282,12 +285,13 @@ function ExpandableText({ text, maxLength = 28 }) {
 }
 
 function ActBtns({ onView, onEdit, onDelete, onMail }) {
+  const base = 'grid h-7 w-7 place-items-center text-slate-400 transition-colors';
   return (
-    <div className="flex items-center gap-0">
-      <button onClick={e => { e.stopPropagation(); onView(); }} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"><Eye className="w-3.5 h-3.5" /></button>
-      {onMail && <button title="Email supplier" onClick={e => { e.stopPropagation(); onMail(); }} className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded transition-colors"><Mail className="w-3.5 h-3.5" /></button>}
-      <button onClick={e => { e.stopPropagation(); onEdit?.(); }} className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors"><Edit className="w-3.5 h-3.5" /></button>
-      <button onClick={e => { e.stopPropagation(); onDelete?.(); }} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+    <div className="inline-flex items-center divide-x divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <button title="View" onClick={e => { e.stopPropagation(); onView(); }} className={`${base} hover:bg-[#173567]/10 hover:text-[#173567]`}><Eye className="w-3.5 h-3.5" /></button>
+      {onMail && <button title="Email supplier" onClick={e => { e.stopPropagation(); onMail(); }} className={`${base} hover:bg-[#0e8a85]/10 hover:text-[#0e8a85]`}><Mail className="w-3.5 h-3.5" /></button>}
+      <button title="Edit" onClick={e => { e.stopPropagation(); onEdit?.(); }} className={`${base} hover:bg-slate-100 hover:text-slate-700`}><Edit className="w-3.5 h-3.5" /></button>
+      <button title="Delete" onClick={e => { e.stopPropagation(); onDelete?.(); }} className={`${base} hover:bg-red-50 hover:text-red-600`}><Trash2 className="w-3.5 h-3.5" /></button>
     </div>
   );
 }
@@ -373,12 +377,12 @@ function SupplierMailHistory({ supplierName, logs, onClose, allSuppliers = false
 }
 function SummaryBar({ items }) {
   return (
-    <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1">
+    <div className="grid w-full grid-cols-2 divide-x divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white sm:inline-grid sm:w-auto sm:grid-flow-col sm:auto-cols-fr">
       {items.map((it, i) => (
-        <div key={i} className={`${it.bg} ${it.bd} !border-slate-300 shadow-sm border rounded-xl px-3 py-1.5 text-center min-w-0 sm:min-w-[140px] h-[58px] flex flex-col items-center justify-center`}>
-          <div className={`text-[9px] font-bold uppercase tracking-wide leading-tight ${it.lc}`}>{it.label}</div>
-          <div className={`text-sm font-extrabold ${it.vc}`}>{it.value}</div>
-          {it.sub && <div className={`text-[9px] font-semibold leading-tight ${it.sc || it.lc}`}>{it.sub}</div>}
+        <div key={i} className="min-w-0 px-3.5 py-1.5 sm:min-w-[120px]">
+          <div className="truncate text-[9px] font-bold uppercase tracking-wider text-slate-400">{it.label}</div>
+          <div className={`text-[13px] font-black leading-tight ${it.vc || 'text-slate-800'}`}>{it.value}</div>
+          {it.sub && <div className="truncate text-[9px] font-semibold leading-tight text-slate-400">{it.sub}</div>}
         </div>
       ))}
     </div>
@@ -395,37 +399,31 @@ function ViewModal({ data, type, onClose, onEdit }) {
 
   const TONES = ['bg-blue-100 text-blue-600', 'bg-violet-100 text-violet-600', 'bg-amber-100 text-amber-600', 'bg-emerald-100 text-emerald-600', 'bg-rose-100 text-rose-600', 'bg-cyan-100 text-cyan-600', 'bg-indigo-100 text-indigo-600', 'bg-orange-100 text-orange-600'];
   let toneIdx = 0;
-  const DataField = ({ icon: Ic, label, value, valueClass = '' }) => {
-    const tone = TONES[toneIdx++ % TONES.length];
-    return (
-    <div className="flex min-w-0 items-center gap-2.5">
-      {Ic && <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${tone}`}><Ic className="w-4 h-4" /></span>}
-      <div className="min-w-0">
-        <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{label}</div>
-        <div className={`text-xs font-bold text-slate-800 break-words leading-snug ${valueClass}`}>{value || '—'}</div>
-      </div>
+  const DataField = ({ icon: Ic, label, value, valueClass = '' }) => (
+    <div className="flex min-w-0 flex-col border-l-2 border-[#0e8a85]/30 pl-2.5">
+      <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{label}</div>
+      <div className={`text-xs font-bold text-slate-800 break-words leading-snug ${valueClass}`}>{value || '—'}</div>
     </div>
-    );
-  };
+  );
 
   return (
     <div className="modal-overlay as-drawer as-drawer-narrow" onClick={onClose}>
       <div className="modal-content !max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] rounded-2xl" onClick={e => e.stopPropagation()}>
         {/* Header */}
-        <div className={`relative flex-shrink-0 overflow-hidden ${data.imageUrl ? 'bg-slate-900' : 'border-b border-slate-100 bg-gradient-to-r from-[#e9f6f5] via-white to-white'}`}>
+        <div className={`relative flex-shrink-0 overflow-hidden ${data.imageUrl ? 'bg-slate-900' : 'bg-gradient-to-r from-[#13234f] via-[#173567] to-[#0e6f6b]'}`}>
           {data.imageUrl && <img src={data.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" onError={e => { e.currentTarget.style.display = 'none'; }} />}
           <div className={`absolute inset-0 ${data.imageUrl ? 'bg-gradient-to-t from-slate-950/85 via-slate-900/30 to-slate-900/10' : ''}`} />
           <button onClick={onClose} className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white/90 text-slate-600 shadow-sm backdrop-blur transition-colors hover:border-[#173567] hover:bg-[#173567] hover:text-white flex-shrink-0"><X className="w-4 h-4" /></button>
           <div className={`relative flex items-end gap-3 px-4 pb-3.5 pt-4 ${data.imageUrl ? 'min-h-[150px] sm:min-h-[200px]' : 'min-h-[84px] items-center'}`}>
-            {!data.imageUrl && <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#0e8a85]/10 text-[#0e8a85] ring-1 ring-[#0e8a85]/20"><Icon className="w-6 h-6" /></div>}
-            <div className={`min-w-0 flex-1 ${data.imageUrl ? 'text-white' : 'text-[#13234f]'}`}>
+            {!data.imageUrl && <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/15 text-white ring-1 ring-white/25"><Icon className="w-6 h-6" /></div>}
+            <div className={`min-w-0 flex-1 ${'text-white'}`}>
               <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ring-1 backdrop-blur ${data.imageUrl ? 'bg-white/20 ring-white/25' : 'bg-[#0e8a85]/10 text-[#0e8a85] ring-[#0e8a85]/20'}`}><Icon className="h-3 w-3" />{type} Details</span>
+                <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ring-1 backdrop-blur ${data.imageUrl ? 'bg-white/20 ring-white/25' : 'bg-white/15 text-white ring-white/25'}`}><Icon className="h-3 w-3" />{type} Details</span>
                 <span className={`inline-flex rounded-md px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${isPaid ? 'bg-emerald-400/90 text-emerald-950' : isDeposit ? 'bg-amber-300/95 text-amber-950' : 'bg-white/85 text-slate-700'}`}>{data.payStatus || 'Pending'}</span>
               </div>
               <div className={`text-lg sm:text-xl font-extrabold leading-tight ${data.imageUrl ? 'drop-shadow' : ''}`}>{data.name}</div>
               {(data.city || data.itineraryDestination) && (
-                <div className={`mt-0.5 flex items-center gap-1 text-[11px] font-semibold ${data.imageUrl ? 'text-white/90' : 'text-slate-500'}`}><MapPin className="w-3 h-3" />{data.city || data.itineraryDestination}</div>
+                <div className={`mt-0.5 flex items-center gap-1 text-[11px] font-semibold ${'text-white/85'}`}><MapPin className="w-3 h-3" />{data.city || data.itineraryDestination}</div>
               )}
             </div>
           </div>
@@ -440,7 +438,7 @@ function ViewModal({ data, type, onClose, onEdit }) {
           </div>
 
           <div className="mb-4">
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-slate-50 p-3.5">
               {type === 'Hotel' && (
                 <>
                   <DataField icon={Calendar} label="Check In" value={data.checkIn} />
@@ -467,7 +465,7 @@ function ViewModal({ data, type, onClose, onEdit }) {
           </div>
 
           {/* Financials */}
-          <div className="bg-gradient-to-br from-slate-50 to-white rounded-xl border border-slate-300 p-3 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest mb-2 flex items-center gap-1.5">
               <DollarSign className="w-3 h-3" /> Financial Breakdown
             </div>
@@ -570,59 +568,313 @@ function HotelsTab({ booking, hotelMasters = [], onPersist }) {
         const supplierNow = isNew ? '' : (er.supplier || er.supplierName || '');
         const Section = ({ icon: Ic, title, tone }) => <div className="col-span-full flex items-center gap-2 pt-1"><span className={`grid h-6 w-6 place-items-center rounded-md ${tone}`}><Ic className="h-3.5 w-3.5" /></span><span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">{title}</span><span className="h-px flex-1 bg-slate-200" /></div>;
         return (
-        <div className="modal-overlay as-drawer" onClick={() => setEditingHotel(null)}>
+        <div className="modal-overlay" onClick={() => setEditingHotel(null)}>
           <div className="modal-content !max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] rounded-2xl" onClick={e => e.stopPropagation()}>
-            <div className="bg-gradient-to-r from-[#eef8f7] via-white to-white border-b border-slate-100 px-4 py-3 flex items-center gap-3 flex-shrink-0">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#0e8a85]/10 text-[#0e8a85] ring-1 ring-[#0e8a85]/15"><Compass className="w-[18px] h-[18px]" /></div>
+            <div className="bg-gradient-to-r from-blue-50 via-white to-indigo-50 border-b border-slate-200 px-4 py-3 flex items-center gap-3 flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md flex items-center justify-center flex-shrink-0"><Hotel className="w-5 h-5" /></div>
               <div className="flex-1 min-w-0">
-                <div className="text-[15px] font-extrabold leading-tight text-[#13234f]">{isNew ? 'Add New Service' : 'Edit Service'}</div>
-                <div className="truncate text-[11.5px] font-medium text-slate-400">{isNew ? 'Enter service details' : `Update details for ${editingService.name}`}</div>
+                <div className="text-[15px] font-extrabold text-slate-900">{isNew ? 'Add New Hotel Booking' : 'Edit Hotel Booking'}</div>
+                <div className="truncate text-[11px] font-medium text-slate-500">{isNew ? 'Enter hotel reservation details' : `Update details for ${eh.name}`}</div>
               </div>
-              <button onClick={() => setEditingService(null)} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-[#173567] hover:bg-[#173567] hover:text-white"><X className="w-4 h-4" /></button>
+              <button onClick={() => setEditingHotel(null)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors"><X className="w-4 h-4" /></button>
+            </div>
+
+            <form onSubmit={handleSaveHotel} className="flex min-h-0 flex-1 flex-col">
+              <div className="grid min-h-0 flex-1 grid-cols-2 sm:grid-cols-6 gap-x-3 gap-y-3 overflow-y-auto p-4">
+                <Section icon={Hotel} title="Hotel" tone="bg-blue-100 text-blue-600" />
+                <div className="col-span-2 sm:col-span-3"><label className={lbl}>Hotel Name</label><input type="text" defaultValue={isNew ? '' : eh.name} className={inp} placeholder="Search or enter hotel name..." autoFocus /></div>
+                <div className="col-span-2 sm:col-span-3"><label className={lbl}>City / Destination</label><input type="text" defaultValue={isNew ? '' : eh.city} className={inp} placeholder="e.g. Bangkok" /></div>
+
+                <Section icon={Calendar} title="Stay & Room" tone="bg-violet-100 text-violet-600" />
+                <div className="col-span-1 sm:col-span-2"><label className={lbl}>Check In</label><input type="date" defaultValue={inputDateValue(er.checkIn)} className={inp} /></div>
+                <div className="col-span-1 sm:col-span-2"><label className={lbl}>Check Out</label><input type="date" defaultValue={inputDateValue(er.checkOut)} className={inp} /></div>
+                <div className="col-span-2 sm:col-span-2"><label className={lbl}>Room Category</label><input type="text" defaultValue={isNew ? '' : eh.roomType} className={inp} placeholder="e.g. Deluxe Room" /></div>
+                <div className="col-span-2 sm:col-span-2"><label className={lbl}>Meal Plan</label>
+                  <select defaultValue={isNew ? preferredMealPlanName(mealPlans) : currentMealPlanName(eh.mealPlan, mealPlans)} className="form-select !h-9 text-xs font-semibold text-slate-700">
+                    <option value="">Select Meal Plan</option>
+                    {mealPlans.map((mealPlan) => <option key={mealPlan} value={mealPlan}>{mealPlan}</option>)}
+                  </select>
+                </div>
+                <div className="col-span-1 sm:col-span-1"><label className={lbl}>Rooms</label><input type="number" min="1" defaultValue={isNew ? 1 : (er.rooms || 1)} className={inp} /></div>
+                <div className="col-span-1 sm:col-span-1"><label className={lbl}>Guests</label><input type="number" min="1" defaultValue={isNew ? 2 : (er.adults || '')} className={inp} /></div>
+                <div className="col-span-2 sm:col-span-2"><label className={lbl}>Supplier</label>
+                  <select defaultValue={supplierNow || 'Select Supplier'} className="form-select !h-9 text-xs font-semibold text-slate-700">
+                    <option>Select Supplier</option>
+                    {supplierNow && !['Rama Hospitality Co., Ltd.', 'Direct Booking'].includes(supplierNow) && <option>{supplierNow}</option>}
+                    <option>Rama Hospitality Co., Ltd.</option>
+                    <option>Direct Booking</option>
+                  </select>
+                </div>
+
+                <Section icon={DollarSign} title="Financials (THB)" tone="bg-emerald-100 text-emerald-600" />
+                <div className="col-span-1 sm:col-span-3 rounded-xl border border-slate-300 bg-gradient-to-br from-slate-50 to-white p-3 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
+                  <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Total Supplier Cost</label>
+                  <input type="number" defaultValue={isNew ? '' : eh.totalCost} className="mt-0.5 w-full border-0 bg-transparent p-0 text-lg font-extrabold text-slate-900 outline-none focus:ring-0" placeholder="0.00" />
+                </div>
+                <div className="col-span-1 sm:col-span-3 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-3 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
+                  <label className="text-[10px] font-bold uppercase tracking-wide text-blue-600">Total Selling Price</label>
+                  <input type="number" defaultValue={isNew ? '' : eh.totalSell} className="mt-0.5 w-full border-0 bg-transparent p-0 text-lg font-extrabold text-blue-900 outline-none focus:ring-0" placeholder="0.00" />
+                </div>
+              </div>
+
+              <div className="flex flex-none items-center justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-4 py-3">
+                <button type="button" onClick={() => setEditingHotel(null)} className="btn-secondary h-9 px-6 text-xs">Cancel</button>
+                <button type="submit" className="btn-primary h-9 min-w-[160px] justify-center gap-1.5 text-xs"><CheckCircle className="w-4 h-4" /> Save Hotel Booking</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        );
+      })()}
+
+      <div className="flex items-center justify-between mb-2 flex-shrink-0 gap-2">
+        <h2 className="text-sm font-bold text-slate-800 truncate">Hotel Bookings ({hotels.length})</h2>
+        <div className="flex gap-1.5 shrink-0">
+          <button className="btn-secondary h-8 sm:h-7 px-2.5 text-xs gap-1" title="Reorder"><ArrowUpDown className="w-3.5 h-3.5 sm:w-3 sm:h-3" /> <span className="hidden sm:inline">Reorder</span></button>
+          <button onClick={() => setEditingHotel('new')} className="btn-primary h-8 sm:h-7 px-2.5 text-xs gap-1"><Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" /> Add Hotel</button>
+        </div>
+      </div>
+
+      <div className="card overflow-hidden flex-none lg:flex-1 lg:min-h-0">
+        <div className="overflow-auto h-full">
+          <div className="md:hidden p-2 space-y-2">
+            {hotels.map((h) => (
+              <div key={h.rowNum} onClick={() => setSelected(h)} className="rounded-xl border border-slate-200 bg-white p-3 active:bg-slate-50">
+                <div className="flex items-start gap-2.5">
+                  <div className={`w-11 h-11 rounded-md bg-gradient-to-br ${h.imgGrad} flex items-center justify-center flex-shrink-0 overflow-hidden`}>
+                    {h.imageUrl ? <img src={h.imageUrl} alt={h.name} className="w-full h-full object-cover" onError={e => { e.currentTarget.style.display = 'none'; }} /> : <Hotel className="w-5 h-5 text-white" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-bold text-slate-900 leading-snug break-words">{h.name}</div>
+                    <div className="text-[10px] text-slate-400 flex items-center gap-0.5 mt-0.5"><MapPin className="w-2.5 h-2.5" />{h.city}</div>
+                    <div className="mt-1"><MealBadge plan={h.mealPlan} /></div>
+                  </div>
+                  <div onClick={e => e.stopPropagation()} className="shrink-0">
+                    <ActBtns onView={() => setSelected(h)} onEdit={() => setEditingHotel(h)} onDelete={async () => { try { await onPersist({ hotels: rawHotels.filter(item => item.id !== h._raw.id) }, `Removed hotel ${h.name}`); toast.success('Hotel removed'); } catch (error) { toast.error(error.message); } }} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2.5 pt-2.5 border-t border-slate-100 text-[11px]">
+                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Stay</div><div className="font-semibold text-slate-800">{formatDate(h.checkIn)} → {formatDate(h.checkOut)}</div><div className="text-[10px] font-bold text-blue-600">{h.nights} Night{h.nights !== 1 ? 's' : ''}</div></div>
+                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Room</div><div className="font-semibold text-slate-800 break-words">{h.roomType}</div><div className="text-[10px] text-slate-400">{h.rooms} Rooms · {h.pax} Pax</div></div>
+                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Cost</div><div className="font-bold text-slate-900">{fmtN(h.totalCost)}</div></div>
+                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Selling</div><div className="font-bold text-slate-900">{fmtN(h.totalSell)}</div></div>
+                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Profit</div><ProfitCell profit={h.profit} /></div>
+                  <div><div className="text-[9px] uppercase tracking-wide text-slate-400">Payment</div><PayBadge status={h.payStatus} paid={h.paid} total={h.total} due={h.due} paymentDate={h.paymentDate} /></div>
+                </div>
+                {h.supplier && <div className="mt-2 text-[10px] text-slate-400 truncate">Supplier: <span className="text-slate-600">{h.supplier}</span></div>}
+              </div>
+            ))}
+            {hotels.length === 0 && <div className="py-10 text-center text-xs text-slate-400">No hotels added yet</div>}
+          </div>
+          <table className="w-full text-left hidden md:table">
+            <thead><tr>
+              {['#', 'Hotel / City', 'Check In → Check Out', 'Room Category', 'Meal Plan', 'Rooms / Pax', 'Supplier', 'Cost (THB)', 'Selling (THB)', 'Markup', 'Profit (THB)', 'Status', 'Payment', 'Actions'].map(h => (
+                <th key={h} className="table-header whitespace-nowrap">{h}</th>
+              ))}
+            </tr></thead>
+            <tbody className="divide-y divide-slate-100">
+              {hotels.map((h) => (
+                <tr key={h.rowNum} className="table-row hover:bg-blue-50/30 cursor-pointer" onClick={() => setSelected(h)}>
+                  <td className="table-cell text-center text-slate-400 text-[10px] w-8">{h.rowNum}</td>
+                  <td className="table-cell !whitespace-normal align-top">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className={`w-14 h-11 rounded-md bg-gradient-to-br ${h.imgGrad} flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden`}>
+                        {h.imageUrl ? <img src={h.imageUrl} alt={h.name} className="w-full h-full object-cover" onError={e => { e.currentTarget.style.display = 'none'; }} /> : <Hotel className="w-5 h-5 text-white" />}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11px] font-bold text-slate-900 leading-snug whitespace-normal break-words [overflow-wrap:anywhere]">{h.name}</div>
+                        <div className="text-[10px] text-slate-400 flex items-center gap-0.5 mt-0.5"><MapPin className="w-2.5 h-2.5" />{h.city}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="table-cell align-top">
+                    <div className="text-[10px] font-semibold text-slate-800">{formatDate(h.checkIn)}</div>
+                    <div className="text-[10px] text-slate-500">→ {formatDate(h.checkOut)}</div>
+                    <div className="text-[10px] font-bold text-blue-600">{h.nights} Night{h.nights !== 1 ? 's' : ''}</div>
+                  </td>
+                  <td className="table-cell !whitespace-normal align-top">
+                    <div className="text-[11px] font-semibold text-slate-800 whitespace-normal break-words [overflow-wrap:anywhere]">{h.roomType}</div>
+                    {h.roomBed && <div className="text-[10px] text-slate-400 whitespace-normal break-words">{h.roomBed}</div>}
+                  </td>
+                  <td className="table-cell !whitespace-normal align-top"><MealBadge plan={h.mealPlan} /></td>
+                  <td className="table-cell text-center">
+                    <div className="text-[11px] font-semibold text-slate-800">{h.rooms} Rooms</div>
+                    <div className="text-[10px] text-slate-400">{h.pax} Pax</div>
+                  </td>
+                  <td className="table-cell !whitespace-normal align-top"><div className="text-[10px] text-slate-700 whitespace-normal break-words [overflow-wrap:anywhere]">{h.supplier}</div></td>
+                  <td className="table-cell">
+                    <div className="text-[9px] text-slate-400">{fmtN(h.costPR)}</div>
+                    <div className="text-[8px] text-slate-300">Per Room / Night</div>
+                    <div className="text-[11px] font-bold text-slate-900">{fmtN(h.totalCost)}</div>
+                  </td>
+                  <td className="table-cell">
+                    <div className="text-[9px] text-slate-400">{fmtN(h.sellPR)}</div>
+                    <div className="text-[8px] text-slate-300">Per Room / Night</div>
+                    <div className="text-[11px] font-bold text-slate-900">{fmtN(h.totalSell)}</div>
+                  </td>
+                  <td className="table-cell"><MarkupCell markup={h.markup} /></td>
+                  <td className="table-cell"><ProfitCell profit={h.profit} /></td>
+                  <td className="table-cell"><ConfBadge /></td>
+                  <td className="table-cell p-1"><PayBadge status={h.payStatus} paid={h.paid} total={h.total} due={h.due} paymentDate={h.paymentDate} /></td>
+                  <td className="table-cell" onClick={e => e.stopPropagation()}><ActBtns onView={() => setSelected(h)} onEdit={() => setEditingHotel(h)} onDelete={async () => { try { await onPersist({ hotels: rawHotels.filter(item => item.id !== h._raw.id) }, `Removed hotel ${h.name}`); toast.success('Hotel removed'); } catch (error) { toast.error(error.message); } }} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="mt-2 flex items-center justify-between flex-shrink-0 flex-wrap gap-2">
+        <div className="text-[11px] font-semibold text-slate-500 w-full sm:w-auto">Total | {hotels.length} Hotels | {nightsTotal} Nights</div>
+        <SummaryBar items={[
+          { label: 'Hotel Cost (THB)', value: fmtN(totalCost), bg: 'bg-slate-50', bd: 'border-slate-200', lc: 'text-slate-500', vc: 'text-slate-900' },
+          { label: 'Selling (THB)', value: fmtN(totalSell), bg: 'bg-blue-50', bd: 'border-blue-200', lc: 'text-blue-600', vc: 'text-blue-800' },
+          { label: 'Quotation Markup (THB)', value: fmtN(totalSell - totalCost), sub: `${totalCost > 0 ? (((totalSell - totalCost) / totalCost) * 100).toFixed(2) : 0}%`, bg: 'bg-blue-50', bd: 'border-blue-200', lc: 'text-blue-600', vc: 'text-blue-700', sc: 'text-blue-500' },
+          { label: 'Profit (THB)', value: fmtN(totalProfit), sub: `${profPct}%`, bg: 'bg-green-50', bd: 'border-green-200', lc: 'text-green-600', vc: 'text-green-700', sc: 'text-green-500' },
+          { label: 'Pending Payment (THB)', value: fmtN(pending), bg: 'bg-orange-50', bd: 'border-orange-200', lc: 'text-orange-600', vc: 'text-orange-600' },
+        ]} />
+      </div>
+    </div>
+  );
+}
+
+// ─── Services Tab ─────────────────────────────────────────────────────────────
+const SVC_FILTERS = ['All', 'Transfer', 'Sightseeing', 'Meal', 'Yacht', 'Flight', 'Others'];
+const SVC_ICONS = { Transfer: Car, Sightseeing: Compass, Meal: Utensils, Restaurant: Utensils, Yacht: Anchor, Flight: Plane, Guide: Users, Others: MoreHorizontal };
+
+function ServicesTab({ booking, serviceMasters = [], supplierMasters = [], onPersist }) {
+  const [filter, setFilter] = useState('All');
+  const [selected, setSelected] = useState(null);
+  const [editingService, setEditingService] = useState(null);
+  const [mailComposer, setMailComposer] = useState(null);
+  const [mailHistoryService, setMailHistoryService] = useState(null);
+  const [showAllMailLogs, setShowAllMailLogs] = useState(false);
+  const [emailLogs, setEmailLogs] = useState([]);
+  const loadEmailLogs = async () => {
+    try { setEmailLogs((await apiClient.get(`/supplier-emails/${encodeURIComponent(booking.id)}`)).data || []); }
+    catch { setEmailLogs([]); }
+  };
+  useEffect(() => { loadEmailLogs(); }, [booking?.id]);
+  const rawServices = (booking?.services || []).filter(s => s.type !== 'Hotel');
+  const paymentLines = bookingPaymentLines(booking);
+  const services = rawServices.map((service, index) => {
+    const master = serviceMasterFor(service, serviceMasters);
+    const sourceServiceKey = paymentLineKey('service', service, index);
+    const serviceLines = paymentLines.filter((item) => item.sourceServiceKey === sourceServiceKey || item.key === sourceServiceKey);
+    const paid = serviceLines.reduce((sum, line) => sum + linePaymentState(booking, line).supplierPaid, 0);
+    const total = serviceLines.length
+      ? serviceLines.reduce((sum, line) => sum + Number(line.totalCost || 0), 0)
+      : Number(service.totalSupplierCost || service.cost || service.supplierCost || 0);
+    const paymentDate = serviceLines
+      .map((line) => latestSupplierPaymentDate(booking, line.key))
+      .filter(Boolean)
+      .sort()
+      .at(-1) || '';
+    return serviceOf({ ...service, imageUrl: serviceImageUrl(service, master), paid, total, payStatus: paid >= total && total > 0 ? 'Paid' : paid > 0 ? 'Deposit Paid' : 'Pending', paymentDate }, index, booking);
+  });
+  const counts = SVC_FILTERS.reduce((a, t) => { a[t] = t === 'All' ? services.length : services.filter(s => s.type === t || (t === 'Others' && !SVC_FILTERS.slice(1, -1).includes(s.type))).length; return a; }, {});
+  const filtered = filter === 'All' ? services : filter === 'Others'
+    ? services.filter(s => !SVC_FILTERS.slice(1, -1).includes(s.type))
+    : services.filter(s => s.type === filter);
+  const totalCost = filtered.reduce((s, x) => s + x.cost, 0);
+  const totalSell = filtered.reduce((s, x) => s + x.selling, 0);
+  const totalProfit = filtered.reduce((s, x) => s + x.profit, 0);
+  const pending = filtered.filter(s => s.payStatus !== 'Paid').reduce((s, x) => s + Math.max(0, x.total - x.paid), 0);
+  const profPct = totalSell > 0 ? Math.round((totalProfit / totalSell) * 100) : 0;
+  const supplierMasterId = (supplier) => supplier?.id || supplier?._id || '';
+  const normaliseSupplierName = (value) => String(value || '').trim().toLowerCase();
+  const serviceBeingEditedIsYacht = editingService !== 'new' && editingService?.type === 'Yacht';
+  const serviceBeingEditedIsSightseeing = editingService !== 'new' && editingService?.type === 'Sightseeing';
+  const editingRawService = editingService !== 'new' ? editingService?._raw : null;
+  const editingServiceMaster = editingRawService ? serviceMasterFor(editingRawService, serviceMasters) : null;
+  const bookingSightseeingTimings = sightseeingTimingSlots(editingServiceMaster, editingRawService?.serviceDate || editingRawService?.date);
+  const eligibleSuppliers = supplierMasters
+    .filter((supplier) => supplier?.status !== 'Inactive')
+    .filter((supplier) => !serviceBeingEditedIsYacht || (Array.isArray(supplier?.type) ? supplier.type : [supplier?.type]).some((type) => String(type || '').toLowerCase() === 'yacht'));
+  const currentSupplierName = editingService !== 'new'
+    ? editingService?.yachtSupplier || editingService?.supplier || editingService?._raw?.yachtSupplier || editingService?._raw?.supplier || ''
+    : '';
+  const selectedSupplierId = editingService !== 'new'
+    ? editingService?._raw?.yachtSupplierId || supplierMasterId(eligibleSuppliers.find((supplier) => normaliseSupplierName(supplier?.name) === normaliseSupplierName(currentSupplierName)))
+    : '';
+  const logsForService = (service) => emailLogs.filter((log) => String(log.serviceId) === String(service?._raw?.id));
+  const logsForSupplier = (service) => {
+    const name = serviceSupplierName(service?._raw).toLowerCase();
+    const id = serviceSupplierId(service?._raw);
+    return emailLogs.filter((log) => (id && String(log.supplierId || '') === id) || supplierKey(log.supplierName, log.supplierEmail).startsWith(`${name}|`));
+  };
+
+  const historyLogs = mailHistoryService ? logsForSupplier(mailHistoryService) : [];
+
+  return (
+    <div className="flex flex-col h-full min-h-0 overflow-y-auto lg:overflow-visible">
+      {selected && <ViewModal data={selected} type={selected.type} onClose={() => setSelected(null)} onEdit={() => { setSelected(null); setEditingService(selected); }} />}
+      {mailComposer && <SupplierMailComposer booking={booking} service={mailComposer} supplierMasters={supplierMasters} onClose={() => setMailComposer(null)} onSent={(log) => setEmailLogs((current) => [log, ...current.filter((item) => item.id !== log.id)])} onRefresh={loadEmailLogs} />}
+      {mailHistoryService && <SupplierMailHistory supplierName={serviceSupplierName(mailHistoryService._raw) || 'supplier'} logs={historyLogs} onClose={() => setMailHistoryService(null)} />}
+      {showAllMailLogs && <SupplierMailHistory supplierName="All booking suppliers" logs={emailLogs} allSuppliers onClose={() => setShowAllMailLogs(false)} />}
+      
+      {/* Editing Service Modal/Form Overlay */}
+      {editingService && (() => {
+        const isNew = editingService === 'new';
+        const lbl = 'mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500';
+        const inp = 'form-input !h-9 text-xs font-semibold';
+        const Section = ({ icon: Ic, title, tone }) => <div className="col-span-full flex items-center gap-2 pt-1"><span className={`grid h-6 w-6 place-items-center rounded-md ${tone}`}><Ic className="h-3.5 w-3.5" /></span><span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">{title}</span><span className="h-px flex-1 bg-slate-200" /></div>;
+        return (
+        <div className="modal-overlay z-50" onClick={() => setEditingService(null)}>
+          <div className="modal-content !max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] rounded-2xl" onClick={e => e.stopPropagation()}>
+            <div className="bg-gradient-to-r from-blue-50 via-white to-indigo-50 border-b border-slate-200 px-4 py-3 flex items-center gap-3 flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md flex items-center justify-center flex-shrink-0"><Compass className="w-5 h-5" /></div>
+              <div className="flex-1 min-w-0">
+                <div className="text-[15px] font-extrabold text-slate-900">{isNew ? 'Add New Service' : 'Edit Service'}</div>
+                <div className="truncate text-[11px] font-medium text-slate-500">{isNew ? 'Enter service details' : `Update details for ${editingService.name}`}</div>
+              </div>
+              <button onClick={() => setEditingService(null)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors"><X className="w-4 h-4" /></button>
             </div>
 
             <form onSubmit={async e => { e.preventDefault(); const values = [...e.currentTarget.querySelectorAll('input, select')].map(input => input.value); const [name, serviceDate, time, pax, details, supplierId, totalSupplierCost, totalSellingPrice] = values; const existing = editingService === 'new' ? {} : editingService._raw; const master = serviceMasters.find(item => String(item.id) === String(existing.masterId) || String(item.name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase()); const selectedSupplier = supplierMasters.find((supplier) => String(supplierMasterId(supplier)) === String(supplierId)); const existingSupplierName = existing.yachtSupplier || existing.transferVehicleSupplier || existing.vehicleSupplierName || (typeof existing.supplier === 'object' ? existing.supplier?.name : existing.supplier) || ''; const supplier = selectedSupplier?.name || existingSupplierName; const isYacht = String(existing.type || 'Others').toLowerCase() === 'yacht'; const nextPax = Number(pax || 0); const existingChildren = Number(existing.children || 0); const existingInfants = Number(existing.infants || 0); const existingPax = Number(existing.adults || 0) + existingChildren + existingInfants; const keepExistingMix = nextPax === existingPax; const children = keepExistingMix ? existingChildren : Math.min(existingChildren, nextPax); const infants = keepExistingMix ? existingInfants : Math.min(existingInfants, Math.max(0, nextPax - children)); const record = { ...existing, id: existing.id || `service-${Date.now()}`, type: existing.type || 'Others', name, serviceDate: serviceDate || existing.serviceDate || existing.date || '', time, adults: Math.max(0, nextPax - children - infants), children, infants, details, supplier, ...(isYacht ? { yachtSupplier: supplier, yachtSupplierId: supplierMasterId(selectedSupplier) || existing.yachtSupplierId || '' } : {}), totalSupplierCost: Number(totalSupplierCost || 0), totalSellingPrice: Number(totalSellingPrice || 0), image: existing.image || master?.image, images: existing.images || master?.images }; const nextServices = editingService === 'new' ? [...(booking.services || []), record] : (booking.services || []).map(item => item.id === existing.id ? record : item); try { await onPersist({ services: nextServices }, `${editingService === 'new' ? 'Added' : 'Updated'} service ${name}`); setEditingService(null); toast.success('Service saved!'); } catch (error) { toast.error(error.message); } }} className="flex min-h-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#f8fafc] p-3.5">
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-                  <div className="mb-2.5 flex items-center gap-2"><span className="grid h-6 w-6 place-items-center rounded-md bg-[#0e8a85]/10 text-[#0e8a85]"><Compass className="h-3.5 w-3.5" /></span><span className="text-[11px] font-extrabold uppercase tracking-wider text-[#13234f]">Service details</span></div>
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-                    <div className="col-span-2"><label className={lbl}>Service name</label><input type="text" defaultValue={!isNew ? editingService.name : ''} className={inp} placeholder="e.g. Bangkok Airport To Pattaya Hotel" autoFocus /></div>
-                    <div><label className={lbl}>Date</label><input type="date" defaultValue={!isNew ? inputDateValue(editingService?._raw?.serviceDate || editingService?._raw?.date) : ''} className={inp} /></div>
-                    <div><label className={lbl}>{serviceBeingEditedIsSightseeing && bookingSightseeingTimings.length ? 'Show timing' : 'Time'}</label>
-                      {serviceBeingEditedIsSightseeing && bookingSightseeingTimings.length ? (
-                        <select defaultValue={editingService.time || ''} className="form-select !h-9 text-xs font-semibold text-slate-700">
-                          <option value="">Select show timing</option>
-                          {bookingSightseeingTimings.map((timing) => <option key={timing} value={timing}>{timing}</option>)}
-                        </select>
-                      ) : (
-                        <input type="time" defaultValue={!isNew ? editingService.time : ''} className={inp} />
-                      )}
-                    </div>
-                    <div><label className={lbl}>Guests (pax)</label><input type="number" min="1" defaultValue={!isNew ? editingService.paxCount : 2} className={inp} placeholder="2" /></div>
-                    <div><label className={lbl}>Type / details</label><input type="text" defaultValue={!isNew ? editingService.details : ''} className={inp} placeholder="e.g. Private" /></div>
-                    <div className="col-span-2">
-                      <label className={lbl}>{serviceBeingEditedIsYacht ? 'Yacht supplier' : 'Supplier'}</label>
-                      <select defaultValue={selectedSupplierId} className="form-select !h-9 text-xs font-semibold text-slate-700">
-                        <option value="">Select supplier</option>
-                        {eligibleSuppliers.map((supplier) => <option key={supplierMasterId(supplier)} value={supplierMasterId(supplier)}>{supplier.name}</option>)}
-                      </select>
-                      {serviceBeingEditedIsYacht && eligibleSuppliers.length === 0 && <p className="mt-1 text-[10px] text-amber-600">No active Yacht supplier found. Add a supplier with the Yacht type in Supplier Master.</p>}
-                    </div>
-                  </div>
+              <div className="grid min-h-0 flex-1 grid-cols-2 sm:grid-cols-6 gap-x-3 gap-y-3 overflow-y-auto p-4">
+                <Section icon={Compass} title="Service" tone="bg-blue-100 text-blue-600" />
+                <div className="col-span-2 sm:col-span-6"><label className={lbl}>Service Name</label><input type="text" defaultValue={!isNew ? editingService.name : ''} className={inp} placeholder="e.g. Bangkok Airport To Pattaya Hotel" autoFocus /></div>
+
+                <Section icon={Calendar} title="Schedule & Guests" tone="bg-violet-100 text-violet-600" />
+                <div className="col-span-1 sm:col-span-2"><label className={lbl}>Date</label><input type="date" defaultValue={!isNew ? inputDateValue(editingService?._raw?.serviceDate || editingService?._raw?.date) : ''} className={inp} /></div>
+                <div className="col-span-1 sm:col-span-2"><label className={lbl}>{serviceBeingEditedIsSightseeing && bookingSightseeingTimings.length ? 'Show Timing' : 'Time'}</label>
+                  {serviceBeingEditedIsSightseeing && bookingSightseeingTimings.length ? (
+                    <select defaultValue={editingService.time || ''} className="form-select !h-9 text-xs font-semibold text-slate-700">
+                      <option value="">Select show timing</option>
+                      {bookingSightseeingTimings.map((timing) => <option key={timing} value={timing}>{timing}</option>)}
+                    </select>
+                  ) : (
+                    <input type="time" defaultValue={!isNew ? editingService.time : ''} className={inp} />
+                  )}
+                </div>
+                <div className="col-span-1 sm:col-span-1"><label className={lbl}>Guests (Pax)</label><input type="number" min="1" defaultValue={!isNew ? editingService.paxCount : 2} className={inp} /></div>
+                <div className="col-span-1 sm:col-span-1"><label className={lbl}>Type / Details</label><input type="text" defaultValue={!isNew ? editingService.details : ''} className={inp} placeholder="e.g. Private" /></div>
+
+                <Section icon={Package} title="Supplier" tone="bg-amber-100 text-amber-600" />
+                <div className="col-span-2 sm:col-span-6">
+                  <label className={lbl}>{serviceBeingEditedIsYacht ? 'Yacht Supplier' : 'Supplier'}</label>
+                  <select defaultValue={selectedSupplierId} className="form-select !h-9 text-xs font-semibold text-slate-700">
+                    <option value="">Select Supplier</option>
+                    {eligibleSuppliers.map((supplier) => <option key={supplierMasterId(supplier)} value={supplierMasterId(supplier)}>{supplier.name}</option>)}
+                  </select>
+                  {serviceBeingEditedIsYacht && eligibleSuppliers.length === 0 && <p className="mt-1 text-[10px] text-amber-600">No active Yacht supplier found. Add a supplier with the Yacht type in Supplier Master.</p>}
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-                  <div className="mb-2.5 flex items-center gap-2"><span className="grid h-6 w-6 place-items-center rounded-md bg-[#0e8a85]/10 text-[#0e8a85]"><DollarSign className="h-3.5 w-3.5" /></span><span className="text-[11px] font-extrabold uppercase tracking-wider text-[#13234f]">Financials (THB)</span></div>
-                  <div className="grid grid-cols-2 gap-x-3">
-                    <div><label className={lbl}>Supplier cost</label><input type="number" defaultValue={!isNew ? editingService.cost : ''} className={inp} placeholder="0.00" /></div>
-                    <div><label className={lbl}>Selling price</label><input type="number" defaultValue={!isNew ? editingService.selling : ''} className={inp} placeholder="0.00" /></div>
-                  </div>
+                <Section icon={DollarSign} title="Financials (THB)" tone="bg-emerald-100 text-emerald-600" />
+                <div className="col-span-1 sm:col-span-3 rounded-xl border border-slate-300 bg-gradient-to-br from-slate-50 to-white p-3 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
+                  <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Total Supplier Cost</label>
+                  <input type="number" defaultValue={!isNew ? editingService.cost : ''} className="mt-0.5 w-full border-0 bg-transparent p-0 text-lg font-extrabold text-slate-900 outline-none focus:ring-0" placeholder="0.00" />
+                </div>
+                <div className="col-span-1 sm:col-span-3 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-3 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
+                  <label className="text-[10px] font-bold uppercase tracking-wide text-blue-600">Total Selling Price</label>
+                  <input type="number" defaultValue={!isNew ? editingService.selling : ''} className="mt-0.5 w-full border-0 bg-transparent p-0 text-lg font-extrabold text-blue-900 outline-none focus:ring-0" placeholder="0.00" />
                 </div>
               </div>
 
-              <div className="flex flex-none items-center justify-end gap-2 border-t border-slate-200 bg-white px-3.5 py-2.5">
-                <button type="button" onClick={() => setEditingService(null)} className="btn-secondary h-8 px-3.5 text-xs">Cancel</button>
-                <button type="submit" className="btn-primary h-8 justify-center gap-1.5 px-3.5 text-xs"><CheckCircle className="w-3.5 h-3.5" /> Save Service</button>
+              <div className="flex flex-none items-center justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-4 py-3">
+                <button type="button" onClick={() => setEditingService(null)} className="btn-secondary h-9 px-6 text-xs">Cancel</button>
+                <button type="submit" className="btn-primary h-9 min-w-[150px] justify-center gap-1.5 text-xs"><CheckCircle className="w-4 h-4" /> Save Service</button>
               </div>
             </form>
           </div>
@@ -762,6 +1014,7 @@ function HotelsTab({ booking, hotelMasters = [], onPersist }) {
     </div>
   );
 }
+
 
 // ─── Payments Tab ─────────────────────────────────────────────────────────────
 function PaymentsTab({ booking, onRecordPayment, onPersist }) {
@@ -1355,48 +1608,44 @@ function SuppliersTab({ booking, supplierMasters = [] }) {
       {editingSupplier && (() => {
         const isNew = editingSupplier === 'new';
         const es = isNew ? {} : editingSupplier;
-        const lbl = 'mb-1 block text-[10px] font-bold uppercase tracking-wide text-slate-500';
-        const inp = 'form-input !h-9 text-xs font-semibold';
-        const Section = ({ icon: Ic, title, tone }) => <div className="col-span-full flex items-center gap-2 pt-1"><span className={`grid h-6 w-6 place-items-center rounded-md ${tone}`}><Ic className="h-3.5 w-3.5" /></span><span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">{title}</span><span className="h-px flex-1 bg-slate-200" /></div>;
+        const lbl = 'mb-0.5 block text-[10px] font-bold uppercase tracking-wide text-slate-500';
+        const inp = 'form-input !h-8 text-xs font-semibold';
+        const Grp = ({ title, children }) => <fieldset className="rounded-xl border border-slate-200 bg-white p-3"><legend className="px-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#173567]">{title}</legend><div className="grid grid-cols-12 gap-x-2.5 gap-y-2">{children}</div></fieldset>;
         return (
-        <div className="modal-overlay as-drawer z-50" onClick={() => setEditingSupplier(null)}>
-          <div className="modal-content !max-w-3xl w-[calc(100vw-1rem)] sm:w-full p-0 overflow-hidden flex flex-col max-h-[calc(100dvh-1rem)] rounded-2xl" onClick={e => e.stopPropagation()}>
-            <div className="bg-gradient-to-r from-blue-50 via-white to-indigo-50 border-b border-slate-200 px-4 py-3 flex items-center gap-3 flex-shrink-0">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md flex items-center justify-center flex-shrink-0"><Package className="w-5 h-5" /></div>
-              <div className="flex-1 min-w-0">
-                <div className="text-[15px] font-extrabold text-slate-900">{isNew ? 'Add New Supplier' : 'Edit Supplier'}</div>
-                <div className="truncate text-[11px] font-medium text-slate-500">{isNew ? 'Enter supplier details' : `Update details for ${es.name}`}</div>
+        <div className="modal-overlay as-drawer as-drawer-narrow z-50" onClick={() => setEditingSupplier(null)}>
+          <div className="modal-content w-full p-0 overflow-hidden flex flex-col max-h-[100dvh] rounded-2xl" onClick={e => e.stopPropagation()}>
+            <div className="flex flex-shrink-0 items-center gap-2.5 bg-gradient-to-r from-[#13234f] to-[#173567] px-4 py-2.5 text-white">
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-extrabold">{isNew ? 'Add supplier' : 'Edit supplier'}</div>
+                <div className="truncate text-[11px] text-white/70">{isNew ? 'Enter supplier details' : es.name}</div>
               </div>
-              <button onClick={() => setEditingSupplier(null)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors"><X className="w-4 h-4" /></button>
+              <button onClick={() => setEditingSupplier(null)} className="grid h-7 w-7 place-items-center rounded-lg text-white/70 hover:bg-white/15 hover:text-white"><X className="w-4 h-4" /></button>
             </div>
 
             <form onSubmit={e => { e.preventDefault(); setEditingSupplier(null); toast.success('Supplier saved!'); }} className="flex min-h-0 flex-1 flex-col">
-              <div className="grid min-h-0 flex-1 grid-cols-2 sm:grid-cols-6 gap-x-3 gap-y-3 overflow-y-auto p-4">
-                <Section icon={Package} title="Supplier" tone="bg-blue-100 text-blue-600" />
-                <div className="col-span-2 sm:col-span-4"><label className={lbl}>Supplier Name</label><input type="text" defaultValue={es.name || ''} className={inp} placeholder="e.g. Rama Hospitality Co., Ltd." autoFocus /></div>
-                <div className="col-span-2 sm:col-span-2"><label className={lbl}>Type</label>
-                  <select defaultValue={es.type || 'Hotel'} className="form-select !h-9 text-xs font-semibold text-slate-700"><option>Hotel</option><option>Transfer</option><option>Sightseeing</option><option>Restaurant</option><option>Others</option></select>
-                </div>
-                <div className="col-span-2 sm:col-span-3"><label className={lbl}>Service Name</label><input type="text" defaultValue={es.service || ''} className={inp} placeholder="e.g. Ramada Plaza Bangkok" /></div>
-                <div className="col-span-2 sm:col-span-3"><label className={lbl}>Service Details</label><input type="text" defaultValue={es.serviceDetail || ''} className={inp} placeholder="e.g. Deluxe Room (2 Rooms, 4 Pax)" /></div>
-
-                <Section icon={User} title="Contact" tone="bg-violet-100 text-violet-600" />
-                <div className="col-span-1 sm:col-span-2"><label className={lbl}>Contact Person</label><input type="text" defaultValue={es.contact || ''} className={inp} placeholder="Name" /></div>
-                <div className="col-span-1 sm:col-span-2"><label className={lbl}>Phone</label><input type="text" defaultValue={es.phone || ''} className={inp} placeholder="Phone Number" /></div>
-                <div className="col-span-2 sm:col-span-2"><label className={lbl}>Email</label><input type="email" defaultValue={es.email || ''} className={`${inp} !text-blue-600`} placeholder="Email Address" /></div>
-
-                <Section icon={DollarSign} title="Financials & Terms" tone="bg-emerald-100 text-emerald-600" />
-                <div className="col-span-2 sm:col-span-2 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-3 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
-                  <label className="text-[10px] font-bold uppercase tracking-wide text-blue-600">Amount (THB)</label>
-                  <input type="number" defaultValue={es.amount ?? ''} className="mt-0.5 w-full border-0 bg-transparent p-0 text-lg font-extrabold text-blue-900 outline-none focus:ring-0" placeholder="0.00" />
-                </div>
-                <div className="col-span-1 sm:col-span-2"><label className={lbl}>Booking Ref.</label><input type="text" defaultValue={es.ref || ''} className={inp} placeholder="Reference No." /></div>
-                <div className="col-span-1 sm:col-span-2"><label className={lbl}>Due Date</label><input type="text" defaultValue={es.due || ''} className={inp} placeholder="e.g. 05 Aug 2026" /></div>
+              <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto bg-[#f4f7fb] p-3">
+                <Grp title="Supplier">
+                  <div className="col-span-8"><label className={lbl}>Name</label><input type="text" defaultValue={es.name || ''} className={inp} placeholder="e.g. Rama Hospitality Co., Ltd." autoFocus /></div>
+                  <div className="col-span-4"><label className={lbl}>Type</label>
+                    <select defaultValue={es.type || 'Hotel'} className="form-select !h-8 text-xs font-semibold text-slate-700"><option>Hotel</option><option>Transfer</option><option>Sightseeing</option><option>Restaurant</option><option>Others</option></select>
+                  </div>
+                  <div className="col-span-6"><label className={lbl}>Service</label><input type="text" defaultValue={es.service || ''} className={inp} placeholder="e.g. Ramada Plaza Bangkok" /></div>
+                  <div className="col-span-6"><label className={lbl}>Details</label><input type="text" defaultValue={es.serviceDetail || ''} className={inp} placeholder="e.g. Deluxe Room" /></div>
+                </Grp>
+                <Grp title="Contact">
+                  <div className="col-span-4"><label className={lbl}>Person</label><input type="text" defaultValue={es.contact || ''} className={inp} placeholder="Name" /></div>
+                  <div className="col-span-4"><label className={lbl}>Phone</label><input type="text" defaultValue={es.phone || ''} className={inp} placeholder="Phone" /></div>
+                  <div className="col-span-4"><label className={lbl}>Email</label><input type="email" defaultValue={es.email || ''} className={inp} placeholder="Email" /></div>
+                </Grp>
+                <Grp title="Payable">
+                  <div className="col-span-4"><label className={lbl}>Amount (THB)</label><input type="number" defaultValue={es.amount ?? ''} className={`${inp} !font-extrabold !text-[#13234f]`} placeholder="0.00" /></div>
+                  <div className="col-span-4"><label className={lbl}>Booking ref</label><input type="text" defaultValue={es.ref || ''} className={inp} placeholder="Reference" /></div>
+                  <div className="col-span-4"><label className={lbl}>Due date</label><input type="text" defaultValue={es.due || ''} className={inp} placeholder="YYYY-MM-DD" /></div>
+                </Grp>
               </div>
-
-              <div className="flex flex-none items-center justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-4 py-3">
-                <button type="button" onClick={() => setEditingSupplier(null)} className="btn-secondary h-9 px-6 text-xs">Cancel</button>
-                <button type="submit" className="btn-primary h-9 min-w-[150px] justify-center gap-1.5 text-xs"><CheckCircle className="w-4 h-4" /> Save Supplier</button>
+              <div className="flex flex-none items-center justify-end gap-2 border-t border-slate-200 bg-white px-3 py-2">
+                <button type="button" onClick={() => setEditingSupplier(null)} className="btn-secondary h-8 px-4 text-xs">Cancel</button>
+                <button type="submit" className="btn-primary h-8 min-w-[120px] justify-center gap-1.5 text-xs"><CheckCircle className="w-3.5 h-3.5" /> Save</button>
               </div>
             </form>
           </div>
@@ -1921,57 +2170,95 @@ export default function BookingDetail() {
     + Number(paymentGuideCost || 0) + Number(paymentVehicleCost || 0) + Number(paymentTaxAmount || 0)
   ) : 0;
 
+  const tripState = (() => {
+    const today = todayIsoInTimeZone();
+    const a = isoDayOf(booking.arrivalDate);
+    const d = isoDayOf(booking.departureDate);
+    const nights = a && d ? Math.max(0, dayGap(a, d)) : null;
+    if (booking.status === 'Cancelled') return { label: 'Cancelled', nights };
+    if (!a) return { label: 'Dates not set', nights };
+    const toStart = dayGap(today, a);
+    if (toStart > 1) return { label: `Travelling in ${toStart} days`, nights };
+    if (toStart === 1) return { label: 'Travelling tomorrow', nights };
+    if (d && dayGap(today, d) < 0) return { label: `Completed ${Math.abs(dayGap(today, d))} days ago`, nights };
+    if (toStart === 0) return { label: 'Arriving today', nights };
+    return { label: d ? `On trip · ${Math.max(0, dayGap(today, d))} days left` : 'On trip', nights };
+  })();
+  const tabCounts = {
+    Hotels: (booking.hotels || []).length,
+    Services: (booking.services || []).filter((x) => x.type !== 'Hotel').length,
+    Payments: (booking.payments || []).length,
+  };
+
   return (
-    <div className="flex flex-col h-full" style={{ overflow: 'hidden' }}>
-      {/* Header */}
-      <div className="bg-white border-b border-slate-200 px-3 sm:px-4 pt-2 pb-0 flex-shrink-0">
-        <div className="flex items-center justify-between gap-2 pb-2">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <button onClick={() => navigate('/app/bookings')} className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm font-extrabold text-slate-900 leading-none">{booking.id}</h1>
-                <StatusBadge status={booking.status} />
-              </div>
-              <p className="text-[11px] text-slate-400 mt-0.5 truncate">{booking.agentName} • {booking.guestName} • {booking.destination}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button onClick={() => setShowVoucherOptions(true)} title="Create voucher" className="btn-secondary h-8 px-2.5 sm:px-3 text-xs gap-1.5"><FileText className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Create voucher</span></button>
+    <div className="flex flex-col h-full bg-[#f4f7fb]" style={{ overflow: 'hidden' }}>
+      {/* Top bar */}
+      <div className="flex flex-none items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-2 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <button onClick={() => navigate('/app/bookings')} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50" title="Back to bookings"><ArrowLeft className="h-4 w-4" /></button>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2"><h1 className="text-[15px] font-black tracking-tight text-[#13234f]">{booking.id}</h1><StatusBadge status={booking.status} /></div>
+            <p className="truncate text-[11px] text-slate-400">{booking.guestName} · {booking.destination} · {formatDate(booking.arrivalDate)} → {formatDate(booking.departureDate)}</p>
           </div>
         </div>
-
-        {/* Progress */}
-        <div className="flex items-center pb-1.5">
-          {progressSteps.map((step, i) => {
-            const done = progressDone(step.key);
-            return (
-              <React.Fragment key={step.key}>
-                <div className={`flex items-center gap-1 text-[10px] font-bold ${done ? 'text-green-600' : 'text-slate-300'}`}>
-                  {done ? <CheckCircle className="w-3.5 h-3.5 flex-shrink-0" /> : <Circle className="w-3.5 h-3.5 flex-shrink-0" />}
-                  <span className="hidden sm:inline whitespace-nowrap">{step.label}</span>
-                </div>
-                {i < progressSteps.length - 1 && (
-                  <div className={`flex-1 h-0.5 mx-1.5 min-w-3 rounded-full ${done && progressDone(progressSteps[i + 1]?.key) ? 'bg-green-400' : 'bg-slate-200'}`} />
-                )}
-              </React.Fragment>
-            );
-          })}
-        </div>
-
-        {/* Tabs */}
-        <div className="flex items-center overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {TABS.map(tab => (
-            <button key={tab} onClick={() => setActiveTab(tab)}
-              className={`pb-2 px-3 shrink-0 text-xs font-bold whitespace-nowrap border-b-2 transition-all ${activeTab === tab ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-400 hover:text-slate-600 hover:border-slate-200'}`}>
-              {tab}
-            </button>
-          ))}
+        <div className="flex shrink-0 items-center gap-2">
+          <button onClick={() => setShowVoucherOptions(true)} title="Create voucher" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] px-3 text-xs font-bold text-white shadow-sm hover:opacity-95"><FileText className="h-3.5 w-3.5" /><span className="hidden sm:inline">Create voucher</span></button>
         </div>
       </div>
 
+      <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[232px_minmax(0,1fr)] lg:grid-rows-1">
+        {/* Rail */}
+        <aside className="flex flex-col gap-3 overflow-y-auto border-b border-slate-200 bg-white p-3 lg:border-b-0 lg:border-r">
+          {/* mobile nav */}
+          <div className="flex gap-1 overflow-x-auto lg:hidden [scrollbar-width:none]">
+            {TABS.map((tab) => <button key={tab} onClick={() => setActiveTab(tab)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${activeTab === tab ? 'bg-[#13234f] text-white' : 'bg-slate-100 text-slate-500'}`}>{tab}</button>)}
+          </div>
+          {/* trip state + payment */}
+          <div className="hidden rounded-xl bg-gradient-to-br from-[#13234f] to-[#173567] p-3 text-white lg:block">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-white/60">Trip</div>
+            <div className="mt-0.5 text-sm font-extrabold leading-tight">{tripState.label}</div>
+            <div className="mt-3 flex items-end justify-between"><div><div className="text-[10px] text-white/60">Paid</div><div className="text-sm font-black">{fmtI(booking.paidAmount)}</div></div><div className="text-right"><div className="text-[10px] text-white/60">Due</div><div className="text-sm font-black text-amber-300">{fmtI(booking.balanceDue)}</div></div></div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-[#2dd4bf]" style={{ width: `${paidPercent}%` }} /></div>
+            <div className="mt-1 text-right text-[10px] text-white/60">{paidPercent}% received</div>
+          </div>
+          {/* nav */}
+          <nav className="hidden flex-col gap-0.5 lg:flex">
+            {TABS.map((tab) => {
+              const Ico = TAB_ICONS[tab] || FileText;
+              const active = activeTab === tab;
+              return (
+                <button key={tab} onClick={() => setActiveTab(tab)} className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-bold transition-colors ${active ? 'bg-[#13234f] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}>
+                  <Ico className={`h-4 w-4 ${active ? 'text-[#2dd4bf]' : 'text-slate-400'}`} />
+                  <span className="flex-1">{tab}</span>
+                  {tabCounts[tab] != null && <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500'}`}>{tabCounts[tab]}</span>}
+                </button>
+              );
+            })}
+          </nav>
+          {/* stages */}
+          <div className="hidden lg:block">
+            <div className="mb-1.5 px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Stages</div>
+            <ol className="relative ml-1.5 space-y-2 border-l border-slate-200 pl-4">
+              {progressSteps.map((step) => {
+                const done = progressDone(step.key);
+                return (
+                  <li key={step.key} className="relative flex items-center gap-2 text-xs">
+                    <span className={`absolute -left-[21px] grid h-3 w-3 place-items-center rounded-full ring-2 ring-white ${done ? 'bg-[#0e8a85]' : 'bg-slate-200'}`} />
+                    <span className={done ? 'font-bold text-slate-700' : 'font-medium text-slate-400'}>{step.label}</span>
+                    {done && <CheckCircle className="ml-auto h-3.5 w-3.5 text-[#0e8a85]" />}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+          {/* people */}
+          <div className="mt-auto hidden space-y-1 rounded-xl bg-slate-50 p-2.5 text-[11px] lg:block">
+            <div className="flex justify-between gap-2"><span className="text-slate-400">Agent</span><span className="truncate font-bold text-slate-700">{booking.agentName || '—'}</span></div>
+            <div className="flex justify-between gap-2"><span className="text-slate-400">Sales</span><span className="truncate font-bold text-slate-700">{booking.salesPerson || '—'}</span></div>
+          </div>
+        </aside>
+
+        <div className="flex min-h-0 min-w-0 flex-col">
       {showVoucherOptions && <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/45 backdrop-blur-[4px] p-4" onMouseDown={() => setShowVoucherOptions(false)}>
         <div className="w-full max-w-2xl rounded-2xl bg-white p-5 shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
           <div className="mb-4 flex items-start justify-between gap-4"><div><h2 className="text-base font-extrabold text-slate-900">Choose voucher type</h2><p className="mt-1 text-xs text-slate-500">Create a full booking voucher or a separate voucher for one service group.</p></div><button onClick={() => setShowVoucherOptions(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"><X className="h-4 w-4" /></button></div>
@@ -2046,201 +2333,111 @@ export default function BookingDetail() {
       )}
 
       {/* Tab content */}
-      <div className="flex-1 p-2 sm:p-3 bg-slate-50 flex flex-col" style={{ minHeight: 0, overflow: 'hidden' }}>
+        <div className="bd-body flex min-h-0 flex-1 flex-col p-2 sm:p-3" style={{ overflow: 'hidden' }}>
         {activeTab === 'Overview' && (
-          <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-4 h-full overflow-auto">
-            {/* Left Column */}
-            <div className="space-y-4">
-              
-              {/* Booking Information */}
-              <div className="bg-white rounded-2xl border border-slate-300 overflow-hidden relative shadow-sm">
-                {/* Banner Background Placeholder */}
-                <div className="absolute top-0 right-0 w-2/3 h-24 bg-gradient-to-l from-blue-100/60 to-white/0 pointer-events-none" />
-                
-                <div className="p-5">
-                  <div className="flex items-start justify-between relative z-10 mb-5">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
-                        <FileText className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <h3 className="text-[15px] font-extrabold text-slate-800">Booking Information</h3>
-                        <p className="text-[11px] text-slate-500 font-medium">Complete details of this confirmed booking</p>
-                      </div>
-                    </div>
-                    <div className="bg-emerald-50 text-emerald-600 border border-emerald-100 px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 shadow-sm">
-                      <Calendar className="w-3.5 h-3.5" /> Traveling in 6 days
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 relative z-10">
-                    {[
-                      { label: 'Booking ID', value: booking.id, icon: FileText, color: 'text-slate-600', bg: 'bg-slate-100' },
-                      { label: 'Quotation ID', value: booking.quotationId || '—', icon: FileText, color: 'text-indigo-600', bg: 'bg-indigo-100', href: booking.quotationId ? `/quotations/${encodeURIComponent(booking.quotationId)}` : '' },
-                      { label: 'Query ID', value: booking.queryId || '—', icon: Search, color: 'text-cyan-600', bg: 'bg-cyan-100' },
-                      { label: 'Agent', value: booking.agentName, icon: User, color: 'text-emerald-600', bg: 'bg-emerald-100' },
-                      { label: 'Guest', value: booking.guestName, icon: Users, color: 'text-purple-600', bg: 'bg-purple-100' },
-                      
-                      { label: 'Destination', value: booking.destination, icon: MapPin, color: 'text-rose-600', bg: 'bg-rose-100' },
-                      { label: 'Arrival', value: formatDate(booking.arrivalDate), icon: Plane, color: 'text-blue-500', bg: 'bg-blue-50' },
-                      { label: 'Departure', value: formatDate(booking.departureDate), icon: Plane, color: 'text-orange-500', bg: 'bg-orange-50' },
-                      { label: 'Currency', value: booking.currency, icon: DollarSign, color: 'text-green-600', bg: 'bg-green-100' },
-                      { label: 'Adults', value: booking.adults, icon: User, color: 'text-slate-600', bg: 'bg-slate-100' },
-
-                      { label: 'Children', value: booking.children, icon: User, color: 'text-purple-500', bg: 'bg-purple-50' },
-                      { label: 'Arr. Flight', value: booking.arrivalFlight || '—', icon: Plane, color: 'text-sky-500', bg: 'bg-sky-50' },
-                      { label: 'Dep. Flight', value: booking.departureFlight || '—', icon: Plane, color: 'text-indigo-500', bg: 'bg-indigo-50' },
-                      { label: 'Arr. Time', value: booking.arrivalTime || '—', icon: Clock, color: 'text-purple-500', bg: 'bg-purple-50' },
-                      { label: 'Sales Person', value: booking.salesPerson, icon: User, color: 'text-blue-700', bg: 'bg-blue-100' },
-                    ].map((item, idx) => (
-                      <div key={idx} onClick={item.href ? () => navigate(item.href) : undefined} role={item.href ? 'button' : undefined} tabIndex={item.href ? 0 : undefined} onKeyDown={item.href ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigate(item.href); } } : undefined} className={`bg-slate-50 p-2.5 rounded-xl border border-slate-300 shadow-sm flex items-center gap-2.5 hover:bg-white hover:border-blue-300 transition-colors ${item.href ? 'cursor-pointer hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300' : ''}`}>
-                        <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${item.bg} ${item.color}`}>
-                          <item.icon className="w-3.5 h-3.5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-[9px] font-bold text-slate-400 uppercase tracking-wide">{item.label}</div>
-                          <div className="text-[11px] font-extrabold text-slate-800 truncate" title={item.value}>{item.value}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+          <div className="h-full space-y-3 overflow-auto">
+            {/* Trip banner */}
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#13234f] via-[#173567] to-[#0e6f6b] p-4 text-white">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/60"><MapPin className="h-3.5 w-3.5" /> {booking.destination || '—'}</div>
+                  <div className="mt-1 text-xl font-black leading-tight">{formatDate(booking.arrivalDate)} <span className="text-white/50">→</span> {formatDate(booking.departureDate)}</div>
+                  <div className="mt-1 text-xs text-white/70">{tripState.nights != null ? `${tripState.nights} nights · ` : ''}{booking.adults || 0} adults{Number(booking.children) ? ` · ${booking.children} children` : ''} · {booking.currency || 'THB'}</div>
                 </div>
-              </div>
-
-              {/* Guest information stays attached to the booking snapshot and is
-                  shown here without changing the voucher guest workflow. */}
-              <div className="bg-white rounded-2xl border border-slate-300 overflow-hidden shadow-sm">
-                <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700"><Users className="h-5 w-5" /></div>
-                  <div><h3 className="text-[15px] font-extrabold text-slate-800">Guest Details</h3><p className="text-[11px] font-medium text-slate-500">Guest information attached to this booking</p></div>
-                </div>
-                <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left"><thead><tr>{['Guest', 'Contact', 'Passport', 'Date of birth', 'Nationality'].map((label) => <th key={label} className="table-header">{label}</th>)}</tr></thead><tbody>{bookingGuests.map((guest, index) => <tr key={guest.id || `${guest.name || 'guest'}-${index}`} className="table-row"><td className="table-cell"><div className="font-semibold text-slate-800">{guest.name || '—'}{guest.isLeader && <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-700">Leader</span>}</div><div className="text-[10px] text-slate-400">{guest.type || (index < Number(booking.adults || 0) ? 'Adult' : 'Guest')}</div></td><td className="table-cell"><div>{guest.phone || '—'}</div><div className="text-[10px] text-blue-600">{guest.email || '—'}</div></td><td className="table-cell">{guest.passport || guest.passportNo || '—'}</td><td className="table-cell">{formatDate(guest.dob || guest.dateOfBirth, '—')}</td><td className="table-cell">{guest.nationality || '—'}</td></tr>)}</tbody></table></div>
-              </div>
-
-              {/* Financial Summary */}
-              <div className="bg-white rounded-2xl border border-slate-300 p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shadow-md shadow-orange-500/20">
-                      <BarChart2 className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-[15px] font-extrabold text-slate-800">Financial Summary</h3>
-                      <p className="text-[11px] text-slate-500 font-medium">Key financial information for this booking</p>
-                    </div>
-                  </div>
-
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
-                  {[
-                    { label: 'Total Selling', value: fmtN(booking.totalSelling), icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-600', lightBg: 'bg-blue-50/50', border: 'border-blue-100' },
-                    { label: 'Quotation Markup', value: fmtN(quotationMarkup), icon: Percent, color: 'text-indigo-600', bg: 'bg-indigo-500', lightBg: 'bg-indigo-50/50', border: 'border-indigo-100', badge: `${quotationMarkupPercent.toFixed(1)}%` },
-                    { label: 'Actual Gross Profit', value: fmtN(booking.profit), icon: Activity, color: 'text-emerald-600', bg: 'bg-emerald-500', lightBg: 'bg-emerald-50/50', border: 'border-emerald-100', badge: `${profitMargin}%` },
-                    { label: 'Balance Due', value: fmtN(booking.balanceDue), icon: CreditCard, color: 'text-red-600', bg: 'bg-red-500', lightBg: 'bg-red-50/50', border: 'border-red-100' },
-                  ].map((c, i) => (
-                    <div key={i} className={`rounded-xl border ${c.border} ${c.lightBg} p-3.5 flex flex-col justify-center relative overflow-hidden group`}>
-                      <div className="flex items-center gap-3 relative z-10">
-                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white ${c.bg} shadow-sm flex-shrink-0`}><c.icon className="w-4 h-4" /></div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-1">
-                            <div className="text-[10px] font-bold text-slate-500 uppercase">{c.label}</div>
-                            {c.badge && <div className="bg-white/80 backdrop-blur-sm px-1.5 py-0.5 rounded text-[9px] font-extrabold text-emerald-700 border border-emerald-200/50">{c.badge}</div>}
-                          </div>
-                          <div className="text-[15px] font-black text-slate-800 mt-0.5">{c.value}</div>
-                        </div>
-                      </div>
-                      <div className="absolute right-0 bottom-0 w-24 h-12 opacity-10 pointer-events-none" style={{ background: `linear-gradient(to top right, transparent, ${c.color.replace('text-', '')})`, filter: 'blur(15px)' }} />
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase mb-2">
-                  <span>Payment Progress</span>
-                  <span className={paidPercent === 100 ? 'text-green-600' : 'text-slate-500'}>{paidPercent}% ({fmtN(booking.paidAmount)} of {fmtN(booking.totalSelling)})</span>
-                </div>
-                <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200/50">
-                  <div className="bg-blue-600 h-full rounded-full transition-all relative" style={{ width: `${paidPercent}%` }}>
-                    <div className="absolute inset-0 bg-white/20" style={{ backgroundImage: 'linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent)', backgroundSize: '1rem 1rem' }} />
-                  </div>
+                <div className="flex flex-wrap gap-2">
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur">{tripState.label}</span>
+                  {booking.arrivalFlight && <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold"><Plane className="h-3 w-3" /> {booking.arrivalFlight}{booking.arrivalTime ? ` · ${booking.arrivalTime}` : ''}</span>}
+                  {booking.departureFlight && <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold"><Plane className="h-3 w-3 rotate-45" /> {booking.departureFlight}</span>}
                 </div>
               </div>
             </div>
 
-            {/* Right Column */}
-            <div className="space-y-4">
-              
-              {/* Supplier Payables */}
-              <div className="bg-white rounded-2xl border border-slate-300 p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-md shadow-purple-500/20">
-                      <DollarSign className="w-4 h-4" />
-                    </div>
-                    <h3 className="text-[14px] font-extrabold text-slate-800">Supplier Payables</h3>
+            <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
+              <div className="space-y-3">
+                {/* Reference sheet */}
+                <section className="rounded-2xl border border-slate-200 bg-white">
+                  <header className="border-b border-slate-100 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-slate-400">References</header>
+                  <div className="grid divide-slate-100 sm:grid-cols-3 sm:divide-x">
+                    {[
+                      ['Booking ID', booking.id, ''],
+                      ['Quotation', booking.quotationId || '—', booking.quotationId ? `/quotations/${encodeURIComponent(booking.quotationId)}` : ''],
+                      ['Query', booking.queryId || '—', ''],
+                    ].map(([label, value, href]) => (
+                      <div key={label} className="px-4 py-2.5">
+                        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{label}</div>
+                        {href ? <button type="button" onClick={() => navigate(href)} className="text-sm font-extrabold text-[#0e8a85] hover:underline">{value}</button> : <div className="text-sm font-extrabold text-slate-800">{value}</div>}
+                      </div>
+                    ))}
                   </div>
-                  <span className="bg-slate-50 border border-slate-200 text-slate-600 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">{(booking.payables || []).length}</span>
-                </div>
-                
-                {(booking.payables || []).length > 0 ? (
-                  <div className="space-y-2.5">
-                    {(booking.payables || []).map(p => (
-                      <div key={p.id} className="p-3 border border-slate-100 bg-slate-50/50 rounded-xl hover:bg-slate-50 hover:border-slate-200 transition-colors">
-                        <div className="flex justify-between items-start mb-1.5">
-                          <div className="text-[11px] font-bold text-slate-800 truncate pr-2">{p.supplier}</div>
-                          <div className="text-[12px] font-extrabold text-slate-900">{fmtN(p.balance)}</div>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <div className="text-[9px] font-semibold text-slate-400">{formatDate(p.dueDate)}</div>
-                          <StatusBadge status={p.status} size="xs" />
+                </section>
+
+                {/* Guests */}
+                <section className="rounded-2xl border border-slate-200 bg-white">
+                  <header className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5"><span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Guests</span><span className="rounded-full bg-slate-100 px-2 text-[10px] font-extrabold text-slate-500">{bookingGuests.length}</span></header>
+                  <div className="grid gap-2 p-3 sm:grid-cols-2">
+                    {bookingGuests.map((guest, index) => (
+                      <div key={guest.id || `${guest.name || 'guest'}-${index}`} className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-2.5">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#13234f] text-xs font-extrabold text-white">{String(guest.name || 'G').trim().charAt(0).toUpperCase()}</span>
+                        <div className="min-w-0 flex-1 text-[11px]">
+                          <div className="flex items-center gap-1.5"><span className="truncate text-[13px] font-extrabold text-slate-800">{guest.name || '—'}</span>{guest.isLeader && <span className="rounded bg-amber-100 px-1.5 text-[9px] font-extrabold text-amber-700">LEADER</span>}</div>
+                          <div className="text-slate-400">{guest.type || (index < Number(booking.adults || 0) ? 'Adult' : 'Guest')}{guest.nationality ? ` · ${guest.nationality}` : ''}</div>
+                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-slate-500">
+                            {guest.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{guest.phone}</span>}
+                            {guest.email && <span className="inline-flex items-center gap-1 truncate"><Mail className="h-3 w-3" />{guest.email}</span>}
+                            {(guest.passport || guest.passportNo) && <span className="inline-flex items-center gap-1"><Hash className="h-3 w-3" />{guest.passport || guest.passportNo}</span>}
+                            {(guest.dob || guest.dateOfBirth) && <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" />{formatDate(guest.dob || guest.dateOfBirth, '—')}</span>}
+                          </div>
                         </div>
                       </div>
                     ))}
                   </div>
-                ) : (
-                  <div className="bg-slate-50/50 rounded-xl border border-slate-200 p-6 flex flex-col items-center justify-center text-center">
-                    <div className="w-16 h-16 mb-2 opacity-60 flex items-center justify-center relative">
-                      <FileText className="w-10 h-10 text-blue-300 absolute" />
-                      <div className="w-5 h-5 rounded-full bg-blue-600 absolute bottom-1 right-1 flex items-center justify-center text-white border-2 border-slate-50"><DollarSign className="w-3 h-3" /></div>
-                    </div>
-                    <div className="text-[12px] font-extrabold text-slate-800">No payables yet.</div>
-                    <div className="text-[10px] text-slate-400 mt-1 max-w-[180px] leading-tight font-medium">Supplier payable details will appear here once services are added.</div>
+                </section>
+
+                {/* Money */}
+                <section className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <div className="mb-2 flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-slate-400"><span>Money</span><span className={paidPercent === 100 ? 'text-emerald-600' : ''}>{paidPercent}% received</span></div>
+                  <div className="flex h-3 overflow-hidden rounded-full bg-slate-100"><div className="bg-[#0e8a85]" style={{ width: `${paidPercent}%` }} /><div className="bg-amber-300" style={{ width: `${100 - paidPercent}%` }} /></div>
+                  <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+                    {[
+                      ['Total selling', fmtN(booking.totalSelling), 'text-[#13234f]', ''],
+                      ['Received', fmtN(booking.paidAmount), 'text-[#0e8a85]', ''],
+                      ['Balance due', fmtN(booking.balanceDue), Number(booking.balanceDue) > 0 ? 'text-red-600' : 'text-emerald-600', ''],
+                      ['Gross profit', fmtN(booking.profit), 'text-slate-800', `${profitMargin}%`],
+                    ].map(([label, value, tone, badge]) => (
+                      <div key={label} className="rounded-xl bg-slate-50 px-3 py-2"><div className="flex items-center justify-between text-[10px] font-bold uppercase text-slate-400"><span>{label}</span>{badge && <span className="rounded bg-emerald-100 px-1 text-emerald-700">{badge}</span>}</div><div className={`text-[15px] font-black ${tone}`}>{value}</div></div>
+                    ))}
                   </div>
-                )}
+                  <div className="mt-2 text-[11px] text-slate-400">Quotation markup {fmtN(quotationMarkup)} ({quotationMarkupPercent.toFixed(1)}% on cost)</div>
+                </section>
               </div>
 
-              {/* Recent Activity */}
-              <div className="bg-white rounded-2xl border border-slate-300 p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20">
-                      <Activity className="w-4 h-4" />
-                    </div>
-                    <h3 className="text-[14px] font-extrabold text-slate-800">Recent Activity</h3>
-                  </div>
+              <div className="space-y-3">
+                <section className="rounded-2xl border border-slate-200 bg-white">
+                  <header className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5"><span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Supplier payables</span><span className="rounded-full bg-slate-100 px-2 text-[10px] font-extrabold text-slate-500">{(booking.payables || []).length}</span></header>
+                  {(booking.payables || []).length > 0 ? (
+                    <ul className="divide-y divide-slate-100">
+                      {(booking.payables || []).map((p) => (
+                        <li key={p.id} className="flex items-center justify-between gap-2 px-4 py-2.5">
+                          <div className="min-w-0"><div className="truncate text-xs font-bold text-slate-800">{p.supplier}</div><div className="text-[10px] text-slate-400">Due {formatDate(p.dueDate)}</div></div>
+                          <div className="text-right"><div className="text-xs font-extrabold text-slate-900">{fmtN(p.balance)}</div><StatusBadge status={p.status} size="xs" /></div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <div className="px-4 py-6 text-center text-xs font-semibold text-slate-400">No payables yet</div>}
+                </section>
 
-                </div>
-                
-                <div className="space-y-4">
-                  {(booking.activityLog || []).slice(-5).reverse().map((log, i) => {
-                    const isSystem = log.user === 'System' || log.action.includes('synchronize');
-                    return (
-                      <div key={i} className="flex gap-3 relative group">
-                        <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 z-10 ${isSystem ? 'bg-emerald-100 text-emerald-600' : 'bg-blue-100 text-blue-600'}`}>
-                          {isSystem ? <RefreshCw className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-[11px] font-bold text-slate-800 leading-snug">{log.action}</div>
-                          <div className="text-[9px] font-medium text-slate-400 mt-0.5">{formatDate(log.date)} • {log.user}</div>
-                        </div>
-                        <div className="text-[9px] font-bold text-slate-400 flex-shrink-0 pt-0.5">
-                          {new Date(log.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {!booking.activityLog?.length && <div className="text-[11px] text-slate-400 text-center py-4 font-semibold">No activity yet.</div>}
-                </div>
+                <section className="rounded-2xl border border-slate-200 bg-white">
+                  <header className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5"><span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Recent activity</span><button type="button" onClick={() => setActiveTab('Activity Log')} className="text-[11px] font-bold text-[#0e8a85] hover:underline">View all</button></header>
+                  <ul className="space-y-3 p-4">
+                    {(booking.activityLog || []).slice(-5).reverse().map((log, i) => (
+                      <li key={i} className="flex gap-2.5">
+                        <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#0e8a85]" />
+                        <div className="min-w-0 flex-1"><div className="text-xs font-semibold leading-snug text-slate-700">{log.action}</div><div className="text-[10px] text-slate-400">{formatDate(log.date)} · {log.user}</div></div>
+                      </li>
+                    ))}
+                    {!booking.activityLog?.length && <li className="py-2 text-center text-xs font-semibold text-slate-400">No activity yet</li>}
+                  </ul>
+                </section>
               </div>
             </div>
           </div>
@@ -2251,56 +2448,31 @@ export default function BookingDetail() {
         {activeTab === 'Suppliers' && <SuppliersTab booking={booking} supplierMasters={suppliers} />}
         {activeTab === 'Payments' && <PaymentsTab booking={booking} onRecordPayment={openLinePayment} onPersist={persistBooking} />}
         {activeTab === 'Activity Log' && (
-          <div className="h-full overflow-hidden flex flex-col">
-            <div className="card flex-1 overflow-auto p-0 relative">
-              <div className="sticky top-0 bg-white/90 backdrop-blur-md border-b border-slate-100 p-4 z-20 flex items-center justify-between">
-                <div>
-                  <h2 className="text-sm font-extrabold text-slate-800">Booking Activity History</h2>
-                  <p className="text-[10px] font-semibold text-slate-400">Complete audit trail of all actions</p>
-                </div>
-                <div className="bg-slate-100 text-slate-500 text-[10px] font-bold px-2.5 py-1 rounded-lg">
-                  {(booking.activityLog || []).length} Records
-                </div>
-              </div>
-              
-              <div className="p-6">
-                <div className="space-y-0 relative before:absolute before:inset-y-0 before:left-[19px] before:w-0.5 before:bg-slate-100">
-                  {(booking.activityLog || []).map((log, i) => {
-                    const isNew = i === 0;
-                    return (
-                      <div key={i} className="flex gap-4 relative py-3 group">
-                        <div className={`w-10 h-10 rounded-full border-4 border-white flex items-center justify-center flex-shrink-0 z-10 shadow-sm transition-transform group-hover:scale-110 ${isNew ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-400'}`}>
-                          <Activity className="w-4 h-4" />
-                        </div>
-                        <div className={`flex-1 rounded-xl p-3 border transition-colors ${isNew ? 'bg-blue-50/50 border-blue-100' : 'bg-white border-slate-100 group-hover:border-slate-200 group-hover:bg-slate-50'}`}>
-                          <div className="flex items-start justify-between gap-4">
-                            <div>
-                              <div className={`text-xs font-bold ${isNew ? 'text-blue-900' : 'text-slate-800'}`}>{log.action}</div>
-                              <div className="text-[10px] font-medium text-slate-500 mt-1 flex items-center gap-1.5">
-                                <User className="w-3 h-3 text-slate-400" /> {log.user}
-                              </div>
-                            </div>
-                            <div className="text-[10px] font-bold text-slate-500 bg-white px-2 py-1 rounded-md border border-slate-100 shadow-sm flex items-center gap-1 flex-shrink-0">
-                              <Calendar className="w-3 h-3 text-slate-400" /> {formatDate(log.date)}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {!booking.activityLog?.length && (
-                    <div className="text-center py-10">
-                      <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-3">
-                        <Activity className="w-5 h-5 text-slate-300" />
-                      </div>
-                      <div className="text-xs font-bold text-slate-500">No activity yet</div>
-                    </div>
-                  )}
-                </div>
-              </div>
+          <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="flex flex-none items-center justify-between border-b border-slate-100 px-4 py-2.5">
+              <div className="text-sm font-extrabold text-[#13234f]">Activity log</div>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-500">{(booking.activityLog || []).length} records</span>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto">
+              {(booking.activityLog || []).length ? (
+                <table className="w-full text-left text-xs">
+                  <thead className="sticky top-0 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400"><tr><th className="px-4 py-2">When</th><th className="px-4 py-2">By</th><th className="px-4 py-2">Action</th></tr></thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {[...(booking.activityLog || [])].reverse().map((log, i) => (
+                      <tr key={i} className="hover:bg-slate-50/70">
+                        <td className="whitespace-nowrap px-4 py-2 font-semibold text-slate-500">{formatDate(log.date)}</td>
+                        <td className="whitespace-nowrap px-4 py-2"><span className="inline-flex items-center gap-1.5 font-bold text-slate-700"><span className="grid h-5 w-5 place-items-center rounded-full bg-[#13234f] text-[9px] text-white">{String(log.user || '?').charAt(0).toUpperCase()}</span>{log.user}</span></td>
+                        <td className="px-4 py-2 text-slate-700">{log.action}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : <div className="py-12 text-center text-xs font-bold text-slate-400">No activity yet</div>}
             </div>
           </div>
         )}
+        </div>
+        </div>
       </div>
     </div>
   );

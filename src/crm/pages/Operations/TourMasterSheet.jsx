@@ -24,7 +24,7 @@ import {
   MoreVertical,
   Pencil,
   Save,
-  SlidersHorizontal,
+  SlidersHorizontal, Eye,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { downloadExcelTable } from "../../lib/exportTable";
@@ -446,37 +446,37 @@ function TourDetailsDrawer({ row, vehicles, drivers, guides, suppliers, hotelMas
       onMouseDown={onClose}
     >
       <aside
-        className="slide-in-right flex h-full w-full max-w-[850px] flex-col overflow-y-auto bg-slate-50 shadow-2xl"
+        className="slide-in-right flex h-full w-full max-w-[760px] flex-col overflow-y-auto bg-[#f4f7fb] shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between bg-white/90 backdrop-blur-md px-5 py-4 border-b border-slate-200/60">
+        <div className="sticky top-0 z-10 flex items-start justify-between bg-gradient-to-r from-[#13234f] via-[#173567] to-[#0e6f6b] px-4 py-3 text-white">
           <div className="flex gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
               <FileText className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-extrabold text-slate-900 tracking-tight leading-tight">
+              <h2 className="text-[15px] font-extrabold tracking-tight leading-tight">
                 Tour Details — {booking.quotationId || booking.queryId || booking.id}
               </h2>
-              <p className="mt-0.5 text-[11px] font-medium text-slate-500">
-                Complete information about this quotation and booking.
+              <p className="mt-0.5 text-[11px] font-medium text-white/65">
+                Service, guest, hotel and dispatch details.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-slate-100 p-2 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors"
+            className="rounded-lg p-2 text-white/75 hover:bg-white/15 hover:text-white transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
         
-        <div className="space-y-3 p-5">
+        <div className="space-y-3 p-4">
           {/* Hero Section */}
-          <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-indigo-50 via-white to-blue-50 p-4 shadow-sm border border-indigo-100/50 flex flex-col md:flex-row gap-4">
+          <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#eef3f9] via-white to-white p-4 shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4">
             <div className="flex-1 space-y-4">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100/80 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-indigo-700">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0e8a85]/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#0e8a85]">
                 <FileText className="h-3 w-3" />
                 Tour & Operation
               </div>
@@ -492,17 +492,17 @@ function TourDetailsDrawer({ row, vehicles, drivers, guides, suppliers, hotelMas
 
               <div className="flex flex-wrap gap-4 pt-1">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0e8a85]/10 text-[#0e8a85]">
                     <Tag className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="text-[8px] font-bold uppercase tracking-wider text-slate-400 leading-none">Type</div>
-                    <div className="text-[11px] mt-0.5 font-extrabold text-indigo-700 leading-tight">{service.type || "Service"} • {basisFor(service)}</div>
+                    <div className="text-[11px] mt-0.5 font-extrabold text-[#0e8a85] leading-tight">{service.type || "Service"} • {basisFor(service)}</div>
                   </div>
                 </div>
                 
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#173567]/10 text-[#173567]">
                     <Car className="h-4 w-4" />
                   </div>
                   <div>
@@ -512,7 +512,7 @@ function TourDetailsDrawer({ row, vehicles, drivers, guides, suppliers, hotelMas
                 </div>
 
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-600">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#173567]/10 text-[#173567]">
                     <UserRound className="h-4 w-4" />
                   </div>
                   <div>
@@ -543,7 +543,7 @@ function TourDetailsDrawer({ row, vehicles, drivers, guides, suppliers, hotelMas
                 <div className="text-xs font-extrabold text-slate-800">Operational details</div>
                 <div className="mt-0.5 text-[10px] font-medium text-slate-500">Edit the same operational fields available in the table.</div>
               </div>
-              <button type="button" onClick={() => setEditing((current) => !current)} className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-[10px] font-bold text-blue-700 hover:bg-blue-100">
+              <button type="button" onClick={() => setEditing((current) => !current)} className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-[#173567]/10 px-2.5 py-1.5 text-[10px] font-bold text-[#173567] hover:bg-[#173567]/10">
                 <Pencil className="h-3.5 w-3.5" /> {editing ? "Cancel" : "Edit details"}
               </button>
             </div>
@@ -567,8 +567,8 @@ function TourDetailsDrawer({ row, vehicles, drivers, guides, suppliers, hotelMas
           {/* Grid Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
             <DetailCard icon={CalendarDays} label="Date" value={longDate(row.date)} colorClass="red" />
-            <DetailCard icon={FileText} label="Quotation No." value={booking.quotationId || 'Not linked'} colorClass="blue" valueClass="text-blue-700" />
-            <DetailCard icon={FileText} label="Query ID" value={booking.queryId || booking.id} colorClass="blue" valueClass="text-blue-700" />
+            <DetailCard icon={FileText} label="Quotation No." value={booking.quotationId || 'Not linked'} colorClass="blue" valueClass="text-[#173567]" />
+            <DetailCard icon={FileText} label="Query ID" value={booking.queryId || booking.id} colorClass="blue" valueClass="text-[#173567]" />
             
             <DetailCard icon={UserRound} label="Guest" value={booking.guestName || "—"} colorClass="purple" />
             <DetailCard icon={UserRound} label="Pax" value={paxText(booking)} colorClass="purple" />
@@ -666,6 +666,7 @@ export default function TourMasterSheet() {
   const [savingKey, setSavingKey] = useState("");
   const [selected, setSelected] = useState([]);
   const [detailRow, setDetailRow] = useState(null);
+  const [catFilter, setCatFilter] = useState("All");
   useEffect(() => {
     Promise.all([
       apiClient.get("/operations-masters/drivers"),
@@ -913,36 +914,33 @@ export default function TourMasterSheet() {
       </div>
     );
   };
+  const CATS = [['All', 'All', rows.length], ['Transfer', 'Transfers', rows.filter(r => r.category === 'Transfer').length], ['Activity', 'Sightseeing', rows.filter(r => r.category === 'Activity').length], ['Meal', 'Meals', rows.filter(r => r.category === 'Meal').length], ['Extra', 'Extras', rows.filter(r => r.category === 'Extra').length]];
+  const shownRows = catFilter === 'All' ? rows : rows.filter(r => r.category === catFilter);
+  const groups = [];
+  shownRows.forEach((r) => {
+    const last = groups[groups.length - 1];
+    if (last && last.date === r.date) last.rows.push(r); else groups.push({ date: r.date, rows: [r] });
+  });
+  const pendingCount = rows.filter(r => serviceStatus(r.service) === 'Pending').length;
+  const confirmedCount = rows.filter(r => serviceStatus(r.service) === 'Confirm').length;
+  const selCls = 'h-7 w-full truncate rounded-md border border-slate-200 bg-white px-1.5 text-[11px] font-semibold text-slate-700 outline-none focus:border-[#0e8a85]';
+  const tmIn = 'h-6 w-full rounded border border-slate-200 bg-white px-1 text-[11px] font-bold text-slate-700 outline-none focus:border-[#0e8a85]';
+  const dayName = (d) => (d && !isNaN(new Date(d)) ? new Date(d).toLocaleDateString('en-GB', { weekday: 'long' }) : '');
   return (
-    <div className="flex flex-col h-full overflow-y-auto lg:overflow-hidden bg-slate-50">
-      {/* ── Page Header ── */}
-      <div className="flex flex-col shrink-0 gap-2 px-3 sm:px-5 pt-3 sm:pt-4 pb-2.5 bg-white border-b border-slate-200">
-        <div className="flex items-center sm:items-start justify-between gap-2 sm:gap-3">
-          <div className="min-w-0 flex items-center gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><CalendarDays className="h-5 w-5" /></div>
-            <div className="min-w-0">
-              <h1 className="text-[16px] sm:text-[18px] font-extrabold text-slate-900 tracking-tight leading-tight truncate">Operations Control Center</h1>
-              <p className="hidden sm:block text-xs text-slate-500 mt-0.5">Manage all transfers, tours, meals and services in one place</p>
-            </div>
+    <div className="flex h-full flex-col overflow-y-auto bg-[#f4f7fb] lg:overflow-hidden">
+      {/* Top bar */}
+      <div className="flex shrink-0 flex-col gap-2 border-b border-slate-200 bg-white px-3 py-2.5 sm:px-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="mr-auto min-w-0">
+            <h1 className="truncate text-[17px] font-extrabold leading-tight tracking-tight text-[#13234f]">Tour Master Sheet</h1>
+            <p className="text-[11.5px] font-medium text-slate-500"><b className="text-[#0e8a85]">{rows.length}</b> services · <b className="text-amber-600">{pendingCount}</b> pending · <b className="text-emerald-600">{confirmedCount}</b> confirmed · {groups.length} days</p>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} className={`flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-bold ${filtersOpen ? "bg-teal-50 border-teal-300 text-teal-800" : "bg-slate-50 border-slate-200 text-slate-700"}`}><SlidersHorizontal className="h-3.5 w-3.5" /> Filter</button>
-            <button type="button" onClick={() => refreshData(["bookings"])} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-gradient-to-br from-[#119a94] to-[#0b6f6b] text-white text-xs font-bold hover:-translate-y-px hover:shadow-md shadow-sm shadow-[#0e8a85]/25 transition-all">
-              <RefreshCw className="h-3.5 w-3.5" /> <span className="hidden min-[420px]:inline">Save</span>
-            </button>
-            <button type="button" onClick={download} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-[#173567] text-white text-xs font-bold hover:bg-[#1b3068] hover:-translate-y-px transition-all shadow-sm">
-              <Download className="h-3.5 w-3.5" /> <span className="hidden min-[420px]:inline">Export</span>
-            </button>
-            <button type="button"
-              onClick={() => copyRows(rows.filter(r => selected.includes(`${r.booking.id}:${r.key}`)))}
-              className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 hover:border-[#0e8a85]/40 transition-all shadow-sm">
-              <Clipboard className="h-3.5 w-3.5" /> <span className="hidden min-[420px]:inline">Send</span>
-            </button>
-          </div>
+          <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold ${filtersOpen ? 'border-[#0e8a85] bg-[#0e8a85]/10 text-[#0e8a85]' : 'border-slate-200 bg-white text-slate-600'}`}><SlidersHorizontal className="h-3.5 w-3.5" /> Filters</button>
+          <button type="button" onClick={() => refreshData(["bookings"])} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85]"><RefreshCw className="h-3.5 w-3.5" /> Refresh</button>
+          <button type="button" onClick={download} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Download className="h-3.5 w-3.5" /> Export</button>
+          <button type="button" onClick={() => copyRows(rows.filter(r => selected.includes(`${r.booking.id}:${r.key}`)))} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] px-3 text-xs font-extrabold text-white shadow-sm"><Clipboard className="h-3.5 w-3.5" /> Send{selected.length ? ` (${selected.length})` : ''}</button>
         </div>
-
-        {/* ── Filter Bar ── */}
-        <div className={`${filtersOpen ? "grid sm:flex" : "hidden"} grid-cols-2 sm:flex-wrap items-center gap-1.5 sm:rounded-xl sm:border sm:border-slate-200 sm:bg-slate-50/70 sm:p-2 [&>*]:min-w-0 max-sm:[&_input]:!w-full max-sm:[&_select]:!w-full max-sm:[&>label]:w-full`}>
+        <div className={`${filtersOpen ? "grid sm:flex" : "hidden"} grid-cols-2 sm:flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-2 [&>*]:min-w-0 max-sm:[&_input]:!w-full max-sm:[&_select]:!w-full max-sm:[&>label]:w-full`}>
           <div className="sm:w-[128px]"><DateInput ariaLabel="Start date" value={fromDate} onChange={setFromDate} className={`${inputClass} w-full`} compact /></div>
           <div className="sm:w-[128px]"><DateInput ariaLabel="End date" value={toDate} onChange={setToDate} className={`${inputClass} w-full`} compact /></div>
           <div className="contents">
@@ -981,356 +979,102 @@ export default function TourMasterSheet() {
             Clear
           </button>
         </div>
-      </div>
-
-      {/* ── Stats Row ── */}
-      <div className="shrink-0 flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2 sm:py-2.5 bg-white border-b border-slate-200 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {[
-          { icon: CalendarDays, label: 'Total Services', value: rows.length,           color: 'text-blue-700',   bg: 'bg-blue-50',   border: 'border-blue-200' },
-          { icon: Car,          label: 'Transfers',       value: rows.filter(r => r.category === 'Transfer').length,  color: 'text-indigo-700', bg: 'bg-indigo-50', border: 'border-indigo-200' },
-          { icon: MapPin,       label: 'Sightseeing',     value: rows.filter(r => r.category === 'Activity').length,  color: 'text-violet-700', bg: 'bg-violet-50', border: 'border-violet-200' },
-          { icon: FileText,     label: 'Meals',           value: rows.filter(r => r.category === 'Meal').length,      color: 'text-orange-700', bg: 'bg-orange-50', border: 'border-orange-200' },
-          { icon: Tag,          label: 'Extras',          value: rows.filter(r => r.category === 'Extra').length,     color: 'text-pink-700',   bg: 'bg-pink-50',   border: 'border-pink-200' },
-          { icon: UserRound,    label: 'Total Guests',    value: new Set(rows.map(r => r.booking.id)).size,           color: 'text-emerald-700',bg: 'bg-emerald-50',border: 'border-emerald-200' },
-          { icon: Car,          label: 'Vehicles',        value: rows.filter(r => vehicleNameFor(r.service, masters.vehicles)).length, color: 'text-teal-700', bg: 'bg-teal-50', border: 'border-teal-200' },
-          { icon: Clock3,       label: 'Pending',         value: rows.filter(r => serviceStatus(r.service) === 'Pending').length, color: 'text-amber-700', bg: 'bg-amber-50', border: 'border-amber-200' },
-          { icon: CheckCircle,  label: 'Confirmed',       value: rows.filter(r => serviceStatus(r.service) === 'Confirm').length, color: 'text-green-700', bg: 'bg-green-50', border: 'border-green-200' },
-        ].map(({ icon, label, value, color }) => (
-          <StatTile key={label} icon={icon} label={label} value={value} tone={color} compact className="flex-1 basis-0 min-w-[130px]" />
-        ))}
-      </div>
-
-      {/* ── Selection Bar ── */}
-      {selected.length > 0 && (
-        <div className="shrink-0 flex items-center justify-between bg-[#173567] px-5 py-2 text-white text-xs">
-          <span className="font-semibold">{selected.length} service{selected.length === 1 ? '' : 's'} selected</span>
-          <button type="button" onClick={() => copyRows(rows.filter(r => selected.includes(`${r.booking.id}:${r.key}`)))} className="flex items-center gap-1 font-bold hover:underline">
-            <Clipboard className="h-3.5 w-3.5" /> Copy selected details
-          </button>
+        <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+          {CATS.map(([key, label, n]) => (
+            <button key={key} type="button" onClick={() => setCatFilter(key)} className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${catFilter === key ? 'bg-[#13234f] text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>{label}<span className={`rounded-full px-1.5 text-[10px] ${catFilter === key ? 'bg-white/20' : 'bg-white text-slate-500'}`}>{n}</span></button>
+          ))}
         </div>
-      )}
+      </div>
 
-      {/* ── Table ── */}
-      <div className="flex-none lg:flex-1 overflow-x-auto lg:overflow-auto">
-        <table className="w-full min-w-[2586px] table-fixed text-[10px] leading-tight [&_input]:!h-6 [&_input]:!min-w-0 [&_input]:!w-full [&_input]:!max-w-full [&_input]:!px-1.5 [&_input]:!py-0 [&_input]:!text-[9.5px] [&_input]:!font-medium [&_select]:!h-6 [&_select]:!min-w-0 [&_select]:!w-full [&_select]:!max-w-full [&_select]:!px-1.5 [&_select]:!py-0 [&_select]:!text-[9.5px] [&_select]:!font-medium [&_td]:!overflow-hidden [&_td]:!break-words [&_td]:!px-2 [&_td]:!py-1 [&_th]:!overflow-hidden [&_th]:!break-words [&_th]:!px-2 [&_th]:!py-2">
-          <colgroup>
-            {[34, 128, 152, 92, 124, 124, 210, 140, 42, 42, 42, 76, 96, 160, 150, 130, 130, 104, 80, 80, 90, 170, 130, 60].map((width, index) => <col key={index} style={{ width }} />)}
-          </colgroup>
-          <thead className="bg-[#173567] text-left text-[9px] uppercase tracking-wide text-white">
-            <tr className="border-b border-[#2a4d7d]">
-              <th rowSpan={2} className="px-2 py-2 lg:sticky left-0 z-20 bg-[#173567] border-l border-white/30">
-                <input type="checkbox" className="rounded border-slate-300 bg-transparent" />
-              </th>
-              <th rowSpan={2} className="px-2 py-2 lg:sticky z-20 bg-[#173567]" style={{ left: '34px' }}>QUERY</th>
-              <th rowSpan={2} className="px-2 py-2 lg:sticky z-20 bg-[#173567]" style={{ left: '162px' }}>DATE</th>
-              <th rowSpan={2} className="px-2 py-2 lg:sticky z-20 bg-[#173567]" style={{ left: '314px', boxShadow: 'inset -2px 0 2px -2px rgba(0,0,0,0.3)' }}>FLIGHT</th>
-              <th rowSpan={2} className="px-2 py-2">PICK UP TIME</th>
-              <th rowSpan={2} className="px-2 py-2">RETURN TIME</th>
-              <th rowSpan={2} className="px-2 py-2">SERVICE / TOUR</th>
-              <th rowSpan={2} className="px-2 py-2">GUEST</th>
-              <th colSpan={3} className="px-1 py-1 text-center border-b border-[#2a4d7d] bg-[#173567]">PAX</th>
-              <th rowSpan={2} className="px-2 py-2">TYPE</th>
-              <th rowSpan={2} className="px-2 py-2">VEHICLE</th>
-              <th rowSpan={2} className="px-2 py-2">HOTEL</th>
-              <th rowSpan={2} className="px-2 py-2">SUPPLIER</th>
-              <th rowSpan={2} className="px-2 py-2">DRIVER</th>
-              <th rowSpan={2} className="px-2 py-2">GUIDE</th>
-              <th rowSpan={2} className="px-2 py-2">STATUS</th>
-              <th rowSpan={2} className="px-2 py-2 text-center">TICKET</th>
-              <th rowSpan={2} className="px-2 py-2 text-center">PAGING</th>
-              <th rowSpan={2} className="px-2 py-2 text-center">PAYMENT</th>
-              <th rowSpan={2} className="px-2 py-2">MEETING POINT / REMARK</th>
-              <th rowSpan={2} className="px-2 py-2">OPERATION PERSON</th>
-              <th rowSpan={2} className="px-2 py-2 text-center">ACTIONS</th>
-            </tr>
-            <tr>
-              <th className="px-1 py-1 text-center bg-[#173567] text-[8.5px] border-l border-white/20">A</th>
-              <th className="px-1 py-1 text-center bg-[#173567] text-[8.5px] border-l border-white/20">C</th>
-              <th className="px-1 py-1 text-center bg-[#173567] text-[8.5px] border-l border-white/20">I</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white [&>tr>td]:border-b [&>tr>td]:border-slate-200">
-            {rows.map((row, rowIdx) => {
-              const service = row.service;
-              const busy = savingKey === `${row.booking.id}:${row.key}`;
-              const selectionKey = `${row.booking.id}:${row.key}`;
-              const isEven = rowIdx % 2 === 0;
-              const rowBg = isEven ? 'bg-white' : 'bg-slate-50';
-              return (
-                <tr key={selectionKey} onClick={(event) => { if (!event.target.closest('button, input, select, label, a')) setDetailRow(row); }} className={`group cursor-pointer hover:bg-blue-50 ${rowBg}`}>
-                  <td className={`px-2 py-2 lg:sticky left-0 z-10 ${rowBg} group-hover:bg-blue-50 border-r border-slate-100 align-middle`}>
-                    <input
-                      aria-label={`Select ${service.name || service.type}`}
-                      type="checkbox"
-                      className="rounded border-slate-300"
-                      checked={selected.includes(selectionKey)}
-                      onChange={(event) =>
-                        setSelected((current) =>
-                          event.target.checked
-                            ? [...current, selectionKey]
-                            : current.filter((key) => key !== selectionKey),
-                        )
-                      }
-                    />
-                  </td>
-                  <td className={`px-2 py-2 whitespace-nowrap lg:sticky z-10 ${rowBg} group-hover:bg-blue-50 border-r border-slate-100 align-middle`} style={{ left: '34px' }}>
-                    <div className="flex flex-col gap-1 leading-none">
-                      <div className="font-bold text-slate-800 text-[10.5px]">
-                        {row.booking.queryId || row.booking.id}
-                      </div>
-                      <div>
-                        <span className="inline-flex max-w-full items-center rounded-md bg-emerald-500 px-1.5 py-[3px] text-[8.5px] font-bold text-white leading-none shadow-sm">
-                          <UserRound className="h-2.5 w-2.5 mr-1" />
-                          {row.booking.company || "TripNest Pvt Ltd"}
-                        </span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className={`px-2 py-2 whitespace-nowrap lg:sticky z-10 ${rowBg} group-hover:bg-blue-50 border-r border-slate-100 align-middle`} style={{ left: '162px' }}>
-                    <div className="relative group cursor-pointer w-full">
-                      <div className="flex items-center justify-between w-full border border-slate-200 bg-white group-hover:border-blue-300 group-hover:bg-blue-50 rounded px-1.5 py-1 transition-colors shadow-sm">
-                        <div className="flex items-baseline gap-1.5 whitespace-nowrap">
-                          <span className="font-bold text-slate-800 text-[10.5px] leading-tight">
-                            {longDate(row.date)}
-                          </span>
-                          <span className="rounded bg-slate-100 px-1 text-[9px] font-semibold text-slate-500 leading-tight">
-                            {row.date && !isNaN(new Date(row.date)) ? new Date(row.date).toLocaleDateString('en-GB', { weekday: 'short' }) : ""}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-center h-5 w-5 rounded bg-blue-50 text-blue-600 shrink-0">
-                          <CalendarDays className="h-3 w-3" />
-                        </div>
-                      </div>
-                      <input
-                        type="date"
-                        defaultValue={row.date}
-                        onChange={(event) => saveService(row, { date: event.target.value })}
-                        onClick={(e) => {
-                          try {
-                            if (e.target.showPicker) e.target.showPicker();
-                          } catch (err) {}
-                        }}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                        title="Click to change date"
-                      />
-                    </div>
-                  </td>
-                  <td className={`px-2 py-2 whitespace-nowrap lg:sticky z-10 ${rowBg} group-hover:bg-blue-50 border-r border-slate-100 align-middle`} style={{ left: '314px', boxShadow: 'inset -2px 0 2px -2px rgba(0,0,0,0.1)' }}>
-                    <input
-                      defaultValue={
-                        service.flightNo || service.airlineFlight || "-"
-                      }
-                      onBlur={(event) =>
-                        event.target.value !==
-                          (service.flightNo || service.airlineFlight || "") &&
-                        saveService(row, { flightNo: event.target.value })
-                      }
-                      placeholder="Flight"
-                      className="w-full bg-transparent border-0 p-0 text-[10.5px] font-bold text-slate-700 outline-none focus:ring-0"
-                    />
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    <div className="flex items-center gap-1 bg-white border border-slate-200 rounded px-1.5 py-1 shadow-sm">
-                      <input
-                        type="time"
-                        defaultValue={
-                          service.pickupTime || service.fromTime || "08:00"
-                        }
-                        onBlur={(event) =>
-                          saveService(row, {
-                            pickupTime: event.target.value,
-                            fromTime: event.target.value,
-                          })
-                        }
-                        className="w-full bg-transparent border-0 p-0 text-[10px] font-bold text-slate-700 outline-none focus:ring-0"
-                      />
-                    </div>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    <div className="flex items-center gap-1 bg-white border border-slate-200 rounded px-1.5 py-1 shadow-sm">
-                      <input
-                        type="time"
-                        defaultValue={service.returnTime || service.toTime || "09:30"}
-                        onBlur={(event) =>
-                          saveService(row, {
-                            returnTime: event.target.value,
-                            toTime: event.target.value,
-                          })
-                        }
-                        className="w-full bg-transparent border-0 p-0 text-[10px] font-bold text-slate-700 outline-none focus:ring-0"
-                      />
-                    </div>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    <div className="flex flex-col gap-0.5 leading-tight">
-                      <span className="font-bold text-slate-800 text-[10.5px]">
-                         {service.name || service.variantName || service.type || "Bangkok Airport"}
-                      </span>
-                      <span className="text-[9.5px] font-medium text-slate-500">
-                         {service.dropAt || service.dropPoint || service.destination || "To Pattaya Hotel"}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    <div className="flex flex-col gap-0.5 leading-tight">
-                      <span className="font-bold text-slate-800 text-[10.5px]">
-                        {row.booking.guestName || "Guest"}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-1 text-center py-2 border-r border-slate-200 align-middle"><span className={`inline-grid h-5 min-w-[20px] place-items-center rounded-md px-1 text-[10.5px] font-extrabold ring-1 ${Number(row.booking.adults || 0) > 0 ? "bg-blue-50 text-blue-700 ring-blue-200" : "bg-slate-50 text-slate-300 ring-slate-100"}`}>{row.booking.adults || 0}</span></td>
-                  <td className="px-1 text-center py-2 border-r border-slate-200 align-middle"><span className={`inline-grid h-5 min-w-[20px] place-items-center rounded-md px-1 text-[10.5px] font-extrabold ring-1 ${Number(row.booking.children || 0) > 0 ? "bg-amber-50 text-amber-700 ring-amber-200" : "bg-slate-50 text-slate-300 ring-slate-100"}`}>{row.booking.children || 0}</span></td>
-                  <td className="px-1 text-center py-2 border-r border-slate-200 align-middle"><span className={`inline-grid h-5 min-w-[20px] place-items-center rounded-md px-1 text-[10.5px] font-extrabold ring-1 ${Number(row.booking.infants || 0) > 0 ? "bg-pink-50 text-pink-700 ring-pink-200" : "bg-slate-50 text-slate-300 ring-slate-100"}`}>{row.booking.infants || 0}</span></td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle text-center">
-                    <span className={`inline-flex rounded-sm px-1.5 py-0.5 text-[9px] font-bold shadow-sm ${basisFor(service).toUpperCase() === 'SIC' ? 'bg-blue-100 text-blue-600 border border-blue-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}`}>
-                      {basisFor(service) || "PVT"}
-                    </span>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    <div className="font-bold text-blue-600 text-[10px]">
-                       {vehicleNameFor(service, masters.vehicles) || "Van"} <span className="text-slate-500 font-medium">({vehicleQuantityFor(service) || "1"})</span>
-                    </div>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    <div className="flex flex-col gap-0.5 leading-tight">
-                      <span className="font-bold text-slate-800 text-[10.5px]">
-                         {row.hotel.name || row.hotel.hotel || "Golden Beach"}
-                      </span>
-                      <span className="text-[9.5px] font-bold text-orange-500">
-                         {row.hotel.phone || row.hotel.contactNumber || "+6638422331"}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    {(() => {
-                      const selectedSupplier = supplierNameFor(service, suppliers);
-                      const options = selectedSupplier && !supplierOptions.includes(selectedSupplier)
-                        ? [selectedSupplier, ...supplierOptions]
-                        : supplierOptions;
-                      return <select
-                        value={selectedSupplier}
-                        onChange={(event) => saveService(row, { supplier: event.target.value, supplierName: event.target.value })}
-                        title={selectedSupplier || "Select supplier"}
-                        className="h-7 w-full truncate rounded-md border border-slate-300 bg-white px-1.5 text-[9.5px] font-bold text-slate-700 outline-none focus:border-blue-400"
-                        aria-label={`Supplier for ${service.name || service.type || "service"}`}
-                      >
-                        <option value="">Select supplier</option>
-                        {options.map((name) => <option key={name} value={name}>{name}</option>)}
-                      </select>;
-                    })()}
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    <select
-                      value={service.driver || ""}
-                      onChange={(event) =>
-                        saveService(row, { driver: event.target.value })
-                      }
-                      className="h-7 w-full truncate rounded-md border border-slate-300 bg-white px-1.5 text-[9.5px] font-bold text-slate-700 outline-none focus:border-blue-400"
-                    >
-                      <option value="">Select</option>
-                      { (masters.drivers || []).map((item) => (
-                        <option key={item.id} value={item.name}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    <select
-                      value={service.guide || ""}
-                      onChange={(event) => saveService(row, { guide: event.target.value })}
-                      className="h-7 w-full truncate rounded-md border border-slate-300 bg-white px-1.5 text-[9.5px] font-bold text-slate-700 outline-none focus:border-blue-400"
-                    >
-                      <option value="">Select</option>
-                      {(masters.guides || []).map((item) => (
-                        <option key={item.id || item._id || item.name} value={item.name}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    <select
-                      value={serviceStatus(service)}
-                      onChange={(event) =>
-                        saveService(row, {
-                          operationStatus: event.target.value,
-                        })
-                      }
-                      className={`h-7 w-[90px] rounded border border-slate-200 px-2 text-[10px] font-extrabold shadow-sm ${
-                        serviceStatus(service) === 'Confirm' || serviceStatus(service) === 'Confirmed' ? 'bg-[#25D366] text-white border-transparent'
-                        : serviceStatus(service) === 'Pending' ? 'bg-[#F2A900] text-white border-transparent'
-                        : serviceStatus(service) === 'In Progress' ? 'bg-[#14a09a] text-white border-transparent'
-                        : 'bg-slate-100 text-slate-600 border-slate-300'
-                      }`}
-                    >
-                      {BOOKING_STATUSES.map((status) => (
-                        <option key={status}>{status}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle text-center">
-                    <label className="inline-flex items-center gap-1 font-bold text-blue-600 text-[10px] hover:underline cursor-pointer">
-                      <Upload className="h-3 w-3" /> Upload
-                      <input type="file" className="hidden" onChange={(e) => {
-                        if (e.target.files.length > 0) {
-                          toast.success('Ticket uploaded successfully!');
-                        }
-                      }} />
-                    </label>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle text-center">
-                    <button onClick={() => toast.success('Page created successfully!')} className="inline-flex items-center font-bold text-blue-600 text-[10px] hover:underline">
-                      Create Page
-                    </button>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle text-center">
-                    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[9.5px] font-bold border ${
-                      clientPaymentStatus(row.booking) === 'Paid' ? 'bg-emerald-50 text-[#25D366] border-[#25D366]'
-                      : clientPaymentStatus(row.booking) === 'Part Paid' ? 'bg-amber-50 text-[#F2A900] border-[#F2A900]'
-                      : 'bg-rose-50 text-rose-500 border-rose-500'
-                    }`}>
-                      {clientPaymentStatus(row.booking) === 'Paid' ? 'Fully Paid'
-                      : clientPaymentStatus(row.booking) === 'Part Paid' ? 'Partial'
-                      : 'Pending'}
-                    </span>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                     <span className="text-[10px] text-slate-700 font-medium">
-                        {service.meetingPoint || service.remarks || service.productNote || "Pick Up From Airport Gate No 3"}
-                     </span>
-                  </td>
-                  <td className="px-2 py-2 border-r border-slate-100 align-middle">
-                    <div className="flex flex-col gap-0.5 leading-tight">
-                      <span className="font-medium text-slate-800 text-[10.5px]">
-                        {row.booking.operationPerson || row.booking.assignedTo || "TripNest"}
-                      </span>
-                      <span className="font-medium text-slate-500 text-[9.5px]">
-                        +919727544503
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-2 py-2 align-middle text-center">
-                    <button
-                      type="button"
-                      onClick={() => copyRows([row])}
-                      className="flex items-center justify-center h-6 w-7 rounded bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-sm mx-auto"
-                    >
-                      <MoreVertical className="h-4 w-4" />
-                    </button>
-                  </td>
+      {/* Dispatch table */}
+      <div className="flex-none p-3 sm:p-4 lg:flex-1 lg:overflow-auto">
+        {groups.length > 0 ? (
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+            <table className="w-full min-w-[1500px] border-collapse text-left">
+              <thead>
+                <tr className="bg-[#eef3f9] text-[10px] font-bold uppercase tracking-wider text-[#475b7a]">
+                  <th className="w-8 px-2 py-2.5" />
+                  <th className="px-2 py-2.5">Pick</th>
+                  <th className="px-2 py-2.5">Return</th>
+                  <th className="px-2 py-2.5">Flight</th>
+                  <th className="px-3 py-2.5">Service</th>
+                  <th className="px-3 py-2.5">Guest / Ref</th>
+                  <th className="px-2 py-2.5 text-center">Pax</th>
+                  <th className="px-3 py-2.5">Hotel</th>
+                  <th className="px-2 py-2.5">Supplier</th>
+                  <th className="px-2 py-2.5">Driver</th>
+                  <th className="px-2 py-2.5">Guide</th>
+                  <th className="px-3 py-2.5">Vehicle · Ops</th>
+                  <th className="px-2 py-2.5">Status</th>
+                  <th className="px-2 py-2.5">Payment</th>
+                  <th className="px-2 py-2.5 text-right">Act</th>
                 </tr>
-              );
-            })}
-            {!rows.length && (
-              <tr>
-                <td colSpan="22" className="p-12 text-center text-slate-400">
-                  No live operation services match these filters.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {groups.map((g) => {
+                  const pax = g.rows.reduce((n, r) => n + Number(r.booking.adults || 0) + Number(r.booking.children || 0), 0);
+                  return (
+                    <React.Fragment key={g.date || 'nodate'}>
+                      <tr className="hv-band border-t border-slate-200 bg-[#13234f] text-white">
+                        <td colSpan={15} className="px-3 py-1.5">
+                          <div className="flex items-center gap-3">
+                            <span className="text-[12px] font-extrabold">{longDate(g.date)}</span>
+                            <span className="text-[10.5px] font-semibold text-white/70">{dayName(g.date)}</span>
+                            <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-bold">{g.rows.length} services · {pax} pax</span>
+                          </div>
+                        </td>
+                      </tr>
+                      {g.rows.map((row, ri) => {
+                        const service = row.service;
+                        const selectionKey = `${row.booking.id}:${row.key}`;
+                        const status = serviceStatus(service);
+                        const pay = clientPaymentStatus(row.booking);
+                        const selectedSupplier = supplierNameFor(service, suppliers);
+                        const options = selectedSupplier && !supplierOptions.includes(selectedSupplier) ? [selectedSupplier, ...supplierOptions] : supplierOptions;
+                        return (
+                          <tr key={selectionKey} onClick={(event) => { if (!event.target.closest('button, input, select, label, a')) setDetailRow(row); }} className={`hv-row cursor-pointer border-t border-slate-100 align-middle hover:bg-[#e9f6f5] ${ri % 2 ? 'bg-[#f9fbfd]' : 'bg-white'}`}>
+                            <td className="px-2 py-1.5"><input aria-label={`Select ${service.name || service.type}`} type="checkbox" className="rounded border-slate-300" checked={selected.includes(selectionKey)} onChange={(event) => setSelected((cur) => event.target.checked ? [...cur, selectionKey] : cur.filter((k) => k !== selectionKey))} /></td>
+                            <td className="w-[88px] px-2 py-1.5"><input type="time" defaultValue={service.pickupTime || service.fromTime || "08:00"} onBlur={(e) => saveService(row, { pickupTime: e.target.value, fromTime: e.target.value })} className={tmIn} /></td>
+                            <td className="w-[88px] px-2 py-1.5"><input type="time" defaultValue={service.returnTime || service.toTime || "09:30"} onBlur={(e) => saveService(row, { returnTime: e.target.value, toTime: e.target.value })} className={tmIn} /></td>
+                            <td className="w-[84px] px-2 py-1.5"><input defaultValue={service.flightNo || service.airlineFlight || ""} placeholder="—" onBlur={(e) => e.target.value !== (service.flightNo || service.airlineFlight || "") && saveService(row, { flightNo: e.target.value })} className={tmIn} /></td>
+                            <td className="max-w-[260px] px-3 py-1.5">
+                              <div className="flex items-center gap-1.5">
+                                <span className="truncate text-[12px] font-extrabold text-[#13234f]" title={service.name || service.variantName}>{service.name || service.variantName || service.type || "Service"}</span>
+                                <span className={`shrink-0 rounded px-1.5 text-[9px] font-extrabold ${String(basisFor(service)).toUpperCase() === 'SIC' ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-600'}`}>{basisFor(service) || "PVT"}</span>
+                                <span className="shrink-0 rounded bg-[#0e8a85]/10 px-1.5 text-[9px] font-extrabold uppercase text-[#0e8a85]">{row.category}</span>
+                              </div>
+                              {(service.dropAt || service.dropPoint || service.destination) && <div className="truncate text-[10.5px] text-slate-500">→ {service.dropAt || service.dropPoint || service.destination}</div>}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-1.5">
+                              <div className="text-[12px] font-bold text-[#13234f]">{row.booking.guestName || "Guest"}</div>
+                              <div className="font-mono text-[10px] font-bold text-[#0e8a85]">{row.booking.queryId || row.booking.id}</div>
+                            </td>
+                            <td className="whitespace-nowrap px-2 py-1.5 text-center text-[11px] font-semibold text-slate-600">{row.booking.adults || 0}A·{row.booking.children || 0}C·{row.booking.infants || 0}I</td>
+                            <td className="max-w-[190px] px-3 py-1.5"><div className="truncate text-[11.5px] text-slate-700" title={row.hotel.name || row.hotel.hotel}>{row.hotel.name || row.hotel.hotel || "—"}</div><div className="truncate text-[10px] text-slate-400">{row.hotel.phone || row.hotel.contactNumber || ''}</div></td>
+                            <td className="w-[170px] px-2 py-1.5"><select value={selectedSupplier} onChange={(e) => saveService(row, { supplier: e.target.value, supplierName: e.target.value })} title={selectedSupplier || "Select supplier"} className={selCls} aria-label="Supplier"><option value="">Supplier…</option>{options.map((n) => <option key={n} value={n}>{n}</option>)}</select></td>
+                            <td className="w-[120px] px-2 py-1.5"><select value={service.driver || ""} onChange={(e) => saveService(row, { driver: e.target.value })} className={selCls} aria-label="Driver"><option value="">Driver…</option>{(masters.drivers || []).map((i) => <option key={i.id} value={i.name}>{i.name}</option>)}</select></td>
+                            <td className="w-[120px] px-2 py-1.5"><select value={service.guide || ""} onChange={(e) => saveService(row, { guide: e.target.value })} className={selCls} aria-label="Guide"><option value="">Guide…</option>{(masters.guides || []).map((i) => <option key={i.id || i._id || i.name} value={i.name}>{i.name}</option>)}</select></td>
+                            <td className="max-w-[170px] px-3 py-1.5"><div className="truncate text-[11px] font-semibold text-slate-600">{vehicleNameFor(service, masters.vehicles) || "—"} ({vehicleQuantityFor(service) || "1"})</div><div className="truncate text-[10px] text-slate-400">{row.booking.operationPerson || row.booking.assignedTo || "TripNest"}</div></td>
+                            <td className="w-[110px] px-2 py-1.5"><select value={status} onChange={(e) => saveService(row, { operationStatus: e.target.value })} className={`h-7 w-full rounded-md border px-1.5 text-[11px] font-extrabold ${status === 'Confirm' || status === 'Confirmed' ? 'border-transparent bg-[#25D366] text-white' : status === 'Pending' ? 'border-transparent bg-[#F2A900] text-white' : status === 'In Progress' ? 'border-transparent bg-[#14a09a] text-white' : 'border-slate-300 bg-slate-100 text-slate-600'}`}>{BOOKING_STATUSES.map((st) => <option key={st}>{st}</option>)}</select></td>
+                            <td className="px-2 py-1.5"><span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${pay === 'Paid' ? 'border-emerald-300 bg-emerald-50 text-emerald-600' : pay === 'Part Paid' ? 'border-amber-300 bg-amber-50 text-amber-600' : 'border-rose-300 bg-rose-50 text-rose-500'}`}>{pay === 'Paid' ? 'Paid' : pay === 'Part Paid' ? 'Partial' : 'Pending'}</span></td>
+                            <td className="px-2 py-1.5">
+                              <div className="flex items-center justify-end gap-1">
+                                <button type="button" onClick={() => setDetailRow(row)} title="Open details" className="grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Eye className="h-3.5 w-3.5" /></button>
+                                <button type="button" onClick={() => copyRows([row])} title="Copy details" className="grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Clipboard className="h-3.5 w-3.5" /></button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm font-semibold text-slate-400">No live operation services match these filters.</div>
+        )}
       </div>
       <TourDetailsDrawer
         row={detailRow}

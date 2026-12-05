@@ -130,7 +130,7 @@ export default function DocumentMaster() {
     {/* Page Header */}
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div className="flex items-center gap-2 flex-shrink-0">
-        <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back"><ArrowLeft className="w-4 h-4" /></button>
+        <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back"><ArrowLeft className="w-4 h-4" /></button>
         <div>
           <h1 className="page-title leading-tight">My Documents</h1>
           <p className="text-[10px] text-slate-500 mt-0.5 leading-none">Create folders, nested subfolders, and manage shared documents.</p>
@@ -139,7 +139,7 @@ export default function DocumentMaster() {
       <div className="flex-1 max-w-xl mx-0 md:mx-8">
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-          <input className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent shadow-sm transition-all" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by Folder" />
+          <input className="w-full h-8 bg-[#f7f9fc] border border-slate-200 rounded-md pl-9 pr-3 text-xs focus:outline-none focus:ring-1 focus:ring-[#0e8a85] focus:border-[#0e8a85] shadow-sm transition-all" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by Folder" />
         </div>
       </div>
     </div>
@@ -156,7 +156,7 @@ export default function DocumentMaster() {
           {trail.map((folder, index) => <React.Fragment key={folder.id}><span className="text-slate-300 mx-1.5">/</span><button className={`hover:text-blue-600 transition-colors ${index === trail.length - 1 ? 'font-semibold text-slate-800' : 'text-slate-600'}`} onClick={() => setTrail((items) => items.slice(0, index + 1))}>{folder.name}</button></React.Fragment>)}
         </div>
       </div>
-      {loading ? <PageLoader label="Loading folders and files…" /> : <><div className="overflow-x-auto"><table className="w-full"><thead><tr className="bg-slate-900 text-white"><th className="table-header text-white">Folder Name</th><th className="table-header text-white">Modified</th><th className="table-header text-white">Created</th><th className="table-header text-white">Action</th></tr></thead><tbody className="divide-y divide-slate-200">
+      {loading ? <PageLoader label="Loading folders and files…" /> : <><div className="overflow-x-auto"><table className="w-full"><thead><tr className="bg-[#eef3f9] text-[#475b7a]"><th className="table-header text-white">Folder Name</th><th className="table-header text-white">Modified</th><th className="table-header text-white">Created</th><th className="table-header text-white">Action</th></tr></thead><tbody className="divide-y divide-slate-200">
         {visibleFolders.map((folder) => <tr className="table-row hover:bg-slate-50" key={folder.id}><td className="table-cell"><button className="flex items-center gap-2 text-primary-600 hover:underline" onClick={() => setTrail((items) => [...items, folder])}><Folder className="w-7 h-7 text-amber-500 fill-amber-200" /><span>{folder.name}</span></button></td><td className="table-cell text-slate-600">{formatDateTime(folder.updatedAt)}</td><td className="table-cell text-slate-600">TripNest</td><td className="table-cell"><div className="flex flex-wrap gap-2"><button className="inline-flex items-center gap-1 text-sm text-green-700 hover:text-green-900" title={`Upload to ${folder.name}`} onClick={() => openUploadForFolder(folder)}><Upload className="w-4 h-4" />Upload</button><button className="text-green-600 hover:text-green-800" title="Create subfolder" onClick={() => openFolderModal(null, folder)}><FolderPlus className="w-4 h-4" /></button><button className="text-red-400 hover:text-red-600" title="Delete folder" onClick={() => setPendingAction({ kind: 'folder', folder })}><Trash2 className="w-4 h-4" /></button><button className="text-primary-500 hover:text-primary-700" title="Edit folder" onClick={() => openFolderModal(folder)}><Edit className="w-4 h-4" /></button></div></td></tr>)}
         {visibleFiles.map((file) => <tr className="table-row hover:bg-slate-50" key={file.key}><td className="table-cell"><a className="flex items-center gap-2 text-primary-600 hover:underline" href={file.url} target="_blank" rel="noreferrer"><FileText className="w-6 h-6 text-red-500" /><span>{file.name}</span></a></td><td className="table-cell text-slate-600">{formatDateTime(currentFolder.updatedAt)}</td><td className="table-cell text-slate-600">TripNest</td><td className="table-cell"><button className="text-red-400 hover:text-red-600" title="Delete file" onClick={() => setPendingAction({ kind: 'file', file })}><Trash2 className="w-4 h-4" /></button></td></tr>)}
       </tbody></table></div>

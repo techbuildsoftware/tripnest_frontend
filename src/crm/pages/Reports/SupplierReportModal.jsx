@@ -379,33 +379,33 @@ export default function SupplierReportModal({ supplier, ledger, onClose }) {
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
-                  <thead className="bg-[#F1F5F9] sticky top-0 z-20 shadow-xs">
+                  <thead className="bg-[#eef3f9] sticky top-0 z-20 shadow-xs">
                     <tr>
-                      <th className="w-8 px-2 py-2 text-center text-[10px] font-bold uppercase text-slate-500 bg-[#F1F5F9] border-b border-slate-200">
+                      <th className="w-8 px-2 py-2 text-center text-[10px] font-bold uppercase text-slate-500 bg-[#eef3f9] border-b border-slate-200">
                         {/* expand arrow column */}
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 whitespace-nowrap">
                         Booking / Guest
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 whitespace-nowrap">
                         Agent
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 whitespace-nowrap">
                         Destination / Travel Date
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 text-center whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 text-center whitespace-nowrap">
                         Services
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 text-right whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 text-right whitespace-nowrap">
                         Committed
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 text-right whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 text-right whitespace-nowrap">
                         Paid
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 text-right whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 text-right whitespace-nowrap">
                         Outstanding
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 text-center whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 text-center whitespace-nowrap">
                         Status
                       </th>
                     </tr>
@@ -548,27 +548,27 @@ export default function SupplierReportModal({ supplier, ledger, onClose }) {
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
-                  <thead className="bg-[#F1F5F9] sticky top-0 z-20 shadow-xs">
+                  <thead className="bg-[#eef3f9] sticky top-0 z-20 shadow-xs">
                     <tr>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 whitespace-nowrap">
                         Service Name & Category
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 whitespace-nowrap">
                         Booking ID
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 whitespace-nowrap">
                         Travel Date
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 text-right whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 text-right whitespace-nowrap">
                         Committed
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 text-right whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 text-right whitespace-nowrap">
                         Paid
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 text-right whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 text-right whitespace-nowrap">
                         Outstanding
                       </th>
-                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#F1F5F9] border-b border-slate-200 text-center whitespace-nowrap">
+                      <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-[#eef3f9] border-b border-slate-200 text-center whitespace-nowrap">
                         Status
                       </th>
                     </tr>

@@ -27,6 +27,7 @@ const nights = (from, to) => {
 const serviceDate = (item) => iso(item.serviceDate || item.date || item.checkIn || item.checkInDate);
 const route = (item) => [item.pickupFrom || item.pickupPoint || item.origin || item.fromSector, item.dropAt || item.dropPoint || item.dropOff || item.destination || item.toSector].filter(Boolean).join(' → ');
 const serviceName = (item) => item.name || item.variantName || item.hotel || item.type || 'Service';
+const Metric = ({ label, value: val }) => <div className="tiv-metric"><small style={{ display: 'block', fontSize: 9, textTransform: 'uppercase', letterSpacing: '.08em', color: '#64748b' }}>{label}</small><b style={{ fontSize: 12 }}>{val}</b></div>;
 
 const DEFAULTS = {
   primaryColor: '#123B8A', secondaryColor: '#0B1E4A', accentColor: '#EF9B21', backgroundColor: '#F5F8FE',

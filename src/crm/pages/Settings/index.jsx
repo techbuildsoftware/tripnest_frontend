@@ -273,7 +273,7 @@ export default function SettingsPage() {
   return (
     <div className="p-3 sm:p-4 crm-settings">
       <div className="mb-3 flex items-center gap-3">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><SettingsIcon className="h-5 w-5" /></div>
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#173567] to-[#0e8a85] text-white shadow-sm"><SettingsIcon className="h-5 w-5" /></div>
         <div className="min-w-0">
           <h1 className="page-title">Settings</h1>
           <p className="truncate text-xs sm:text-sm text-slate-500">Configure your CRM preferences and system settings</p>
@@ -281,7 +281,7 @@ export default function SettingsPage() {
         <button
           type="button"
           onClick={() => { if (window.confirm('Reset all demo data to its original state? Your changes will be lost.')) window.__resetDemoData?.(); }}
-          className="ml-auto shrink-0 rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs font-bold text-blue-700 shadow-sm hover:bg-blue-50"
+          className="ml-auto shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#475b7a] shadow-sm hover:border-[#0e8a85] hover:text-[#0e6f6b]"
         >
           Reset demo data
         </button>
@@ -297,11 +297,11 @@ export default function SettingsPage() {
                 <button
                   key={section.id}
                   onClick={() => setActiveSection(section.id)}
-                  className={`w-full flex items-center gap-2 px-1.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all text-left ${active ? 'bg-slate-100 border border-slate-300 text-slate-900' : 'border border-transparent text-slate-600 hover:bg-slate-50'}`}
+                  className={`w-full flex items-center gap-2 px-1.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all text-left ${active ? 'bg-gradient-to-r from-[#173567] to-[#0e6f6b] border border-transparent text-white shadow-sm' : 'border border-transparent text-slate-600 hover:bg-slate-50'}`}
                 >
-                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${active ? 'bg-blue-600 text-white shadow-sm' : section.tone}`}><section.icon className="h-3.5 w-3.5" /></span>
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${active ? 'bg-white/20 text-white' : 'bg-[#eef3f9] text-[#475b7a]'}`}><section.icon className="h-3.5 w-3.5" /></span>
                   <span className="min-w-0 flex-1 truncate">{section.label}</span>
-                  <ChevronRight className={`hidden md:block h-3.5 w-3.5 shrink-0 ${active ? 'text-slate-500' : 'text-slate-300'}`} />
+                  <ChevronRight className={`hidden md:block h-3.5 w-3.5 shrink-0 ${active ? 'text-white/70' : 'text-slate-300'}`} />
                 </button>
               );
             })}
@@ -313,9 +313,9 @@ export default function SettingsPage() {
           {(() => {
             const meta = SETTINGS_SECTIONS.find((item) => item.id === activeSection) || SETTINGS_SECTIONS[0];
             return (
-              <div className="mb-2 flex items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3 py-2 shadow-sm">
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${meta.tone}`}><meta.icon className="h-5 w-5" /></span>
-                <div className="min-w-0"><h2 className="text-sm font-extrabold leading-tight text-slate-900">{meta.label}</h2><p className="text-[11px] text-slate-500">{meta.desc}</p></div>
+              <div className="mb-2 flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#13234f] via-[#173567] to-[#0e6f6b] px-3.5 py-2.5 text-white shadow-sm">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/15"><meta.icon className="h-4 w-4" /></span>
+                <div className="min-w-0"><h2 className="text-sm font-extrabold leading-tight">{meta.label}</h2><p className="text-[11px] text-white/70">{meta.desc}</p></div>
               </div>
             );
           })()}

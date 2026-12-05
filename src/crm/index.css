@@ -399,7 +399,7 @@
     transition: all 0.15s ease !important;
   }
 
-  tbody tr:hover {
+  tbody tr:not(.hv-row):not(.hv-band):hover {
     background-color: #f8fafc !important;
     box-shadow: inset 4px 0 0 0 #14a09a !important;
   }
@@ -1062,3 +1062,60 @@ main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) 
 
 .as-drawer.as-drawer-narrow > :is(div, aside):first-of-type { width: 30vw !important; min-width: 420px; }
 @media (max-width: 767px) { .as-drawer.as-drawer-narrow > :is(div, aside):first-of-type { width: 100vw !important; min-width: 0; } }
+
+/* ===== Quotation builder – header, trip strip, tabs ===== */
+.qb-toolbar > button, .qb-toolbar > div[role="status"] {
+  height: 32px; display: inline-flex; align-items: center; gap: 5px; border-radius: 10px !important;
+  font-size: 11.5px !important; font-weight: 700 !important; padding: 0 11px !important; box-shadow: none !important; white-space: nowrap;
+}
+.qb-toolbar > button { background: #fff !important; border: 1px solid #e2e8f0 !important; color: #334155 !important; transition: border-color .15s, color .15s, background .15s; }
+.qb-toolbar > button:hover:not(:disabled) { border-color: #0e8a85 !important; color: #0e8a85 !important; background: #f0fafa !important; }
+.qb-toolbar > button svg, .qb-toolbar > div[role="status"] svg { width: 14px; height: 14px; }
+.qb-toolbar > div:not([role="status"]):not(.w-px) { height: 34px; display: inline-flex; align-items: center; padding: 3px !important; border: 0 !important; border-radius: 11px !important; background: #eef2f7 !important; box-shadow: none !important; }
+.qb-toolbar > div:not([role="status"]):not(.w-px) > button { height: 28px; border-radius: 8px !important; font-size: 11.5px !important; padding: 0 12px !important; border: 0 !important; }
+.qb-toolbar > button:last-child { background: linear-gradient(135deg, #0e8a85, #13234f) !important; border-color: transparent !important; color: #fff !important; padding: 0 16px !important; box-shadow: 0 6px 14px -6px rgba(14, 138, 133, .6) !important; }
+.qb-toolbar > button:last-child:hover:not(:disabled) { color: #fff !important; background: linear-gradient(135deg, #0c7873, #0e1a3c) !important; }
+.qb-toolbar > button:last-child:disabled { opacity: .5; }
+.qb-info label { font-size: 9.5px !important; letter-spacing: .09em !important; color: #64748b !important; font-weight: 700 !important; margin-bottom: 3px !important; }
+.qb-info input:not([type="checkbox"]):not([type="radio"]), .qb-info select {
+  height: 32px !important; border-radius: 10px !important; border: 1px solid #dbe3ee !important; background-color: #fff !important;
+  font-size: 12px !important; font-weight: 600; color: #13234f; padding-left: 9px !important; padding-right: 6px !important;
+}
+.qb-info input[type="number"] { padding: 0 3px !important; text-align: center; }
+.qb-info input:focus, .qb-info select:focus { border-color: #0e8a85 !important; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15) !important; outline: none; }
+.qb-tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #64748b; white-space: nowrap; transition: background .15s, color .15s; }
+.qb-tab:hover { background: #f1f5f9; color: #13234f; }
+.qb-tab-on, .qb-tab-on:hover { background: #13234f; color: #fff; box-shadow: 0 6px 14px -8px rgba(19, 35, 79, .7); }
+
+/* ── Booking detail body (scoped) ───────────────────────────── */
+.bd-body .card { border-radius: 16px !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
+.bd-body table thead th { background: #eef3f9 !important; color: #475b7a !important; font-size: 10px !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 800 !important; border-bottom: 1px solid #dbe4ef !important; }
+.bd-body table tbody tr:hover > td { background: #f6fafb; }
+.bd-body table tbody td { border-color: #eef2f7 !important; }
+.bd-body .btn-primary { background-image: linear-gradient(90deg, #173567, #0e8a85) !important; border: 0 !important; color: #fff !important; }
+.bd-body .btn-secondary { border-color: #cfd9e6 !important; color: #173567 !important; }
+.bd-body input:focus, .bd-body select:focus, .bd-body textarea:focus { border-color: #0e8a85 !important; box-shadow: 0 0 0 3px rgba(14,138,133,.15) !important; outline: none; }
+
+/* ── Global modal/drawer polish ── */
+.modal-content .form-input, .modal-content .form-select { height: 34px; font-size: 12.5px; border-radius: 9px; }
+.modal-content textarea.form-input { height: auto; }
+.modal-content .form-label { font-size: 11px; margin-bottom: 3px; }
+.crm-drawer-body > .space-y-4 > * + *, .crm-drawer-body .space-y-4 > * + * { margin-top: .75rem; }
+
+/* ── Accounts tables: light header ── */
+.acct-table thead, .acct-table thead tr { background: #eef3f9 !important; }
+.acct-table thead th { color: #475b7a !important; font-size: 10px !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 800 !important; }
+.acct-table tbody tr:hover > td { background: #f2f9f9; }
+
+/* ── Global table system: light header, zebra rows, teal hover ── */
+th.table-header, .table-header { background-color: #eef3f9 !important; color: #475b7a !important; font-size: 10px; letter-spacing: .06em; font-weight: 800; padding: 9px 12px; }
+thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) { background-color: #eef3f9; color: #475b7a; }
+tbody tr.table-row:nth-child(even) { background-color: #f9fbfd; }
+tbody tr.table-row:hover { background-color: #e9f6f5 !important; }
+tbody tr.table-row > td { padding-top: 8px; padding-bottom: 8px; }
+
+/* row hover for redesigned tables (global rule skips .hv-row / .hv-band) */
+tbody tr.hv-row:hover { background-color: #e9f6f5 !important; box-shadow: inset 3px 0 0 0 #0e8a85; }
+tbody tr.hv-band, tbody tr.hv-band:hover { background-color: #13234f !important; color: #fff; }
+tbody tr.hv-band td { background-color: #13234f !important; color: #fff !important; }
+tbody tr.hv-band td * { color: inherit; }

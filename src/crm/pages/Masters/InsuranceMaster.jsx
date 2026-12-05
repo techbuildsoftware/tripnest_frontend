@@ -54,7 +54,7 @@ export default function InsuranceMaster() {
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => navigate("/app/masters")}
-            className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0"
+            className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0"
             title="Go Back"
           >
             <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -111,7 +111,7 @@ export default function InsuranceMaster() {
         <section className="card overflow-hidden min-w-0 max-w-full flex flex-col">
           <div className="overflow-x-auto w-full custom-scrollbar">
             <table className="w-full text-left border-collapse min-w-[550px]">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <thead className="bg-[#eef3f9] border-b border-slate-200 text-slate-600">
                 <tr>
                   {tab.columns.map(([, label]) => (
                     <th key={label} className="table-header py-2 px-3">

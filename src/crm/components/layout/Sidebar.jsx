@@ -54,23 +54,15 @@ function NavItem({ to, icon: Icon, label, color = '#22c3a6', end = false, collap
       onClick={onClick}
       title={collapsed ? label : undefined}
       className={({ isActive }) => `
-        group relative mx-2 flex items-center gap-2.5 rounded-xl transition-all duration-200
-        ${collapsed ? 'justify-center px-0 py-1.5' : 'px-2 py-[5px]'}
-        ${isActive ? 'bg-white/[.09] text-white' : 'text-[#c3d0ea] hover:bg-white/[.06] hover:text-white'}
+        group relative mx-2 flex items-center gap-2.5 rounded-lg transition-colors duration-150
+        ${collapsed ? 'justify-center px-0 py-2' : 'px-2.5 py-[7px]'}
+        ${isActive ? 'bg-gradient-to-r from-[#0e8a85]/90 to-[#0e8a85]/30 text-white shadow-sm' : 'text-[#aebcd9] hover:bg-white/[.06] hover:text-white'}
       `}
     >
       {({ isActive }) => (
         <>
-          {isActive && <span className="absolute -left-2 top-1.5 bottom-1.5 w-[3px] rounded-r-full" style={{ background: color, boxShadow: `0 0 10px ${color}` }} />}
-          <span
-            className="grid h-[26px] w-[26px] flex-shrink-0 place-items-center rounded-lg transition-all duration-200 group-hover:scale-105"
-            style={isActive
-              ? { background: 'rgba(255,255,255,0.14)', color: '#ffffff' }
-              : { background: `${color}1f`, color }}
-          >
-            <Icon className="h-[14px] w-[14px]" strokeWidth={2.4} />
-          </span>
-          {!collapsed && <span className={`truncate text-[13px] leading-none antialiased ${isActive ? 'font-bold' : 'font-semibold'}`}>{label}</span>}
+          <Icon className="h-[16px] w-[16px] flex-shrink-0" strokeWidth={isActive ? 2.5 : 2} style={isActive ? undefined : { color: `${color}` }} />
+          {!collapsed && <span className={`truncate text-[12.5px] leading-none antialiased ${isActive ? 'font-extrabold' : 'font-semibold'}`}>{label}</span>}
           {collapsed && (
             <span className="pointer-events-none absolute left-[calc(100%+10px)] z-[100] hidden items-center whitespace-nowrap group-hover:flex">
               <span className="relative z-10 -mr-1.5 h-2.5 w-2.5 rotate-45 rounded-[1.5px] bg-[#0e8a85]" />
@@ -87,9 +79,8 @@ const SectionLabel = ({ children, collapsed }) => (
   collapsed
     ? <div className="mx-4 my-2 h-px bg-white/10" />
     : (
-      <div className="mt-3.5 mb-1 flex items-center gap-2 px-4">
-        <span className="text-[9.5px] font-extrabold uppercase tracking-[0.18em] text-sky-200/45">{children}</span>
-        <span className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent" />
+      <div className="mt-4 mb-1 px-4">
+        <span className="text-[9.5px] font-extrabold uppercase tracking-[0.2em] text-white/35">{children}</span>
       </div>
     )
 );

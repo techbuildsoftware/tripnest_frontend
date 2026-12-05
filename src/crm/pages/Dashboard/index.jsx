@@ -104,9 +104,9 @@ function Kpi({ icon: Icon, label, value, delta, tone, onClick, delay }) {
       type="button"
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
-      className="dz-rise group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 text-left shadow-[0_6px_18px_-14px_rgba(19,35,79,.4)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-14px_rgba(19,35,79,.45)]"
+      className="dz-rise group relative flex min-w-0 items-center gap-3 overflow-hidden bg-white px-3.5 py-3 text-left transition duration-200 hover:bg-[#f2f9f9]"
     >
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white shadow-sm" style={{ background: tone }}>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#eef3f9] text-[#173567] transition group-hover:bg-[#0e8a85] group-hover:text-white">
         <Icon className="h-[17px] w-[17px]" strokeWidth={2.3} />
       </span>
       <span className="min-w-0 flex-1">
@@ -301,7 +301,7 @@ export default function Dashboard() {
         {error && <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[12.5px] font-medium text-rose-700">{error}</div>}
 
         {/* ═════════ KPI STRIP ═════════ */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 shadow-sm sm:grid-cols-3 xl:grid-cols-6">
           <Kpi delay={0} icon={Users} label="Enquiries" value={enquiries} tone="linear-gradient(135deg,#13234f,#2a4a9b)" delta={prev ? pctDelta(cur.queries || 0, prev.queries || 0) : null} onClick={() => navigate('/app/queries')} />
           <Kpi delay={40} icon={FileText} label="Quotations" value={quotes} tone="linear-gradient(135deg,#7c3aed,#a855f7)" onClick={() => navigate('/app/quotations')} />
           <Kpi delay={80} icon={CheckCircle2} label="Confirmed" value={confirmed} tone="linear-gradient(135deg,#0e8a85,#22c3a6)" delta={prev ? pctDelta(cur.bookings || 0, prev.bookings || 0) : null} onClick={() => navigate('/app/bookings?status=Confirmed')} />

@@ -291,16 +291,16 @@ export default function VoucherTemplateSettings() {
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#f1f5f9', fontFamily: 'Inter, system-ui, sans-serif', overflow: 'hidden' }}>
 
       {/* ── Top bar ──────────────────────────────────────────────────────── */}
-      <header style={{ minHeight: 52, flexWrap: 'wrap', background: 'white', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', flexShrink: 0, boxShadow: '0 1px 6px rgba(0,0,0,0.06)', zIndex: 10 }}>
-        <button onClick={() => navigate('/app/documents')} style={topBtn('#475569')}><ArrowLeft size={14} /> Back</button>
-        <div style={{ width: 1, height: 22, background: '#e2e8f0' }} />
+      <header style={{ minHeight: 52, flexWrap: 'wrap', background: 'linear-gradient(90deg,#13234f,#173567 60%,#0e6f6b)', borderBottom: '1px solid #0e3a5a', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', flexShrink: 0, boxShadow: '0 2px 10px rgba(19,35,79,0.25)', zIndex: 10 }}>
+        <button onClick={() => navigate('/app/documents')} style={{ ...topBtn('rgba(255,255,255,0.12)'), border: '1px solid rgba(255,255,255,0.3)' }}><ArrowLeft size={14} /> Back</button>
+        <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,0.25)' }} />
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14, fontWeight: 800, color: '#0f172a' }}>Voucher Templates</div>
-          <div className="hidden sm:block" style={{ fontSize: 11, color: '#64748b' }}>Design, configure and preview voucher templates</div>
+          <div style={{ fontSize: 15, fontWeight: 800, color: 'white' }}>Voucher Templates</div>
+          <div className="hidden sm:block" style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)' }}>Design, configure and preview voucher templates</div>
         </div>
-        <div style={{ width: 1, height: 22, background: '#e2e8f0' }} />
-        <button onClick={printVoucher} style={topBtn('#059669')}><Eye size={14} /> <span className="hidden sm:inline">Print / Save PDF</span></button>
-        <button onClick={() => save()} disabled={saving || loading} style={{ ...topBtn('#0e8a85'), opacity: saving ? 0.6 : 1 }}><Save size={14} /> <span className="hidden sm:inline">{saving ? 'Saving…' : 'Save'}</span></button>
+        <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,0.25)' }} />
+        <button onClick={printVoucher} style={{ ...topBtn('rgba(255,255,255,0.12)'), border: '1px solid rgba(255,255,255,0.35)' }}><Eye size={14} /> <span className="hidden sm:inline">Print / Save PDF</span></button>
+        <button onClick={() => save()} disabled={saving || loading} style={{ ...topBtn('white'), color: '#13234f', opacity: saving ? 0.6 : 1 }}><Save size={14} /> <span className="hidden sm:inline">{saving ? 'Saving…' : 'Save'}</span></button>
       </header>
 
       {/* ── Mobile pane switcher ─────────────────────────────────────────── */}
@@ -310,7 +310,7 @@ export default function VoucherTemplateSettings() {
           { id: 'settings', label: 'Settings' },
           { id: 'preview', label: 'Preview' },
         ].map((t) => (
-          <button key={t.id} type="button" onClick={() => setMobilePane(t.id)} className={`h-8 rounded-lg text-xs font-bold border-0 cursor-pointer ${mobilePane === t.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>{t.label}</button>
+          <button key={t.id} type="button" onClick={() => setMobilePane(t.id)} className={`h-8 rounded-lg text-xs font-bold border-0 cursor-pointer ${mobilePane === t.id ? 'bg-[#173567] text-white' : 'bg-slate-100 text-slate-600'}`}>{t.label}</button>
         ))}
       </div>
 
@@ -321,8 +321,8 @@ export default function VoucherTemplateSettings() {
         <aside className={`${mobilePane === 'templates' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none lg:w-[20%] lg:min-w-[200px]`} style={{ flexShrink: 0, background: 'white', borderRight: '1px solid #e2e8f0', flexDirection: 'column', overflow: 'hidden' }}>
 
           {/* Template list header */}
-          <div style={{ padding: '10px 12px 8px', borderBottom: '1px solid #f1f5f9', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 10, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Templates</span>
+          <div style={{ padding: '10px 12px', borderBottom: '1px solid #e2e8f0', background: '#eef3f9', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: 10, fontWeight: 800, color: '#475b7a', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Templates</span>
             <span style={{ fontSize: 10, fontWeight: 600, color: '#94a3b8' }}>{templates.length}</span>
           </div>
 
@@ -332,7 +332,7 @@ export default function VoucherTemplateSettings() {
               const type = editorialType(tpl); const isMod = type === 'modern-journey'; const isTravel = type === 'travel-itinerary'; const isConfirmation = type === 'confirmation-itinerary';
               const isSel = selectedId === tpl.id;
               return (
-                <button key={tpl.id} onClick={() => choose(tpl)} style={{ width: '100%', textAlign: 'left', background: isSel ? 'linear-gradient(135deg, #eff6ff, #dbeafe)' : 'white', border: `1.5px solid ${isSel ? '#14a09a' : '#e2e8f0'}`, borderRadius: 10, padding: '8px 9px', cursor: 'pointer', transition: 'all 0.15s', marginBottom: 5, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <button key={tpl.id} onClick={() => choose(tpl)} style={{ width: '100%', textAlign: 'left', background: isSel ? '#e9f6f5' : 'white', border: `1px solid ${isSel ? '#0e8a85' : '#e2e8f0'}`, borderLeft: `4px solid ${isSel ? '#0e8a85' : '#173567'}`, borderRadius: 8, padding: '8px 9px', cursor: 'pointer', transition: 'all 0.15s', marginBottom: 5, display: 'flex', alignItems: 'center', gap: 8 }}>
                   {/* Mini colour swatch */}
                   <div style={{ width: 32, height: 32, borderRadius: 7, flexShrink: 0, background: type ? `linear-gradient(135deg, ${tpl.config?.secondaryColor || '#0F2348'}, ${tpl.config?.primaryColor || '#173B8F'})` : `linear-gradient(135deg, ${tpl.config?.secondaryColor || '#172554'}, ${tpl.config?.primaryColor || '#0b6f6b'})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>
                     {type ? <span style={{ color: tpl.config?.accentColor || '#F4B942' }}>{isConfirmation ? '✓' : isTravel ? '✧' : '✦'}</span> : <span style={{ color: 'rgba(255,255,255,0.7)' }}>⬜</span>}

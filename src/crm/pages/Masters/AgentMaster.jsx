@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import FileField from '../../components/ui/FileField';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, MoreVertical, Edit, Trash2, Eye, Users, TrendingUp, DollarSign, Image, FileText, ArrowLeft, Star, LayoutGrid, List, Building2, MapPin, CreditCard, Paperclip, Mail, Phone, Briefcase, Wallet, KeyRound, StickyNote, CalendarClock, BadgePercent } from 'lucide-react';
+import { Plus, EyeOff, Search, MoreVertical, Edit, Trash2, Eye, Users, TrendingUp, DollarSign, Image, FileText, ArrowLeft, Star, LayoutGrid, List, Building2, MapPin, CreditCard, Paperclip, Mail, Phone, Briefcase, Wallet, KeyRound, StickyNote, CalendarClock, BadgePercent } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Modal from '../../components/ui/Drawer';
@@ -163,70 +163,37 @@ export default function AgentMaster() {
   return (
     <div className="p-6 space-y-5">
       {/* Page Header & Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <button 
-            onClick={() => navigate("/app/masters")} 
-            className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0"
-            title="Go Back"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="page-title leading-tight">Agent Management</h1>
-              <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">{agentRecords.length} agents</span>
-            </div>
-            <p className="text-[10px] text-slate-500 mt-0.5 leading-none">
-              Travel agents & B2B partners
-            </p>
-          </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-[#173567] hover:text-white" title="Back">
+          <ArrowLeft className="w-4 h-4" />
+        </button>
+        <div className="mr-auto">
+          <h1 className="page-title leading-tight">Agent Management</h1>
+          <p className="text-[11px] text-slate-500">Travel agents & B2B partners</p>
         </div>
+        <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm">
+          <button onClick={() => switchView('rows')} title="Table" className={`rounded-md p-1.5 ${viewMode === 'rows' ? 'bg-[#173567] text-white' : 'text-slate-400'}`}><List className="w-3.5 h-3.5" /></button>
+          <button onClick={() => switchView('cards')} title="Cards" className={`rounded-md p-1.5 ${viewMode === 'cards' ? 'bg-[#173567] text-white' : 'text-slate-400'}`}><LayoutGrid className="w-3.5 h-3.5" /></button>
+        </div>
+        <button onClick={openCreate} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] px-4 text-xs font-semibold text-white shadow-sm hover:opacity-95">
+          <Plus className="w-3.5 h-3.5" /> Add Agent
+        </button>
+      </div>
 
-        <div className="flex-1 max-w-sm w-full mx-0 sm:mx-4">
-          <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search agents..."
-              className="w-full bg-white border border-slate-200 rounded-md py-1.5 pl-8 pr-3 text-xs focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 shadow-sm transition-all h-8"
-            />
-          </div>
-        </div>
+      <div className="grid grid-cols-2 divide-x divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:grid-cols-4">
+        {[
+          ['Agents', agentRecords.length, 'text-[#13234f]'],
+          ['Total sales', fmt(agentRecords.reduce((t, x) => t + Number(x.totalSales || 0), 0)), 'text-[#0e8a85]'],
+          ['Outstanding', fmt(agentRecords.reduce((t, x) => t + Number(x.outstanding || 0), 0)), 'text-amber-600'],
+          ['Bookings', agentRecords.reduce((t, x) => t + Number(x.totalBookings || 0), 0), 'text-[#13234f]'],
+        ].map(([l, v, c]) => (
+          <div key={l} className="px-4 py-2.5"><div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{l}</div><div className={`truncate text-lg font-bold leading-tight ${c}`}>{v}</div></div>
+        ))}
+      </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {/* View toggle */}
-          <div className="hidden sm:flex items-center gap-0 rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden flex-shrink-0">
-            <button
-              onClick={() => switchView('cards')}
-              title="Card view"
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 rounded-l-[5px]
-                ${viewMode === 'cards'
-                  ? 'bg-[#DFF2FE] text-[#0069a8] ring-1 ring-inset ring-blue-300'
-                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'}`}
-            >
-              <LayoutGrid className="w-3 h-3" />
-              <span>Cards</span>
-            </button>
-            <div className="w-px h-5 bg-slate-200" />
-            <button
-              onClick={() => switchView('rows')}
-              title="Row view"
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 rounded-r-[5px]
-                ${viewMode === 'rows'
-                  ? 'bg-[#DFF2FE] text-[#0069a8] ring-1 ring-inset ring-blue-300'
-                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'}`}
-            >
-              <List className="w-3 h-3" />
-              <span>Rows</span>
-            </button>
-          </div>
-          
-          <button onClick={openCreate} className="btn-primary text-[11px] h-7 px-2.5 flex-shrink-0">
-            <Plus className="w-3.5 h-3.5 mr-0.5" /> Add Agent
-          </button>
-        </div>
+      <div className="relative rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+        <Search className="absolute left-5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search agents, contact, market…" className="h-8 w-full rounded-md border border-slate-200 bg-[#f7f9fc] pl-8 pr-3 text-xs focus:border-[#0e8a85] focus:outline-none focus:ring-1 focus:ring-[#0e8a85]" />
       </div>
 
       {/* Agent List */}
@@ -295,7 +262,7 @@ export default function AgentMaster() {
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
               <table className="w-full text-left border-collapse min-w-[800px]">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500 font-bold">
+                  <tr className="bg-[#eef3f9] text-[10px] uppercase tracking-wider text-[#475b7a] font-bold">
                     <th className="px-4 py-3">Agent Name</th>
                     <th className="px-4 py-3">Market</th>
                     <th className="px-4 py-3">Currency</th>
@@ -306,11 +273,11 @@ export default function AgentMaster() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filtered.map((agent) => (
-                    <tr key={agent.id} onClick={() => setViewAgent(agent)} className="hover:bg-slate-50 group transition-colors cursor-pointer relative z-10">
+                  {filtered.map((agent, ai) => (
+                    <tr key={agent.id} onClick={() => setViewAgent(agent)} className={`hv-row group transition-colors cursor-pointer relative z-10 hover:bg-[#e9f6f5] ${ai % 2 ? 'bg-[#f9fbfd]' : 'bg-white'}`}>
                       <td className="px-4 py-2.5">
                         <div className="flex items-center gap-3">
-                          <div className="flex-shrink-0 w-8 h-8 bg-blue-100 border border-slate-200 rounded-lg flex items-center justify-center overflow-hidden text-blue-700 font-bold text-xs">
+                          <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-[#173567] to-[#0e8a85] rounded-lg flex items-center justify-center overflow-hidden text-white font-bold text-xs">
                             {agent.companyLogo?.url ? <img src={agent.companyLogo.url} alt={agent.name} className="h-full w-full object-cover" /> : agent.name.charAt(0).toUpperCase()}
                           </div>
                           <div className="flex-1 min-w-0 flex flex-col">
@@ -334,7 +301,7 @@ export default function AgentMaster() {
                       <td className="px-4 py-2.5 text-right">
                         <div className="flex items-center justify-end gap-3 text-xs text-slate-500">
                           <div className="text-right">
-                            <div className="font-bold text-blue-600">{fmt(agent.totalSales)}</div>
+                            <div className="font-bold text-[#0e8a85]">{fmt(agent.totalSales)}</div>
                             <div className="text-[9px] uppercase tracking-wide">Sales</div>
                           </div>
                           <div className="w-px h-6 bg-slate-200"></div>

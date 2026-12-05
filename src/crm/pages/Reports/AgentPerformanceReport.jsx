@@ -711,7 +711,7 @@ export default function AgentPerformanceReport() {
                   <th
                     key={col.key}
                     onClick={() => handleSort(col.key)}
-                    className={`${col.align} text-[10px] font-bold uppercase tracking-wider text-slate-700 px-3 py-2.5 bg-[#F1F5F9] border-b border-slate-200 whitespace-nowrap cursor-pointer hover:bg-slate-200 transition-colors select-none`}
+                    className={`${col.align} text-[10px] font-bold uppercase tracking-wider text-[#475b7a] px-3 py-2.5 bg-[#eef3f9] border-b border-slate-200 whitespace-nowrap cursor-pointer hover:bg-slate-200 transition-colors select-none`}
                   >
                     <div className={`inline-flex items-center gap-1 ${col.align === 'text-right' ? 'justify-end' : col.align === 'text-center' ? 'justify-center' : 'justify-start'}`}>
                       <span>{col.label}</span>

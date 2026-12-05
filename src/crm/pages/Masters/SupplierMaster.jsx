@@ -68,108 +68,55 @@ const empty = {
   bankDetails: Object.fromEntries(bankFields.map(([key]) => [key, ""])),
 };
 
-function SupplierCard({
-  supplier,
-  openMenuId,
-  setOpenMenuId,
-  onView,
-  onEdit,
-  onDelete,
-}) {
-  const typeList = supplierTypes(supplier);
+function SupplierMenu({ supplier, openMenuId, setOpenMenuId, onView, onEdit, onDelete }) {
   return (
-    <div
-      onClick={() => onView(supplier)}
-      className={`cursor-pointer rounded-xl border border-slate-300 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg ${openMenuId === supplier.id ? "relative z-20" : "overflow-visible"}`}
-    >
-      <div className="p-4">
-        <div className="mb-3 flex items-start justify-between">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-orange-100 bg-orange-50 text-xs font-bold text-orange-600">
-              {supplier.image?.url ? <img src={supplier.image.url} alt="" className="h-full w-full object-cover" /> : (supplier.name?.charAt(0).toUpperCase() || "S")}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-semibold text-slate-900">
-                {supplier.name}
-              </p>
-              <p className="mt-0.5 flex truncate text-[11px] text-slate-500">
-                <MapPin className="mr-1 h-3 w-3 shrink-0" />
-                {supplier.destination || supplier.country || "Location not set"}
-              </p>
-            </div>
-          </div>
-          <div className="relative">
-            <button
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                setOpenMenuId(openMenuId === supplier.id ? null : supplier.id);
-              }}
-              className="rounded p-1 text-slate-400 hover:bg-slate-100"
-            >
-              <MoreVertical className="h-3.5 w-3.5" />
-            </button>
-            {openMenuId === supplier.id && (
-              <div className="absolute right-0 top-full z-20 mt-1 w-36 rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onView(supplier);
-                    setOpenMenuId(null);
-                  }}
-                  className="menu-action"
-                >
-                  <Eye className="h-3.5 w-3.5" /> View
-                </button>
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onEdit(supplier);
-                    setOpenMenuId(null);
-                  }}
-                  className="menu-action"
-                >
-                  <Edit className="h-3.5 w-3.5" /> Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onDelete(supplier);
-                    setOpenMenuId(null);
-                  }}
-                  className="menu-action text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> Delete
-                </button>
-              </div>
-            )}
-          </div>
+    <div className="relative">
+      <button type="button" onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === supplier.id ? null : supplier.id); }} className="rounded p-1 text-slate-400 hover:bg-[#eef3f9] hover:text-[#173567]">
+        <MoreVertical className="h-3.5 w-3.5" />
+      </button>
+      {openMenuId === supplier.id && (
+        <div onMouseDown={(e) => e.stopPropagation()} className="absolute right-0 top-full z-30 mt-1 w-36 rounded-xl border border-slate-200 bg-white py-1 shadow-lg text-left">
+          <button type="button" onClick={(e) => { e.stopPropagation(); onView(supplier); setOpenMenuId(null); }} className="menu-action w-full"><Eye className="h-3.5 w-3.5" /> View</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(supplier); setOpenMenuId(null); }} className="menu-action w-full"><Edit className="h-3.5 w-3.5" /> Edit</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onDelete(supplier); setOpenMenuId(null); }} className="menu-action w-full text-red-600 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
         </div>
-        <div className="space-y-1.5 text-[11px]">
-          <p className="flex items-center gap-2 truncate text-slate-600">
-            <Mail className="h-3 w-3 text-slate-400" />
-            {supplier.email || "No email"}
-          </p>
-          <p className="flex items-center gap-2 truncate text-slate-600">
-            <Phone className="h-3 w-3 text-slate-400" />
-            {supplier.phone || "No phone"}
-          </p>
+      )}
+    </div>
+  );
+}
+
+function SupplierAvatar({ supplier, size = "h-9 w-9" }) {
+  return (
+    <div className={`grid ${size} shrink-0 place-items-center overflow-hidden rounded-lg bg-gradient-to-br from-[#173567] to-[#0e8a85] text-xs font-bold text-white`}>
+      {supplier.image?.url ? <img src={supplier.image.url} alt="" className="h-full w-full object-cover" /> : (supplier.name?.charAt(0).toUpperCase() || "S")}
+    </div>
+  );
+}
+
+function SupplierCard({ supplier, openMenuId, setOpenMenuId, onView, onEdit, onDelete }) {
+  const typeList = supplierTypes(supplier);
+  const active = String(supplier.status || "").toLowerCase() === "active";
+  return (
+    <div onClick={() => onView(supplier)} className={`relative cursor-pointer rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-[#0e8a85]/50 hover:shadow-md ${openMenuId === supplier.id ? "z-20" : ""}`}>
+      <span className={`absolute inset-y-0 left-0 w-1 rounded-l-xl ${active ? "bg-[#0e8a85]" : "bg-slate-300"}`} />
+      <div className="flex items-center gap-3 py-3 pl-4 pr-2.5">
+        <SupplierAvatar supplier={supplier} size="h-10 w-10" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[13px] font-bold text-[#13234f]">{supplier.name}</p>
+          <p className="flex items-center truncate text-[11px] text-slate-500"><MapPin className="mr-1 h-3 w-3 shrink-0" />{supplier.destination || supplier.country || "Location not set"}</p>
         </div>
-        <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2.5">
-          <StatusBadge status={supplier.status} size="xs" />
-          {typeList.map((type) => (
-            <span
-              key={type}
-              className="badge badge-gray !px-1.5 !py-0.5 !text-[10px]"
-            >
-              {type}
-            </span>
-          ))}
-        </div>
+        <StatusBadge status={supplier.status} size="xs" />
+        <SupplierMenu {...{ supplier, openMenuId, setOpenMenuId, onView, onEdit, onDelete }} />
       </div>
+      <div className="grid grid-cols-2 gap-px border-t border-slate-100 bg-slate-100 text-[11px]">
+        <p className="flex items-center gap-1.5 truncate bg-[#f7f9fc] px-3 py-1.5 text-slate-600"><Mail className="h-3 w-3 shrink-0 text-slate-400" /><span className="truncate">{supplier.email || "No email"}</span></p>
+        <p className="flex items-center gap-1.5 truncate bg-[#f7f9fc] px-3 py-1.5 text-slate-600"><Phone className="h-3 w-3 shrink-0 text-slate-400" /><span className="truncate">{supplier.phone || "No phone"}</span></p>
+      </div>
+      {typeList.length > 0 && (
+        <div className="flex flex-wrap gap-1 px-4 py-2">
+          {typeList.map((t) => <span key={t} className="rounded bg-[#e9f6f5] px-1.5 py-px text-[10px] font-semibold text-[#0e6f6b]">{t}</span>)}
+        </div>
+      )}
     </div>
   );
 }
@@ -350,59 +297,26 @@ export default function SupplierMaster() {
   );
   return (
     <div className="mx-auto max-w-[1800px] space-y-5 p-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => navigate("/app/masters")}
-            className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-600"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <div>
-            <h1 className="page-title leading-tight">
-              Supplier Master
-            </h1>
-            <p className="text-[10px] text-slate-500">
-              {suppliers.length} suppliers · hotel, transfer and activity
-              services
-            </p>
-          </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-[#173567] hover:text-white"><ArrowLeft className="h-4 w-4" /></button>
+        <div className="mr-auto">
+          <h1 className="page-title leading-tight">Supplier Master</h1>
+          <p className="text-[11px] text-slate-500">Hotel, transfer and activity service providers</p>
         </div>
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-          <div className="relative min-w-[260px] flex-1">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search supplier, type or destination..."
-              className="h-8 w-full rounded-md border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs"
-            />
-          </div>
-          <div className="flex h-8 rounded-lg border border-slate-200 bg-slate-100 p-0.5">
-            <button
-              type="button"
-              onClick={() => changeView("cards")}
-              className={`rounded-md px-2 ${viewMode === "cards" ? "bg-white text-blue-600 shadow-sm" : "text-slate-400"}`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => changeView("rows")}
-              className={`rounded-md px-2 ${viewMode === "rows" ? "bg-white text-blue-600 shadow-sm" : "text-slate-400"}`}
-            >
-              <List className="h-3.5 w-3.5" />
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => open()}
-            className="btn-primary h-8 px-3 text-xs"
-          >
-            <Plus className="mr-1 h-3.5 w-3.5" /> Add Supplier
-          </button>
+        <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm">
+          <button type="button" onClick={() => changeView("rows")} className={`rounded-md p-1.5 ${viewMode === "rows" ? "bg-[#173567] text-white" : "text-slate-400"}`}><List className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={() => changeView("cards")} className={`rounded-md p-1.5 ${viewMode === "cards" ? "bg-[#173567] text-white" : "text-slate-400"}`}><LayoutGrid className="h-3.5 w-3.5" /></button>
         </div>
+        <button type="button" onClick={() => open()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] px-4 text-xs font-semibold text-white shadow-sm hover:opacity-95"><Plus className="h-3.5 w-3.5" /> Add Supplier</button>
+      </div>
+      <div className="grid grid-cols-3 divide-x divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        {[["Total suppliers", suppliers.length, "text-[#13234f]"], ["Active", suppliers.filter((x) => String(x.status).toLowerCase() === "active").length, "text-[#0e8a85]"], ["Matching", filtered.length, "text-[#13234f]"]].map(([l, v, c]) => (
+          <div key={l} className="px-4 py-2.5"><div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{l}</div><div className={`text-lg font-bold leading-tight ${c}`}>{v}</div></div>
+        ))}
+      </div>
+      <div className="relative rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+        <Search className="absolute left-5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search supplier, type or destination…" className="h-8 w-full rounded-md border border-slate-200 bg-[#f7f9fc] pl-8 pr-3 text-xs focus:border-[#0e8a85] focus:outline-none focus:ring-1 focus:ring-[#0e8a85]" />
       </div>
       {filtered.length ? (
         <>
@@ -422,84 +336,37 @@ export default function SupplierMaster() {
             </div>
           )}
           {viewMode === "rows" && (
-            <div className="card overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="min-w-[900px] w-full text-sm">
-                  <thead className="bg-[#173567] text-xs uppercase text-white">
-                    <tr>
-                      {[
-                        "Supplier",
-                        "Type",
-                        "Contact",
-                        "Destination",
-                        "Status",
-                        "Actions",
-                      ].map((header) => (
-                        <th
-                          key={header}
-                          className={`px-4 py-3 ${header === "Actions" ? "text-right" : "text-left"}`}
-                        >
-                          {header}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {filtered.map((supplier) => (
-                      <tr key={supplier.id} className="hover:bg-slate-50">
-                        <td className="px-4 py-3 font-medium text-slate-800">
-                          {supplier.name}
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+              <table className="w-full min-w-[820px] border-collapse text-left">
+                <thead>
+                  <tr className="bg-[#eef3f9] text-[10px] font-bold uppercase tracking-wider text-[#475b7a]">
+                    <th className="px-4 py-2.5">Supplier</th><th className="px-3 py-2.5">Services</th><th className="px-3 py-2.5">Contact</th><th className="px-3 py-2.5">Destination</th><th className="px-3 py-2.5">Status</th><th className="w-8 px-2 py-2.5" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((supplier, i) => {
+                    const active = String(supplier.status || "").toLowerCase() === "active";
+                    return (
+                      <tr key={supplier.id} onClick={() => showDetails(supplier)} className={`hv-row cursor-pointer border-t border-slate-100 hover:bg-[#e9f6f5] ${i % 2 ? "bg-[#f9fbfd]" : "bg-white"}`}>
+                        <td className="relative px-4 py-2">
+                          <span className={`absolute inset-y-0 left-0 w-1 ${active ? "bg-[#0e8a85]" : "bg-slate-300"}`} />
+                          <div className="flex items-center gap-2.5"><SupplierAvatar supplier={supplier} size="h-8 w-8" /><span className="truncate text-xs font-bold text-[#13234f]">{supplier.name}</span></div>
                         </td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {supplierTypes(supplier).join(", ") || "—"}
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {supplier.contactPerson ||
-                            supplier.email ||
-                            supplier.phone ||
-                            "—"}
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {supplier.destination || "—"}
-                        </td>
-                        <td className="px-4 py-3">
-                          <StatusBadge status={supplier.status} size="xs" />
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => showDetails(supplier)}
-                              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-                            >
-                              <Eye className="h-4 w-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => open(supplier)}
-                              className="rounded-lg p-2 text-blue-600 hover:bg-blue-50"
-                            >
-                              <Edit className="h-4 w-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleting(supplier)}
-                              className="rounded-lg p-2 text-red-600 hover:bg-red-50"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </div>
-                        </td>
+                        <td className="px-3 py-2"><div className="flex flex-wrap gap-1">{supplierTypes(supplier).map((t) => <span key={t} className="rounded bg-[#e9f6f5] px-1.5 py-px text-[10px] font-semibold text-[#0e6f6b]">{t}</span>)}{!supplierTypes(supplier).length && "—"}</div></td>
+                        <td className="px-3 py-2"><div className="text-xs text-slate-700">{supplier.contactPerson || "—"}</div><div className="max-w-[200px] truncate text-[10px] text-slate-500">{supplier.email || supplier.phone || ""}</div></td>
+                        <td className="px-3 py-2 text-xs text-slate-700">{supplier.destination || "—"}</td>
+                        <td className="px-3 py-2"><StatusBadge status={supplier.status} size="xs" /></td>
+                        <td className="px-2 py-2"><SupplierMenu supplier={supplier} openMenuId={openMenuId} setOpenMenuId={setOpenMenuId} onView={showDetails} onEdit={open} onDelete={setDeleting} /></td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </>
       ) : (
-        <div className="card py-16 text-center">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white py-14 text-center">
           <Truck className="mx-auto mb-3 h-9 w-9 text-slate-300" />
           <p className="text-sm text-slate-500">No suppliers found.</p>
         </div>

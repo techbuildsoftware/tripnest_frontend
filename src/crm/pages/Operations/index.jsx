@@ -66,234 +66,118 @@ export default function Operations() {
     { label: 'Completed', status: 'Completed', count: operations.filter(o => o.status === 'Completed').length, icon: CheckSquare, gradient: 'from-slate-400 to-slate-600', shadow: 'shadow-slate-500/20' },
   ];
 
+  const TONE = { Pending: '#f59e0b', Assigned: '#0ea5e9', 'On the Way': '#8b5cf6', Confirmed: '#10b981', 'Picked Up': '#f97316', Completed: '#64748b' };
+  const Kv = ({ label, value }) => <div className="min-w-0"><div className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{label}</div><div className="truncate text-[12.5px] font-bold text-slate-800">{value || '—'}</div></div>;
+
   return (
-    <div className="p-6 space-y-4">
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div>
-          <h1 className="page-title">Operations Control Center</h1>
-          <p className="text-sm text-slate-500 mt-0.5">Real-time tracking of all today's services and transfers</p>
+    <div className="space-y-3 p-3 sm:p-5">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="mr-auto min-w-0">
+          <h1 className="text-[19px] font-extrabold leading-tight tracking-tight text-[#13234f]">Operations</h1>
+          <p className="text-[12px] font-medium text-slate-500"><b className="text-[#0e8a85]">{operations.length}</b> services & transfers tracked live</p>
         </div>
-        
-        <div className="flex flex-col sm:flex-row flex-1 max-w-2xl items-center gap-2 xl:ml-auto">
-          <div className="relative flex-1 w-full">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search guest, booking, driver..." className="form-input text-xs h-8 pl-8 w-full" />
-            {search && <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="w-3.5 h-3.5" /></button>}
-          </div>
-          <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="form-select text-xs h-8 py-1 w-full sm:w-32 flex-shrink-0">
-            {statusOptions.map(s => <option key={s}>{s}</option>)}
-          </select>
-          <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-            <button type="button" onClick={exportOperations} className="btn-secondary h-8 px-3 text-xs w-full sm:w-auto justify-center"><Download className="w-3.5 h-3.5 mr-1" /> Export</button>
-          </div>
+        <div className="relative min-w-[190px] flex-1 sm:w-72 sm:flex-none">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search guest, booking, driver…" className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium outline-none focus:border-[#0e8a85] focus:ring-2 focus:ring-[#0e8a85]/20" />
+          {search && <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
         </div>
+        <button type="button" onClick={exportOperations} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Download className="h-3.5 w-3.5" /> Export</button>
       </div>
 
-      {/* Stats row */}
-      <StatCards
-        cards={statCards}
-        active={statusFilter === 'All' ? 'Total' : statusFilter}
-        onSelect={(c) => setStatusFilter(c.status === 'All' ? 'All' : c.status)}
-        cols="grid-cols-2 md:grid-cols-4 xl:grid-cols-7"
-      />
+      <div className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 [scrollbar-width:none]">
+        {statCards.map((c) => {
+          const on = statusFilter === c.status;
+          return (
+            <button key={c.label} type="button" onClick={() => setStatusFilter(c.status)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold ${on ? 'bg-[#13234f] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
+              {c.status !== 'All' && <i className="h-2 w-2 rounded-full" style={{ background: TONE[c.status] }} />}
+              {c.label === 'Total' ? 'All' : c.label}
+              <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${on ? 'bg-white/20' : 'bg-slate-100 text-slate-500'}`}>{c.count}</span>
+            </button>
+          );
+        })}
+      </div>
 
-      {/* Table */}
-      <div className="card overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-slate-50 border-b border-slate-200">
-              <tr>
-                {['Time', 'Booking', 'Guest / Group', 'Service', 'Pickup Location', 'Drop Location', 'Vehicle / Driver', 'Status', 'Actions'].map(h => (
-                  <th key={h} className="table-header">{h}</th>
-                ))}
-              </tr>
+          <table className="w-full min-w-[900px] text-left">
+            <thead className="border-b border-slate-200 bg-[#eef3f9] text-[10px] font-extrabold uppercase tracking-wider text-[#475b7a]">
+              <tr>{['Time', 'Guest · Booking', 'Service', 'Route', 'Vehicle · Driver', 'Status', ''].map((h, i) => <th key={i} className="px-2.5 py-2.5 first:pl-4">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.map(op => (
-                <tr key={op.id} className="table-row cursor-pointer" onClick={() => setSelectedOp(op)}>
-                  <td className="table-cell font-mono text-xs font-semibold">{op.time}</td>
-                  <td className="table-cell">
-                    <div className="text-primary-600 font-medium text-xs">{op.bookingId}</div>
+                <tr key={op.id} className="hv-row cursor-pointer odd:bg-white even:bg-slate-50/50 hover:bg-[#e9f6f5]" onClick={() => setSelectedOp(op)}>
+                  <td className="whitespace-nowrap py-1.5 pl-4 pr-2.5"><div className="flex items-center gap-1.5"><span className="h-6 w-1 rounded-full" style={{ background: TONE[op.status] || '#94a3b8' }} /><span className="font-mono text-xs font-extrabold text-[#13234f]">{op.time}</span></div></td>
+                  <td className="px-2.5 py-1.5"><div className="max-w-[200px] truncate text-[12.5px] font-extrabold text-[#13234f]">{op.guest}</div><div className="text-[10.5px] text-slate-500"><span className="font-mono font-bold text-[#0e8a85]">{op.bookingId}</span> · {op.pax} pax</div></td>
+                  <td className="max-w-[180px] truncate px-2.5 py-1.5 text-xs font-semibold text-slate-700">{op.service}</td>
+                  <td className="px-2.5 py-1.5 text-xs text-slate-600"><div className="max-w-[220px] truncate">{op.from} <span className="text-slate-300">→</span> {op.to}</div></td>
+                  <td className="px-2.5 py-1.5 text-xs"><div className="font-semibold text-slate-700">{op.vehicle || '—'}</div><div className="text-[10.5px] text-slate-400">{op.driver || 'Unassigned'}</div></td>
+                  <td className="px-2.5 py-1.5" onClick={e => e.stopPropagation()}>
+                    <select value={op.status} onChange={e => handleStatusUpdate(op.id, e.target.value)} className={`cursor-pointer rounded-full border-0 px-2.5 py-1 text-[11px] font-bold ${getStatusBg(op.status)}`}>{statusOptions.slice(1).map(st => <option key={st} value={st}>{st}</option>)}</select>
                   </td>
-                  <td className="table-cell">
-                    <div className="font-medium text-slate-900 text-sm">{op.guest}</div>
-                    <div className="text-xs text-slate-400">{op.pax} pax</div>
-                  </td>
-                  <td className="table-cell text-sm">{op.service}</td>
-                  <td className="table-cell text-xs text-slate-600 max-w-[120px]">
-                    <div className="truncate">{op.from}</div>
-                  </td>
-                  <td className="table-cell text-xs text-slate-600 max-w-[120px]">
-                    <div className="truncate">{op.to}</div>
-                  </td>
-                  <td className="table-cell text-xs">
-                    <div className="font-medium">{op.vehicle}</div>
-                    <div className="text-slate-400">{op.driver}</div>
-                  </td>
-                  <td className="table-cell" onClick={e => e.stopPropagation()}>
-                    <select
-                      value={op.status}
-                      onChange={e => handleStatusUpdate(op.id, e.target.value)}
-                      className={`text-xs font-medium px-2 py-1 rounded-full border-0 cursor-pointer ${getStatusBg(op.status)}`}
-                    >
-                      {statusOptions.slice(1).map(s => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                  </td>
-                  <td className="table-cell" onClick={e => e.stopPropagation()}>
-                    <button onClick={() => setSelectedOp(op)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded">
-                      <Eye className="w-3.5 h-3.5" />
-                    </button>
-                  </td>
+                  <td className="px-2.5 py-1.5" onClick={e => e.stopPropagation()}><button onClick={() => setSelectedOp(op)} className="grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Eye className="h-3.5 w-3.5" /></button></td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {filtered.length === 0 && (
-            <div className="py-12 text-center text-slate-400 text-sm">No operations for selected filters</div>
-          )}
+          {filtered.length === 0 && <div className="py-12 text-center text-sm font-semibold text-slate-400">No operations for selected filters</div>}
         </div>
       </div>
 
-      {/* Operations Detail Drawer */}
-      <Drawer isOpen={!!selectedOp} onClose={() => setSelectedOp(null)} title={`Operation Details — ${selectedOp?.id}`} width="w-[760px]">
+      <Drawer isOpen={!!selectedOp} onClose={() => setSelectedOp(null)} title={`Operation ${selectedOp?.id || ''}`} subtitle={selectedOp ? `${selectedOp.guest} · ${selectedOp.service}` : ''} size="md">
         {selectedOp && (
-          <div className="grid grid-cols-2 gap-6 pb-4">
-            {/* Left Column */}
-            <div className="space-y-5">
-              {/* Status update */}
-              <div>
-                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-2 block">Update Status</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {statusOptions.slice(1).map(s => {
-                    const isActive = selectedOp.status === s;
-                    return (
-                      <button key={s} onClick={() => handleStatusUpdate(selectedOp.id, s)}
-                        className={`w-full justify-center px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all shadow-sm flex items-center gap-1.5
-                          ${isActive ? 'bg-blue-600 text-white shadow-blue-500/30 ring-1 ring-blue-600 scale-[1.02]' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-blue-300'}`}>
-                        {isActive && <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />}
-                        <span className="truncate">{s}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <InfoCard icon={Clock} label="Time" value={selectedOp.time} />
-                <InfoCard icon={Hash} label="Booking" value={selectedOp.bookingId} valueClass="text-blue-600" />
-                <InfoCard icon={User} label="Guest" value={selectedOp.guest} />
-                <InfoCard icon={Users} label="Pax" value={`${selectedOp.pax} people`} />
-                <InfoCard icon={Activity} label="Service" value={selectedOp.service} />
-                <InfoCard icon={Car} label="Vehicle" value={selectedOp.vehicle} />
-              </div>
-
-              <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50/30 rounded-xl border border-blue-100/50 shadow-sm relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl -mr-10 -mt-10"></div>
-                <div className="flex items-center gap-1.5 text-[10px] font-bold text-blue-800 uppercase tracking-wider mb-4 relative z-10">
-                  <Map className="w-3.5 h-3.5" /> Route Details
-                </div>
-                
-                <div className="relative pl-6 z-10">
-                  {/* Timeline connector */}
-                  <div className="absolute left-[9px] top-2 bottom-2 w-0.5 bg-gradient-to-b from-blue-400 to-indigo-400 rounded-full"></div>
-                  
-                  <div className="relative mb-5">
-                    <div className="absolute -left-[27px] top-1 w-2.5 h-2.5 rounded-full bg-white border-2 border-blue-500 shadow-[0_0_0_2px_rgba(219,234,254,1)]"></div>
-                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Pickup</div>
-                    <div className="text-sm font-extrabold text-slate-800 mt-0.5">{selectedOp.from}</div>
-                    <div className="text-[11px] font-medium text-slate-500 flex items-center gap-1 mt-1">
-                      <MapPin className="w-3 h-3 text-slate-400 flex-shrink-0" /> <span className="truncate">{selectedOp.pickupLocation}</span>
-                    </div>
-                  </div>
-                  
-                  <div className="relative">
-                    <div className="absolute -left-[27px] top-1 w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_0_2px_rgba(224,231,255,1)]"></div>
-                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Drop-off</div>
-                    <div className="text-sm font-extrabold text-slate-800 mt-0.5">{selectedOp.to}</div>
-                    <div className="text-[11px] font-medium text-slate-500 flex items-center gap-1 mt-1">
-                      <Navigation className="w-3 h-3 text-slate-400 flex-shrink-0" /> <span className="truncate">{selectedOp.dropLocation}</span>
-                    </div>
-                  </div>
-                </div>
+          <div className="space-y-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Status</div>
+              <div className="flex flex-wrap gap-1.5">
+                {statusOptions.slice(1).map(st => {
+                  const on = selectedOp.status === st;
+                  return <button key={st} onClick={() => handleStatusUpdate(selectedOp.id, st)} className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${on ? 'bg-[#13234f] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-[#0e8a85]'}`}>{st}</button>;
+                })}
               </div>
             </div>
 
-            {/* Right Column */}
-            <div className="space-y-5">
-              <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1 h-full bg-slate-300"></div>
-                <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-4 pl-1">
-                  <Truck className="w-3.5 h-3.5" /> Driver & Supplier
-                </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-4 pl-1">
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 mb-0.5"><UserCheck className="w-3.5 h-3.5" /> Driver</div>
-                    <div className="text-sm font-extrabold text-slate-800">{selectedOp.driver}</div>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 mb-0.5"><Phone className="w-3.5 h-3.5" /> Driver Phone</div>
-                    <div className="text-sm font-extrabold text-slate-800">{selectedOp.driverPhone}</div>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 mb-0.5"><Building className="w-3.5 h-3.5" /> Supplier</div>
-                    <div className="text-sm font-extrabold text-slate-800">{selectedOp.supplier}</div>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 mb-0.5"><Phone className="w-3.5 h-3.5" /> Supplier Phone</div>
-                    <div className="text-sm font-extrabold text-slate-800">{selectedOp.supplierPhone}</div>
-                  </div>
-                </div>
-              </div>
-
-              {selectedOp.specialInstructions && (
-                <div className="p-4 bg-gradient-to-br from-amber-50 to-yellow-50/30 rounded-xl border border-amber-200/60 shadow-sm flex items-start gap-3">
-                  <div className="mt-0.5 bg-amber-100 p-1.5 rounded-lg text-amber-600">
-                    <AlertTriangle className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold text-amber-800 uppercase tracking-wide mb-1">Special Instructions</div>
-                    <div className="text-[13px] font-semibold text-amber-900 leading-snug">{selectedOp.specialInstructions}</div>
-                  </div>
-                </div>
-              )}
-
-              {/* Status Timeline */}
-              {selectedOp.timeline?.length > 0 && (
-                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 shadow-inner">
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-5">
-                    <Clock className="w-3.5 h-3.5" /> Timeline
-                  </div>
-                  <div className="space-y-0 relative pl-2">
-                    {/* Continuous line */}
-                    <div className="absolute left-[13px] top-2 bottom-2 w-px bg-slate-200 z-0"></div>
-                    
-                    {selectedOp.timeline.map((t, i) => (
-                      <div key={i} className="flex gap-4 relative z-10 pb-4 last:pb-0">
-                        <div className="pt-0.5">
-                          {t.status === 'done' ? (
-                            <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center shadow-[0_0_0_3px_#f8fafc]">
-                              <CheckCircle2 className="w-2.5 h-2.5 text-white" />
-                            </div>
-                          ) : t.status === 'active' ? (
-                            <div className="w-4 h-4 rounded-full bg-blue-500 flex items-center justify-center shadow-[0_0_0_3px_#f8fafc,0_0_12px_rgba(14,160,154,0.6)] animate-pulse">
-                              <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-                            </div>
-                          ) : (
-                            <div className="w-4 h-4 rounded-full bg-slate-200 border-2 border-white shadow-[0_0_0_1px_#e2e8f0]"></div>
-                          )}
-                        </div>
-                        <div>
-                          <div className={`text-[13px] font-extrabold ${t.status === 'done' ? 'text-slate-800' : t.status === 'active' ? 'text-blue-700' : 'text-slate-400'}`}>
-                            {t.event}
-                          </div>
-                          <div className="text-[11px] font-medium text-slate-400 mt-0.5">{t.time}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+            <div className="grid grid-cols-3 gap-x-3 gap-y-3 rounded-xl border border-slate-200 bg-white p-3">
+              <Kv label="Time" value={selectedOp.time} />
+              <Kv label="Booking" value={selectedOp.bookingId} />
+              <Kv label="Pax" value={`${selectedOp.pax} people`} />
+              <Kv label="Guest" value={selectedOp.guest} />
+              <Kv label="Service" value={selectedOp.service} />
+              <Kv label="Vehicle" value={selectedOp.vehicle} />
             </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <div className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Route</div>
+              <ol className="relative ml-1.5 space-y-3 border-l-2 border-[#0e8a85]/30 pl-4">
+                <li className="relative"><i className="absolute -left-[23px] top-1 h-2.5 w-2.5 rounded-full border-2 border-[#0e8a85] bg-white" /><div className="text-[10px] font-bold uppercase text-slate-400">Pickup</div><div className="text-[13px] font-extrabold text-slate-800">{selectedOp.from}</div>{selectedOp.pickupLocation && <div className="flex items-center gap-1 text-[11px] text-slate-500"><MapPin className="h-3 w-3" />{selectedOp.pickupLocation}</div>}</li>
+                <li className="relative"><i className="absolute -left-[23px] top-1 h-2.5 w-2.5 rounded-full bg-[#173567]" /><div className="text-[10px] font-bold uppercase text-slate-400">Drop-off</div><div className="text-[13px] font-extrabold text-slate-800">{selectedOp.to}</div>{selectedOp.dropLocation && <div className="flex items-center gap-1 text-[11px] text-slate-500"><Navigation className="h-3 w-3" />{selectedOp.dropLocation}</div>}</li>
+              </ol>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-3 gap-y-3 rounded-xl border border-slate-200 bg-white p-3">
+              <Kv label="Driver" value={selectedOp.driver} />
+              <Kv label="Driver phone" value={selectedOp.driverPhone} />
+              <Kv label="Supplier" value={selectedOp.supplier} />
+              <Kv label="Supplier phone" value={selectedOp.supplierPhone} />
+            </div>
+
+            {selectedOp.specialInstructions && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><div className="text-[10px] font-bold uppercase text-amber-800">Special instructions</div><div className="text-[12.5px] font-semibold leading-snug text-amber-900">{selectedOp.specialInstructions}</div></div></div>
+            )}
+
+            {selectedOp.timeline?.length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-white p-3">
+                <div className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Timeline</div>
+                <ol className="relative ml-1.5 space-y-2.5 border-l border-slate-200 pl-4">
+                  {selectedOp.timeline.map((t, i) => (
+                    <li key={i} className="relative">
+                      <i className={`absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full ring-2 ring-white ${t.status === 'done' ? 'bg-emerald-500' : t.status === 'active' ? 'animate-pulse bg-[#0e8a85]' : 'bg-slate-300'}`} />
+                      <div className={`text-[12.5px] font-extrabold ${t.status === 'pending' ? 'text-slate-400' : 'text-slate-800'}`}>{t.event}</div>
+                      <div className="text-[10.5px] text-slate-400">{t.time}</div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </div>
         )}
       </Drawer>

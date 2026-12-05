@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Plus, Search, MoreVertical, Eye, Trash2, X, SlidersHorizontal,
-  Layers, Calendar, Plane, CheckSquare, Clock, FileText, MapPin, Users, ArrowRight, User
+  Layers, Calendar, Plane, CheckSquare, Clock, FileText, MapPin, Users, ArrowRight, User, LayoutGrid, List as ListIcon, ArrowUpDown, ChevronRight
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
 import usePaginatedRecords from '../../hooks/usePaginatedRecords';
 import MiniBars from '../../components/ui/MiniBars';
@@ -13,10 +14,26 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import TablePagination from '../../components/ui/TablePagination';
 import RemoteSortHeader from '../../components/ui/RemoteSortHeader';
 import { ReportDateInput } from '../Reports/ReportDateRange.jsx';
-import { formatDate, isTodayDate } from '../../lib/date';
+import { formatDate, isTodayDate, todayIsoInTimeZone } from '../../lib/date';
 import StatCards from '../../components/ui/StatCards';
 
 const fmt = (n) => `฿${Number(n || 0).toLocaleString()}`;
+
+
+const isoDay = (v) => String(v || '').slice(0, 10);
+const dayDiff = (a, b) => Math.round((new Date(`${isoDay(b)}T00:00:00`) - new Date(`${isoDay(a)}T00:00:00`)) / 86400000);
+const SORTS = [['updatedAt', 'Recently updated'], ['arrivalDate', 'Arrival date'], ['guestName', 'Guest name'], ['totalSelling', 'Sales value'], ['profit', 'Profit']];
+const PAY_TONE = { Paid: 'text-emerald-600', Overdue: 'text-rose-600' };
+
+function tripState(b, today) {
+  if (b.status === 'Cancelled') return { key: 'cancelled', label: 'Cancelled', pct: 0, bar: 'bg-slate-300', rail: 'from-slate-300 to-slate-400' };
+  const arr = isoDay(b.arrivalDate), dep = isoDay(b.departureDate);
+  if (!arr || !dep) return { key: 'unknown', label: 'Dates not set', pct: 0, bar: 'bg-slate-300', rail: 'from-slate-300 to-slate-400' };
+  const total = Math.max(1, dayDiff(arr, dep));
+  if (today < arr) { const n = dayDiff(today, arr); return { key: 'upcoming', label: n === 0 ? 'Starts today' : `Starts in ${n} day${n === 1 ? '' : 's'}`, pct: 0, bar: 'bg-amber-400', rail: 'from-amber-400 to-orange-400' }; }
+  if (today <= dep) { const d = dayDiff(arr, today); return { key: 'traveling', label: `Travelling · day ${d + 1} of ${total + 1}`, pct: Math.min(100, Math.round((d / total) * 100)), bar: 'bg-sky-500', rail: 'from-sky-400 to-[#0e8a85]' }; }
+  return { key: 'completed', label: 'Trip completed', pct: 100, bar: 'bg-emerald-500', rail: 'from-emerald-400 to-teal-500' };
+}
 
 const isRecordNew = (date) => isTodayDate(date);
 
@@ -59,6 +76,9 @@ export default function Bookings() {
     reload: reloadAvailableQuotations,
   } = usePaginatedRecords('/quotations', { filters: { availableForBooking: 'true' }, enabled: showCreate, includeSummary: false, pageLoading: false });
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [view, setView] = useState(() => { try { return window.localStorage.getItem('bookings-view') || 'list'; } catch { return 'list'; } });
+  const changeView = (v) => { setView(v); try { window.localStorage.setItem('bookings-view', v); } catch { /* ignore */ } };
+  const today = todayIsoInTimeZone();
   const statusCount = (status) => status === 'All' ? summary.total : (summary.statusCounts?.[status] || 0);
   const updateBookingFilter = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -98,58 +118,97 @@ export default function Bookings() {
     { label: 'Today', count: statusCount('Today'), icon: Clock, gradient: 'from-purple-500 to-pink-600', shadow: 'shadow-purple-500/20', hint: 'Arrivals scheduled for today' },
   ];
 
+  const stateTabs = [['All', 'All trips'], ['Upcoming', 'Upcoming'], ['Traveling', 'Traveling'], ['Completed', 'Completed'], ['Today', 'Arriving today'], ['Confirmed', 'Confirmed'], ['Cancelled', 'Cancelled']];
+  const openTrip = (id) => navigate(`/app/bookings/${id}`);
+
+  const Card = ({ b }) => {
+    const st = tripState(b, today);
+    const nights = Math.max(0, dayDiff(b.arrivalDate, b.departureDate));
+    return (
+      <article onClick={() => openTrip(b.id)} className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#0e8a85]/40 hover:shadow-lg">
+        <span className={`h-1.5 w-full bg-gradient-to-r ${st.rail}`} />
+        <div className="flex-1 p-4">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-[11px] font-bold text-[#0e8a85]">{b.id}</span>
+                {isRecordNew(b.bookingDate || b.createdAt || b.date) && <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-emerald-700">New</span>}
+              </div>
+              <h3 className="mt-1 truncate text-[15px] font-extrabold text-[#13234f]">{b.guestName || 'Unnamed guest'}</h3>
+              <p className="mt-0.5 flex items-center gap-1 truncate text-[12px] font-medium text-slate-500"><MapPin className="h-3 w-3 shrink-0 text-rose-400" />{b.destination || 'Destination not set'}</p>
+            </div>
+            <StatusBadge status={b.status} />
+          </div>
+
+          <div className="mt-3 rounded-xl bg-[#f4f7fb] px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#13234f]">
+              <span>{formatDate(b.arrivalDate)}</span>
+              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-slate-500 ring-1 ring-slate-200">{nights}N</span>
+              <span>{formatDate(b.departureDate)}</span>
+            </div>
+            <div className="relative mt-2 h-1.5 rounded-full bg-slate-200">
+              <div className={`h-full rounded-full ${st.bar}`} style={{ width: `${st.pct}%` }} />
+              <Plane className="absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 -translate-x-1/2 text-[#13234f]" style={{ left: `${Math.min(97, Math.max(3, st.pct))}%` }} />
+            </div>
+            <p className="mt-1.5 text-[11px] font-semibold text-slate-500">{st.label}</p>
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600">
+            {b.agentName && <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-slate-100 px-2 py-1"><User className="h-3 w-3 shrink-0 text-slate-400" /><span className="truncate">{b.agentName}</span></span>}
+            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1"><Users className="h-3 w-3 text-slate-400" />{b.adults}A {b.children}C</span>
+          </div>
+
+          <div className="mt-3 grid grid-cols-3 divide-x divide-slate-200 rounded-xl border border-slate-200">
+            <div className="px-3 py-2"><div className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Sales</div><div className="truncate text-[13px] font-extrabold text-[#13234f]">{fmt(b.totalSelling)}</div></div>
+            <div className="px-3 py-2"><div className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Profit</div><div className="truncate text-[13px] font-extrabold text-emerald-600">{fmt(b.profit)}</div><div className="text-[10px] font-semibold text-slate-400">{b.margin?.toFixed?.(1) ?? 0}%</div></div>
+            <div className="px-3 py-2"><div className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Payment</div><div className={`truncate text-[12.5px] font-extrabold ${PAY_TONE[b.paymentStatus] || 'text-amber-600'}`}>{b.paymentStatus || '—'}</div></div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-[#f8fafc] px-4 py-2" onClick={(e) => e.stopPropagation()}>
+          {b.quotationId ? (
+            <button type="button" onClick={() => navigate(`/app/quotations/${encodeURIComponent(b.quotationId)}`)} className="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold text-slate-500 hover:text-[#0e8a85]" title="Open quotation"><FileText className="h-3 w-3" />{b.quotationId}{b.quotationVersion ? ` · V${b.quotationVersion}` : ''}</button>
+          ) : <span className="text-[10.5px] text-slate-400">No quotation</span>}
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={() => setDeleteId(b.id)} title="Delete booking" className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => openTrip(b.id)} className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#13234f] px-2.5 text-[11px] font-bold text-white transition group-hover:bg-[#0e8a85]">Open <ChevronRight className="h-3 w-3" /></button>
+          </div>
+        </div>
+      </article>
+    );
+  };
+
   return (
-    <div className="p-3 sm:p-6 space-y-3 sm:space-y-4">
+    <div className="space-y-4 p-3 sm:p-5">
+      {/* top bar */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1 lg:flex-none flex items-center gap-3 order-1">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><CheckSquare className="h-5 w-5" /></div>
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white shadow-md shadow-[#0e8a85]/25" style={{ background: 'linear-gradient(135deg,#13234f,#0e8a85)' }}><CheckSquare className="h-5 w-5" /></div>
           <div className="min-w-0">
-            <h1 className="page-title leading-tight">Bookings</h1>
-            <p className="text-xs text-slate-500 mt-0.5 truncate">Manage confirmed travel bookings</p>
+            <h1 className="text-[19px] font-extrabold leading-tight text-[#13234f]">Bookings</h1>
+            <p className="text-[12px] font-medium text-slate-500">{summary.total ?? 0} confirmed trips · {statusCount('Traveling')} travelling now</p>
           </div>
         </div>
-        <div className="page-actions flex items-center gap-2 shrink-0 order-2 lg:order-4 ml-auto">
-        <button
-          type="button"
-          onClick={() => setFiltersOpen(o => !o)}
-          aria-expanded={filtersOpen}
-          className={`relative h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 ${filtersOpen ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-white border-slate-200 text-slate-700'}`}
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5" /> Filter
-          {hasActiveFilters && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-blue-600 ring-2 ring-white" />}
-        </button>
-        <button
-          onClick={() => setShowCreate(true)}
-          className="btn-primary h-8 px-3 text-xs shrink-0 whitespace-nowrap"
-        >
-          <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5 sm:mr-1" /> <span className="hidden min-[400px]:inline">New Booking</span><span className="min-[400px]:hidden ml-1">New</span>
-        </button>
+        <div className="ml-auto flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="relative min-w-[200px] flex-1 sm:w-64 sm:flex-none">
+            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search guest, ID, agent…" className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-700 focus:border-[#0e8a85] focus:outline-none focus:ring-2 focus:ring-[#0e8a85]/20" />
+            {search && <button type="button" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
+          </div>
+          <button type="button" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen} className={`relative inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${filtersOpen ? 'border-[#0e8a85] bg-[#0e8a85]/10 text-[#0e8a85]' : 'border-slate-200 bg-white text-slate-700 hover:border-[#0e8a85]'}`}>
+            <SlidersHorizontal className="h-3.5 w-3.5" /> Dates
+            {hasActiveFilters && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#0e8a85] ring-2 ring-white" />}
+          </button>
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5">
+            <button type="button" onClick={() => changeView('grid')} title="Card view" className={`grid h-8 w-8 place-items-center rounded-lg ${view === 'grid' ? 'bg-[#13234f] text-white' : 'text-slate-400 hover:text-slate-700'}`}><LayoutGrid className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => changeView('list')} title="List view" className={`grid h-8 w-8 place-items-center rounded-lg ${view === 'list' ? 'bg-[#13234f] text-white' : 'text-slate-400 hover:text-slate-700'}`}><ListIcon className="h-3.5 w-3.5" /></button>
+          </div>
+          <button onClick={() => setShowCreate(true)} className="inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-bold text-white shadow-md shadow-[#0e8a85]/25 transition hover:-translate-y-0.5" style={{ background: 'linear-gradient(135deg,#0e8a85,#13234f)' }}><Plus className="h-3.5 w-3.5" /> New booking</button>
         </div>
-      {/* Filters */}
-      <div className={`page-actions card p-2 order-3 basis-full lg:basis-0 lg:flex-1 lg:min-w-0 ${filtersOpen ? 'block' : 'hidden'}`}>
-        <div className="grid grid-cols-2 lg:grid-cols-[minmax(140px,1.3fr)_repeat(4,minmax(0,1fr))_auto] gap-1.5 sm:gap-2 items-center">
-          <div className="col-span-2 lg:col-span-1 flex items-center gap-1.5">
-          <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search bookings..."
-              className="form-input text-xs h-8 pl-8 pr-7 w-full"
-            />
-            {search && (
-              <button type="button" onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-          <button type="button" onClick={clearBookingFilters} disabled={!hasActiveFilters} title="Clear all filters" className="lg:hidden btn-secondary h-8 w-8 p-0 shrink-0 justify-center disabled:opacity-40"><X className="w-3.5 h-3.5" /></button>
-          </div>
+      </div>
 
-          <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="form-select text-xs h-8 py-1 w-full min-w-0">
-            {statuses.map(s => <option key={s}>{s}</option>)}
-          </select>
-
+      <div className={`rounded-2xl border border-slate-200 bg-white p-3 shadow-sm ${filtersOpen ? 'block' : 'hidden'}`}>
+        <div className="grid grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] gap-1.5 sm:gap-2 items-center">
           <select value={travelStateFilter} onChange={(event) => updateBookingFilter('travelState', event.target.value)} className="form-select text-xs h-8 py-1 w-full min-w-0">
             <option value="">Any travel state</option>
             <option value="ongoing">Currently travelling</option>
@@ -176,177 +235,81 @@ export default function Bookings() {
           </button>
         </div>
       </div>
-      </div>
 
-      {/* Stats */}
-      <StatCards
-        cards={statCards}
-        active={statusFilter === 'All' ? 'Total' : statusFilter}
-        onSelect={(c) => setStatusFilter(c.label === 'Total' ? 'All' : c.label)}
-        cols="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
-      />
-
-      {/* Mobile cards */}
-      <div className="md:hidden space-y-2">
-        {bookings.map(b => (
-          <div key={b.id} onClick={() => navigate(`/app/bookings/${b.id}`)} className="relative cursor-pointer overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm active:bg-slate-50">
-            <div className="p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <span className="rounded-md bg-blue-50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-blue-700">{b.id}</span>
-                  {isRecordNew(b.bookingDate || b.createdAt || b.date) && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-emerald-100 text-emerald-700 border border-emerald-200/80">New</span>
-                  )}
-                </div>
-                <div className="flex shrink-0 items-center gap-1" onClick={e => e.stopPropagation()}>
-                  <StatusBadge status={b.status} />
-                  <button onClick={() => setDeleteId(b.id)} className="grid h-7 w-7 place-items-center rounded-md text-slate-300 hover:bg-red-50 hover:text-red-600" title="Delete"><Trash2 className="w-3.5 h-3.5" /></button>
-                </div>
-              </div>
-
-              <div className="mt-2 break-words text-[14px] font-extrabold leading-snug text-slate-900">{b.guestName}</div>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
-                {b.destination && <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600"><MapPin className="h-3 w-3 shrink-0 text-rose-500" /><span className="break-words">{b.destination}</span></span>}
-                {b.agentName && <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600"><User className="h-3 w-3 shrink-0 text-emerald-500" /><span className="break-words">{b.agentName}</span></span>}
-              </div>
-
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px]">
-                <Calendar className="h-3.5 w-3.5 shrink-0 text-blue-500" />
-                <span className="font-bold text-slate-800">{formatDate(b.arrivalDate)}</span>
-                <ArrowRight className="h-3 w-3 shrink-0 text-slate-400" />
-                <span className="font-bold text-slate-800">{formatDate(b.departureDate)}</span>
-                <span className="ml-auto inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 font-bold text-slate-600 ring-1 ring-slate-200"><Users className="h-3 w-3 text-purple-500" />{b.adults}A {b.children}C</span>
-              </div>
-
-              <div className="mt-2 grid grid-cols-3 gap-1.5">
-                <div className="min-w-0 rounded-lg border border-blue-100 bg-blue-50/70 px-2 py-1.5"><div className="text-[9px] font-bold uppercase tracking-wide text-blue-600">Sales</div><div className="truncate text-[12.5px] font-extrabold text-slate-900">{fmt(b.totalSelling)}</div></div>
-                <div className="min-w-0 rounded-lg border border-emerald-100 bg-emerald-50/70 px-2 py-1.5"><div className="text-[9px] font-bold uppercase tracking-wide text-emerald-600">Profit</div><div className="truncate text-[12.5px] font-extrabold text-emerald-700">{fmt(b.profit)}</div><div className="text-[9px] font-semibold text-emerald-600/80">{b.margin?.toFixed(1)}%</div></div>
-                <div className={`min-w-0 rounded-lg border px-2 py-1.5 ${b.paymentStatus === 'Paid' ? 'border-green-100 bg-green-50/70' : b.paymentStatus === 'Overdue' ? 'border-red-100 bg-red-50/70' : 'border-amber-100 bg-amber-50/70'}`}><div className={`text-[9px] font-bold uppercase tracking-wide ${b.paymentStatus === 'Paid' ? 'text-green-600' : b.paymentStatus === 'Overdue' ? 'text-red-600' : 'text-amber-600'}`}>Payment</div><div className={`truncate text-[12.5px] font-extrabold ${b.paymentStatus === 'Paid' ? 'text-green-700' : b.paymentStatus === 'Overdue' ? 'text-red-700' : 'text-amber-700'}`}>{b.paymentStatus}</div></div>
-              </div>
-
-              {b.quotationId && <div className="mt-2 flex items-center gap-1 text-[10px] text-slate-400"><FileText className="h-3 w-3" />Quotation <span className="font-mono font-semibold text-slate-600">{b.quotationId}</span>{b.quotationVersion ? <span className="rounded bg-slate-100 px-1 font-bold text-slate-500">V{b.quotationVersion}</span> : null}</div>}
-            </div>
-          </div>
-        ))}
-        {!loading && bookings.length === 0 && <div className="card py-10 text-center text-slate-400 text-sm">No bookings found</div>}
-        <div className="card overflow-hidden"><TablePagination pagination={pagination} loading={loading} onPageChange={setPage} label="bookings" /></div>
-      </div>
-
-      {/* Table */}
-      <div className="card overflow-hidden hidden md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-[#173567] text-white">
-              <tr>
-                <RemoteSortHeader column="id" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Booking ID</RemoteSortHeader>
-                <RemoteSortHeader column="quotationId" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Quotation</RemoteSortHeader>
-                <RemoteSortHeader column="guestName" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Guest</RemoteSortHeader>
-                <RemoteSortHeader column="agentName" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Agent</RemoteSortHeader>
-                <RemoteSortHeader column="arrivalDate" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Arrival</RemoteSortHeader>
-                <RemoteSortHeader column="departureDate" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Departure</RemoteSortHeader>
-                <RemoteSortHeader column="adults" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Pax</RemoteSortHeader>
-                <RemoteSortHeader column="totalSelling" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Sales</RemoteSortHeader>
-                <RemoteSortHeader column="profit" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Profit</RemoteSortHeader>
-                <RemoteSortHeader column="status" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Status</RemoteSortHeader>
-                <RemoteSortHeader column="paymentStatus" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Payment</RemoteSortHeader>
-                <th className="table-header">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {bookings.map(b => (
-                <tr key={b.id} className="table-row cursor-pointer" onClick={() => navigate(`/app/bookings/${b.id}`)}>
-                  <td className="table-cell whitespace-nowrap" onClick={e => e.stopPropagation()}>
-                    <div className="flex items-center gap-1.5">
-                      <button onClick={() => navigate(`/app/bookings/${b.id}`)} className="text-primary-600 font-medium hover:text-primary-700 font-mono text-xs">
-                        {b.id}
-                      </button>
-                      {isRecordNew(b.bookingDate || b.createdAt || b.date) && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-emerald-100 text-emerald-700 border border-emerald-200/80 tracking-wide">
-                          New
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="table-cell" onClick={e => e.stopPropagation()}>
-                    {b.quotationId ? (
-                      <button type="button" onClick={() => navigate(`/app/quotations/${encodeURIComponent(b.quotationId)}`)} className="text-primary-600 font-medium font-mono text-xs hover:text-primary-800 hover:underline" title={`Open quotation ${b.quotationId}`}>
-                        {b.quotationId}
-                      </button>
-                    ) : <span className="text-slate-400 font-mono text-xs">—</span>}
-                    {b.quotationVersion && <div className="text-[10px] text-slate-400">Revision V{b.quotationVersion}</div>}
-                  </td>
-                  <td className="table-cell">
-                    <div className="font-medium text-slate-900 text-sm">{b.guestName}</div>
-                    <div className="text-xs text-slate-400">{b.destination}</div>
-                  </td>
-                  <td className="table-cell text-sm text-slate-600">{b.agentName}</td>
-                  <td className="table-cell text-xs text-slate-600">{formatDate(b.arrivalDate)}</td>
-                  <td className="table-cell text-xs text-slate-600">{formatDate(b.departureDate)}</td>
-                  <td className="table-cell text-xs">{b.adults}A {b.children}C</td>
-                  <td className="table-cell font-semibold text-slate-900">{fmt(b.totalSelling)}</td>
-                  <td className="table-cell">
-                    <span className="text-green-600 font-semibold text-sm">{fmt(b.profit)}</span>
-                    <div className="text-xs text-slate-400">{b.margin?.toFixed(1)}%</div>
-                  </td>
-                  <td className="table-cell" onClick={e => e.stopPropagation()}><StatusBadge status={b.status} /></td>
-                  <td className="table-cell">
-                    <span className={`text-xs font-medium ${b.paymentStatus === 'Paid' ? 'text-green-600' : b.paymentStatus === 'Overdue' ? 'text-red-600' : 'text-yellow-600'}`}>
-                      {b.paymentStatus}
-                    </span>
-                  </td>
-                  <td className="table-cell" onClick={e => e.stopPropagation()}>
-                    <div className="flex items-center gap-1">
-                      <button onClick={() => navigate(`/app/bookings/${b.id}`)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded">
-                        <Eye className="w-3.5 h-3.5" />
-                      </button>
-                      <div className="relative">
-                        <button
-                          onClick={(e) => {
-                            if (openMenuId === b.id) {
-                              setOpenMenuId(null);
-                            } else {
-                              const rect = e.currentTarget.getBoundingClientRect();
-                              const spaceBelow = window.innerHeight - rect.bottom;
-                              const menuHeight = 220; // Estimated height
-                              if (spaceBelow < menuHeight) {
-                                setMenuPos({ bottom: window.innerHeight - rect.top, right: window.innerWidth - rect.right });
-                              } else {
-                                setMenuPos({ top: rect.bottom, right: window.innerWidth - rect.right });
-                              }
-                              setOpenMenuId(b.id);
-                            }
-                          }}
-                          className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded"
-                        >
-                          <MoreVertical className="w-3.5 h-3.5" />
-                        </button>
-                        {openMenuId === b.id && createPortal(
-                          <div 
-                            className="fixed mt-1 w-40 bg-white rounded-xl shadow-dropdown border border-slate-200 py-1 z-[100] fade-in"
-                            style={menuPos}
-                          >
-                            <button onClick={() => { navigate(`/app/bookings/${b.id}`); setOpenMenuId(null); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
-                              <Eye className="w-4 h-4" /> View
-                            </button>
-                            <button onClick={() => { setDeleteId(b.id); setOpenMenuId(null); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50">
-                              <Trash2 className="w-4 h-4" /> Delete
-                            </button>
-                          </div>,
-                          document.body
-                        )}
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {!loading && bookings.length === 0 && (
-                <tr><td colSpan="12" className="py-12 text-center text-slate-400 text-sm">No bookings found</td></tr>
-              )}
-            </tbody>
-          </table>
+      {/* state tabs + sort */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1">
+          {stateTabs.map(([key, label]) => {
+            const on = statusFilter === key;
+            return (
+              <button key={key} type="button" onClick={() => setStatusFilter(key)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${on ? 'bg-[#13234f] text-white shadow' : 'text-slate-500 hover:bg-slate-100 hover:text-[#13234f]'}`}>
+                {label}<span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${on ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{statusCount(key)}</span>
+              </button>
+            );
+          })}
         </div>
-        <TablePagination pagination={pagination} loading={loading} onPageChange={setPage} label="bookings" />
+        <div className="flex items-center gap-1.5 text-xs">
+          <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
+          <select value={sortBy} onChange={(e) => { setSortBy(e.target.value); setSortDir(e.target.value === 'guestName' ? 'asc' : 'desc'); }} className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:border-[#0e8a85] focus:outline-none">
+            {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+          <button type="button" onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))} className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 hover:border-[#0e8a85]">{sortDir === 'asc' ? 'A → Z' : 'Newest first'}</button>
+        </div>
       </div>
+
+      {/* results */}
+      {view === 'grid' ? (
+        <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">{bookings.map((b) => <Card key={b.id} b={b} />)}</div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[1080px] text-left text-xs">
+              <thead>
+                <tr className="bg-[#eef3f9] text-[10px] font-extrabold uppercase tracking-wider text-[#475b7a]">
+                  {['Booking', 'Guest', 'Destination', 'Agent', 'Arrival', 'Departure', 'N', 'Pax', 'Sales', 'Profit', 'Payment', 'Trip', 'Status', ''].map((h, i) => (
+                    <th key={`${h}-${i}`} className={`whitespace-nowrap px-2.5 py-2 ${['Sales', 'Profit', 'N'].includes(h) ? 'text-right' : ''}`}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {bookings.map((b) => {
+                  const st = tripState(b, today);
+                  const nights = isoDay(b.arrivalDate) && isoDay(b.departureDate) ? Math.max(0, dayDiff(isoDay(b.arrivalDate), isoDay(b.departureDate))) : '—';
+                  return (
+                    <tr key={b.id} onClick={() => openTrip(b.id)} className="hv-row group cursor-pointer odd:bg-white even:bg-slate-50/50 hover:bg-[#e9f6f5]">
+                      <td className="whitespace-nowrap px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#0e8a85]">{b.id}</td>
+                      <td className="max-w-[170px] truncate px-2.5 py-1.5 font-extrabold text-[#13234f]" title={b.guestName}>{b.guestName}</td>
+                      <td className="max-w-[150px] truncate px-2.5 py-1.5 text-slate-600" title={b.destination}>{b.destination}</td>
+                      <td className="max-w-[130px] truncate px-2.5 py-1.5 text-slate-500" title={b.agentName}>{b.agentName || '—'}</td>
+                      <td className="whitespace-nowrap px-2.5 py-1.5 font-semibold text-slate-700">{formatDate(b.arrivalDate)}</td>
+                      <td className="whitespace-nowrap px-2.5 py-1.5 font-semibold text-slate-700">{formatDate(b.departureDate)}</td>
+                      <td className="px-2.5 py-1.5 text-right font-semibold text-slate-500">{nights}</td>
+                      <td className="whitespace-nowrap px-2.5 py-1.5 font-semibold text-slate-600">{b.adults}A {b.children}C</td>
+                      <td className="whitespace-nowrap px-2.5 py-1.5 text-right font-extrabold tabular-nums text-[#13234f]">{fmt(b.totalSelling)}</td>
+                      <td className="whitespace-nowrap px-2.5 py-1.5 text-right font-extrabold tabular-nums text-emerald-600">{fmt(b.profit)}</td>
+                      <td className={`whitespace-nowrap px-2.5 py-1.5 font-bold ${PAY_TONE[b.paymentStatus] || 'text-amber-600'}`}>{b.paymentStatus}</td>
+                      <td className="whitespace-nowrap px-2.5 py-1.5 text-[11px] font-medium text-slate-400">{st.label}</td>
+                      <td className="px-2.5 py-1.5"><StatusBadge status={b.status} /></td>
+                      <td className="px-1.5 py-1.5" onClick={(e) => e.stopPropagation()}>
+                        <button type="button" onClick={() => setDeleteId(b.id)} title="Delete booking" className="grid h-6 w-6 place-items-center rounded-md text-slate-300 hover:bg-rose-50 hover:text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+      {!loading && bookings.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center">
+          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#0e8a85]/10 text-[#0e8a85]"><CheckSquare className="h-6 w-6" /></div>
+          <p className="mt-3 text-sm font-extrabold text-[#13234f]">No bookings match</p>
+          <p className="mt-0.5 text-xs text-slate-500">Try another status tab or clear the filters.</p>
+          {hasActiveFilters && <button type="button" onClick={clearBookingFilters} className="mt-3 rounded-xl border border-slate-200 px-4 py-1.5 text-xs font-bold text-slate-600 hover:border-[#0e8a85]">Clear filters</button>}
+        </div>
+      )}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><TablePagination pagination={pagination} loading={loading} onPageChange={setPage} label="bookings" /></div>
 
       <ConfirmDialog isOpen={!!deleteId} onClose={() => setDeleteId(null)}
         onConfirm={async () => { try { await deleteBooking(deleteId); reload(); toast.success('Booking deleted'); } catch (error) { toast.error(error.message); } }}

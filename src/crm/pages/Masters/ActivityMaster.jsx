@@ -422,7 +422,7 @@ export default function ActivityMaster({ type }) {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-2 flex-shrink-0">
-          <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
+          <button onClick={() => navigate("/app/masters")} className="grid h-9 w-9 place-items-center bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-[#173567] hover:text-white hover:border-[#173567] transition-all shadow-sm flex-shrink-0 mt-0.5" title="Go Back">
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
@@ -433,21 +433,21 @@ export default function ActivityMaster({ type }) {
         <div className="flex-1 max-w-xl mx-0 md:mx-8">
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <input value={search} onChange={e => setSearch(e.target.value)} className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent shadow-sm transition-all" placeholder={`Search ${meta.title.toLowerCase()}s...`} />
+            <input value={search} onChange={e => setSearch(e.target.value)} className="w-full h-8 bg-[#f7f9fc] border border-slate-200 rounded-md pl-9 pr-3 text-xs focus:outline-none focus:ring-1 focus:ring-[#0e8a85] focus:border-[#0e8a85] shadow-sm transition-all" placeholder={`Search ${meta.title.toLowerCase()}s...`} />
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
             <button
               onClick={() => setViewMode('table')}
-              className={`p-1.5 rounded-md transition-colors ${viewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`p-1.5 rounded-md transition-colors ${viewMode === 'table' ? 'bg-[#173567] text-white' : 'text-slate-500 hover:text-slate-700'}`}
               title="List View"
             >
               <List className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('cards')}
-              className={`p-1.5 rounded-md transition-colors ${viewMode === 'cards' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`p-1.5 rounded-md transition-colors ${viewMode === 'cards' ? 'bg-[#173567] text-white' : 'text-slate-500 hover:text-slate-700'}`}
               title="Card View"
             >
               <LayoutGrid className="w-4 h-4" />

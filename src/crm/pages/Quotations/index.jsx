@@ -16,6 +16,7 @@ import { formatDate, isTodayDate } from '../../lib/date';
 import { apiClient } from '../../lib/api';
 import { downloadExcelTable } from '../../lib/exportTable';
 import StatCards from '../../components/ui/StatCards';
+import toast from 'react-hot-toast';
 
 const STATUSES = ['All', 'Draft', 'Sent', 'Follow-up', 'Revised', 'Accepted', 'Confirmed', 'Cancelled'];
 
@@ -101,101 +102,77 @@ export default function Quotations() {
     catch (error) { toast.error(error.message); }
   };
 
+  const SortTh = ({ column, children, className = '' }) => (
+    <RemoteSortHeader column={column} sortBy={sortBy} sortDir={sortDir} onSort={handleSort} className={className}>{children}</RemoteSortHeader>
+  );
+  const TONE = { Draft: '#94a3b8', Sent: '#0ea5e9', 'Follow-up': '#8b5cf6', Revised: '#f59e0b', Accepted: '#14b8a6', Confirmed: '#10b981', Cancelled: '#f43f5e' };
+
   return (
-    <div className="p-6 space-y-4">
-      {/* Header */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><BookOpen className="h-5 w-5" /></div>
-          <div className="min-w-0">
-            <h1 className="page-title leading-tight">Quotations</h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Build and manage travel quotations</p>
-          </div>
+    <div className="space-y-3 p-3 sm:p-5">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="mr-auto min-w-0">
+          <h1 className="text-[19px] font-extrabold leading-tight tracking-tight text-[#13234f]">Quotations</h1>
+          <p className="text-[12px] font-medium text-slate-500"><b className="text-[#0e8a85]">{statusCount('All')}</b> quotations · build, send and convert</p>
         </div>
-        
-        <div className="page-actions flex flex-col sm:flex-row flex-1 max-w-2xl items-center gap-2 xl:ml-auto">
-          <div className="relative flex-1 w-full">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search quotations..." className="form-input text-xs h-8 pl-8 w-full" />
-            {search && <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="w-3.5 h-3.5" /></button>}
-          </div>
-          <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="form-select text-xs h-8 py-1 w-full sm:w-32 flex-shrink-0">
-            {STATUSES.map(s => <option key={s}>{s}</option>)}
-          </select>
-          <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-            <button type="button" onClick={exportQuotations} disabled={exporting} className="btn-secondary h-8 px-3 text-xs w-full sm:w-auto justify-center disabled:opacity-60"><Download className="w-3.5 h-3.5 mr-1" /> {exporting ? 'Exporting…' : 'Export'}</button>
-            <button onClick={() => navigate('/app/quotations/new')} className="btn-primary h-8 px-3 text-xs w-full sm:w-auto justify-center">
-              <Plus className="w-3.5 h-3.5 mr-1" /> New Quotation
-            </button>
-          </div>
+        <div className="relative min-w-[190px] flex-1 sm:w-72 sm:flex-none">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search ID, agent, guest…" className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#0e8a85] focus:ring-2 focus:ring-[#0e8a85]/20" />
+          {search && <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
         </div>
+        <button type="button" onClick={exportQuotations} disabled={exporting} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85] disabled:opacity-60"><Download className="h-3.5 w-3.5" />{exporting ? 'Exporting…' : 'Export'}</button>
+        <button onClick={() => navigate('/app/quotations/new')} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#173567] to-[#0e8a85] px-4 text-xs font-extrabold text-white shadow-sm hover:opacity-95"><Plus className="h-4 w-4" /> New quotation</button>
       </div>
 
-      {/* Stats */}
-      <StatCards
-        cards={statCards}
-        active={statusFilter === 'All' ? 'Total' : statusFilter}
-        onSelect={(c) => setStatusFilter(c.label === 'Total' ? 'All' : c.label)}
-        cols="grid-cols-2 md:grid-cols-4 xl:grid-cols-8"
-      />
+      <div className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 [scrollbar-width:none]">
+        {statCards.map((c) => {
+          const key = c.label === 'Total' ? 'All' : c.label;
+          const on = statusFilter === key;
+          return (
+            <button key={c.label} type="button" onClick={() => setStatusFilter(key)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${on ? 'bg-[#13234f] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
+              {key !== 'All' && <i className="h-2 w-2 rounded-full" style={{ background: TONE[key] }} />}
+              {key}
+              <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${on ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{c.count}</span>
+            </button>
+          );
+        })}
+      </div>
 
-      {/* Table */}
-      <div className="card overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-[#173567] text-white">
+          <table className="w-full min-w-[960px]">
+            <thead className="border-b border-slate-200 bg-[#eef3f9] [&_th]:!bg-transparent [&_th]:!px-2 [&_th]:!py-2.5 [&_th]:!text-[10px] [&_th]:!font-extrabold [&_th]:!uppercase [&_th]:!tracking-wider [&_th]:!text-[#475b7a]">
               <tr>
-                <RemoteSortHeader column="id" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Quotation ID</RemoteSortHeader>
-                <RemoteSortHeader column="version" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Version</RemoteSortHeader>
-                <RemoteSortHeader column="agentName" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Agent</RemoteSortHeader>
-                <RemoteSortHeader column="guestName" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Guest</RemoteSortHeader>
-                <RemoteSortHeader column="travelDate" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Travel Date</RemoteSortHeader>
-                <RemoteSortHeader column="adults" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Pax</RemoteSortHeader>
-                <RemoteSortHeader column="pricing.totalSelling" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Selling Price</RemoteSortHeader>
-                <RemoteSortHeader column="pricing.margin" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Margin</RemoteSortHeader>
-                <RemoteSortHeader column="status" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Status</RemoteSortHeader>
-                <RemoteSortHeader column="validUntil" sortBy={sortBy} sortDir={sortDir} onSort={handleSort}>Valid Until</RemoteSortHeader>
-                <th className="table-header">Actions</th>
+                <SortTh column="id" className="pl-4">Quotation</SortTh>
+                <SortTh column="guestName">Guest · Agent</SortTh>
+                <SortTh column="travelDate">Travel</SortTh>
+                <SortTh column="adults">Pax</SortTh>
+                <SortTh column="pricing.totalSelling">Selling</SortTh>
+                <SortTh column="pricing.margin">Margin</SortTh>
+                <SortTh column="status">Status</SortTh>
+                <SortTh column="validUntil">Valid until</SortTh>
+                <th> </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {quotations.map(q => (
-                <tr 
-                  key={q.id} 
-                  className="table-row cursor-pointer hover:bg-slate-50/80 transition-colors"
-                  onClick={() => navigate(`/app/quotations/${q.id}`)}
-                >
-                  <td className="table-cell whitespace-nowrap">
+                <tr key={q.id} className="hv-row cursor-pointer odd:bg-white even:bg-slate-50/50 hover:bg-[#e9f6f5]" onClick={() => navigate(`/app/quotations/${q.id}`)}>
+                  <td className="whitespace-nowrap py-1.5 pl-4 pr-2">
                     <div className="flex items-center gap-1.5">
-                      <button 
-                        onClick={(e) => { e.stopPropagation(); navigate(`/app/quotations/${q.id}`); }} 
-                        className="text-primary-600 font-medium hover:text-primary-700 font-mono text-xs"
-                      >
-                        {q.id}
-                      </button>
-                      {isRecordNew(q.quotationDate || q.createdAt || q.date) && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-emerald-100 text-emerald-700 border border-emerald-200/80 tracking-wide">
-                          New
-                        </span>
-                      )}
+                      <span className="h-6 w-1 rounded-full" style={{ background: TONE[q.status] || '#94a3b8' }} />
+                      <div>
+                        <div className="flex items-center gap-1.5"><span className="font-mono text-[11.5px] font-bold text-[#0e8a85]">{q.id}</span><span className="rounded bg-slate-100 px-1 text-[9px] font-extrabold text-slate-500">V{q.version}</span>{isRecordNew(q.quotationDate || q.createdAt || q.date) && <span className="rounded bg-emerald-100 px-1 text-[8.5px] font-extrabold uppercase text-emerald-700">New</span>}</div>
+                        {q.bookingId && <div className="text-[10px] font-semibold text-slate-400">→ {q.bookingId}</div>}
+                      </div>
                     </div>
                   </td>
-                  <td className="table-cell text-xs text-slate-500">V{q.version}</td>
-                  <td className="table-cell">
-                    <div className="font-medium text-slate-900 text-sm">{q.agentName}</div>
-                  </td>
-                  <td className="table-cell text-sm">{q.guestName}</td>
-                  <td className="table-cell text-xs text-slate-600">{formatDate(q.travelDate)}</td>
-                  <td className="table-cell text-xs">{q.adults}A {q.children}C</td>
-                  <td className="table-cell font-semibold text-slate-900">{fmt(q.pricing?.totalSelling)}</td>
-                  <td className="table-cell">
-                    <span className={`text-xs font-semibold ${q.pricing?.margin >= 15 ? 'text-green-600' : q.pricing?.margin >= 10 ? 'text-yellow-600' : 'text-red-600'}`}>
-                      {q.pricing?.margin?.toFixed(1)}%
-                    </span>
-                  </td>
-                  <td className="table-cell"><StatusBadge status={q.status} /></td>
-                  <td className="table-cell text-xs text-slate-600">{formatDate(q.validUntil)}</td>
-                  <td className="table-cell">
+                  <td className="px-2 py-1.5"><div className="max-w-[220px] truncate text-[12.5px] font-extrabold text-[#13234f]">{q.guestName || '—'}</div><div className="max-w-[220px] truncate text-[10.5px] text-slate-500">{q.agentName || '—'}</div></td>
+                  <td className="whitespace-nowrap px-2 py-1.5 text-xs font-semibold text-[#13234f]">{formatDate(q.travelDate)}</td>
+                  <td className="whitespace-nowrap px-2 py-1.5 text-xs font-semibold text-slate-600">{q.adults}A {q.children}C</td>
+                  <td className="whitespace-nowrap px-2 py-1.5 text-[12.5px] font-extrabold tabular-nums text-[#13234f]">{fmt(q.pricing?.totalSelling)}</td>
+                  <td className="whitespace-nowrap px-2 py-1.5"><span className={`rounded-md px-1.5 py-0.5 text-[11px] font-extrabold ${q.pricing?.margin >= 15 ? 'bg-emerald-50 text-emerald-700' : q.pricing?.margin >= 10 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>{q.pricing?.margin?.toFixed(1) ?? '0.0'}%</span></td>
+                  <td className="px-2 py-1.5"><StatusBadge status={q.status} /></td>
+                  <td className="whitespace-nowrap px-2 py-1.5 text-xs text-slate-500">{formatDate(q.validUntil)}</td>
+                  <td className="px-2 py-1.5">
                     <div className="flex items-center gap-1">
                       <button onClick={(e) => { e.stopPropagation(); navigate(`/app/quotations/${q.id}`); }} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded" title="Open">
                         <Eye className="w-3.5 h-3.5" />
@@ -252,7 +229,7 @@ export default function Quotations() {
                 </tr>
               ))}
               {!loading && quotations.length === 0 && (
-                <tr><td colSpan="11" className="py-12 text-center"><p className="text-slate-400 text-sm">No quotations found</p><button onClick={() => navigate('/app/quotations/new')} className="btn-primary mt-4 mx-auto"><Plus className="w-4 h-4" /> Create Quotation</button></td></tr>
+                <tr><td colSpan="9" className="py-12 text-center"><div className="text-sm font-extrabold text-[#13234f]">No quotations found</div><p className="mt-0.5 text-xs text-slate-400">Try another status or start a new quotation.</p></td></tr>
               )}
             </tbody>
           </table>

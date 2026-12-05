@@ -517,7 +517,7 @@ function DateFI({ value, onChange, min, max }) {
   };
   return <div className="relative">
     <input value={value ? formatDate(value, '') : ''} readOnly placeholder="DD-MM-YYYY" onClick={openPicker} className="w-full h-8 rounded-lg border border-slate-200 bg-white px-2.5 pr-8 text-[11px] text-slate-700 outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all cursor-pointer" />
-    <button type="button" onClick={openPicker} className="absolute inset-y-0 right-0 grid w-8 place-items-center text-slate-500 hover:text-blue-600" title="Choose date"><CalendarDays className="h-3.5 w-3.5" /></button>
+    <button type="button" onClick={openPicker} className="absolute inset-y-0 right-0 grid w-8 place-items-center text-slate-500 hover:text-[#0e6f6b]" title="Choose date"><CalendarDays className="h-3.5 w-3.5" /></button>
     <input ref={pickerRef} type="date" value={value || ''} min={min || undefined} max={max || undefined} onChange={(event) => onChange(event.target.value)} tabIndex={-1} aria-hidden="true" className="absolute h-px w-px opacity-0 pointer-events-none" />
   </div>;
 }
@@ -581,7 +581,7 @@ function FS({ children, value, options, onChange, placeholder }) {
               className={`w-full flex items-center gap-2 px-3 py-1.5 text-[11px] text-left transition-colors ${value === opt ? "bg-blue-50 text-blue-700 font-semibold" : "text-slate-600 hover:bg-slate-50"}`}
             >
               {value === opt ? (
-                <Check className="h-3 w-3 text-blue-600 flex-shrink-0" />
+                <Check className="h-3 w-3 text-[#0e6f6b] flex-shrink-0" />
               ) : (
                 <span className="w-3" />
               )}
@@ -1415,7 +1415,7 @@ export default function SightseeingMasterClone() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate("/app/masters")}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-blue-600 transition-colors"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-[#0e6f6b] transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -1519,7 +1519,7 @@ export default function SightseeingMasterClone() {
                   of <strong className="text-slate-600">{ssList.length}</strong>
                 </span>
                 {filterDest !== "All" && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-600 font-semibold">
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#e9f6f5] text-[#0e6f6b] font-semibold">
                     {filterDest}
                   </span>
                 )}
@@ -1769,7 +1769,7 @@ export default function SightseeingMasterClone() {
                             className={
                               "h-3.5 w-3.5 " +
                               (selVar?.id === v.id
-                                ? "text-blue-600"
+                                ? "text-[#0e6f6b]"
                                 : "text-slate-400")
                             }
                           />
@@ -1839,7 +1839,7 @@ export default function SightseeingMasterClone() {
                               THB {a.adultP}
                             </strong>{" "}
                             · Child:{" "}
-                            <strong className="text-blue-600">
+                            <strong className="text-[#0e6f6b]">
                               THB {a.childP}
                             </strong>
                           </div>
@@ -1870,7 +1870,7 @@ export default function SightseeingMasterClone() {
                 {sideTab === "supplier" && (
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between"><p className="text-[10px] text-slate-500 font-semibold uppercase">Sightseeing Suppliers</p>{linkedSightseeingSuppliers.length > 0 && !addingSupplier && <MBtn sz="xs" onClick={() => { setAddingSupplier(true); setSupplierForm({ supplierId: "", contractRef: "", notes: "", name: "", contactPerson: "", email: "", phone: "", country: "Thailand", currency: "THB", bankDetails: {} }); }}><Plus className="h-3 w-3" /> Add supplier</MBtn>}</div>
-                    {linkedSightseeingSuppliers.length === 0 ? <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-900"><div className="flex items-start gap-2"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><strong>No supplier is linked yet.</strong><p className="mt-0.5 text-amber-800">Create <strong>{selSS?.name || "this sightseeing"}</strong> as a new supplier, or choose an existing Sightseeing / Activity supplier below.</p></div></div></div> : <div className="space-y-2">{linkedSightseeingSuppliers.map((supplier) => <div key={supplier.id || supplier._id || supplier} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"><div><p className="text-[11px] font-semibold text-slate-700">{supplier.name || supplier}</p><p className="mt-0.5 text-[10px] text-slate-500">{supplier.contactPerson || supplier.email || supplier.phone || "No contact details"}</p></div><div className="flex items-center gap-1"><button type="button" onClick={() => setViewSupplier(supplier)} className="rounded-md p-1 text-slate-400 hover:bg-blue-50 hover:text-blue-600" title="View supplier details"><Eye className="h-3.5 w-3.5" /></button><button type="button" onClick={() => removeSupplier(supplier)} disabled={saving} className="rounded-md p-1 text-slate-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-50" title="Unlink supplier"><X className="h-3.5 w-3.5" /></button></div></div>)}</div>}
+                    {linkedSightseeingSuppliers.length === 0 ? <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-900"><div className="flex items-start gap-2"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><strong>No supplier is linked yet.</strong><p className="mt-0.5 text-amber-800">Create <strong>{selSS?.name || "this sightseeing"}</strong> as a new supplier, or choose an existing Sightseeing / Activity supplier below.</p></div></div></div> : <div className="space-y-2">{linkedSightseeingSuppliers.map((supplier) => <div key={supplier.id || supplier._id || supplier} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"><div><p className="text-[11px] font-semibold text-slate-700">{supplier.name || supplier}</p><p className="mt-0.5 text-[10px] text-slate-500">{supplier.contactPerson || supplier.email || supplier.phone || "No contact details"}</p></div><div className="flex items-center gap-1"><button type="button" onClick={() => setViewSupplier(supplier)} className="rounded-md p-1 text-slate-400 hover:bg-blue-50 hover:text-[#0e6f6b]" title="View supplier details"><Eye className="h-3.5 w-3.5" /></button><button type="button" onClick={() => removeSupplier(supplier)} disabled={saving} className="rounded-md p-1 text-slate-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-50" title="Unlink supplier"><X className="h-3.5 w-3.5" /></button></div></div>)}</div>}
                     {addingSupplier && <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-3"><div className="mb-2 flex items-center justify-between"><p className="text-[10px] font-semibold uppercase tracking-wider text-blue-700">{linkedSightseeingSuppliers.length ? "Add another supplier" : "Choose or create supplier"}</p>{linkedSightseeingSuppliers.length > 0 && <button type="button" onClick={() => setAddingSupplier(false)} className="rounded p-1 text-slate-400 hover:bg-white hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}</div><div className="grid grid-cols-2 gap-2"><label className="col-span-2"><FL>Sightseeing Supplier *</FL><SearchableSelect value={supplierForm.supplierId || supplierForm.name} onChange={(value) => { const supplier = availableActivitySuppliers.find((item) => (item.id || item._id) === value); setSupplierForm((form) => supplier ? ({ ...form, supplierId: supplier.id || supplier._id, name: supplier.name || "", contactPerson: supplier.contactPerson || "", email: supplier.email || "", phone: supplier.phone || "", country: supplier.country || "Thailand", currency: supplier.currency || "THB", bankDetails: supplier.bankDetails || {} }) : ({ ...form, supplierId: "", name: value, contactPerson: "", email: "", phone: "", country: "Thailand", currency: "THB", bankDetails: {} })); }} options={availableActivitySuppliers.map((supplier) => ({ value: supplier.id || supplier._id, label: `${supplier.name}${supplier.contactPerson ? ` · ${supplier.contactPerson}` : ""}` }))} placeholder="Select existing or type a new supplier" isCreatable /><span className="mt-1 block text-[10px] text-slate-500">Only active suppliers not already linked to this sightseeing are listed.</span></label><label><FL>Contact Person</FL><FI disabled={!!supplierForm.supplierId} value={supplierForm.contactPerson} onChange={(event) => setSupplierForm((form) => ({ ...form, contactPerson: event.target.value }))} placeholder="Full name" /></label><label><FL>Phone</FL><FI disabled={!!supplierForm.supplierId} value={supplierForm.phone} onChange={(event) => setSupplierForm((form) => ({ ...form, phone: event.target.value }))} placeholder="+66..." /></label><label><FL>Email</FL><FI disabled={!!supplierForm.supplierId} type="email" value={supplierForm.email} onChange={(event) => setSupplierForm((form) => ({ ...form, email: event.target.value }))} placeholder="supplier@email.com" /></label><label><FL>Contract Ref</FL><FI value={supplierForm.contractRef} onChange={(event) => setSupplierForm((form) => ({ ...form, contractRef: event.target.value }))} placeholder="Contract no." /></label><label><FL>Country</FL><FS value={supplierForm.country || "Thailand"} options={["Thailand"]} onChange={(value) => setSupplierForm((form) => ({ ...form, country: value }))}>Thailand</FS></label><label><FL>Currency</FL><FS value={supplierForm.currency || "THB"} options={["THB"]} onChange={(value) => setSupplierForm((form) => ({ ...form, currency: value }))}>THB</FS></label><div className="col-span-2 rounded-xl border border-slate-200 bg-slate-100 p-3"><div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-600">Supplier bank details</div><div className="grid grid-cols-2 gap-2">{SUPPLIER_BANK_FIELDS.map(([key, label]) => <label key={key} className={key === "ibnCode" ? "col-span-1" : ""}><FL>{label}</FL><FI disabled={!!supplierForm.supplierId} value={supplierForm.bankDetails?.[key] || ""} onChange={(event) => setSupplierForm((form) => ({ ...form, bankDetails: { ...form.bankDetails, [key]: event.target.value } }))} /></label>)}</div></div><label className="col-span-2"><FL>Notes</FL><FTA rows={2} value={supplierForm.notes} onChange={(event) => setSupplierForm((form) => ({ ...form, notes: event.target.value }))} placeholder="Notes..." /></label></div><div className="mt-3 flex justify-end"><MBtn onClick={saveSupplier} disabled={saving}><Save className="h-3 w-3" /> {saving ? "Saving..." : supplierForm.supplierId ? "Add selected supplier" : `Create ${supplierForm.name || selSS?.name || "supplier"}`}</MBtn></div></div>}
                   </div>
                 )}
@@ -2079,7 +2079,7 @@ export default function SightseeingMasterClone() {
                         className={
                           "grid h-6 w-7 place-items-center rounded " +
                           (i % 2
-                            ? "bg-blue-100 text-blue-600"
+                            ? "bg-[#e9f6f5] text-[#0e6f6b]"
                             : "bg-cyan-100 text-cyan-600")
                         }
                       >
@@ -2322,11 +2322,11 @@ export default function SightseeingMasterClone() {
                     <td className="px-2.5 py-1.5 font-medium text-slate-700">
                       {t.type}
                     </td>
-                    <td className="px-2.5 py-1.5 text-slate-500"><div>{t.route}</div>{t.vehicleSupplierName && <div className="mt-0.5 text-[10px] text-violet-600">Supplier: {t.vehicleSupplierName}</div>}{t.vehicleCosts?.length ? <div className="mt-0.5 text-[10px] text-blue-600">{t.vehicleCosts.length} {t.type} vehicle price{t.vehicleCosts.length === 1 ? "" : "s"}</div> : t.vehicleName && <div className="mt-0.5 text-[10px] text-blue-600">{t.vehicleName} · {t.vehicleCapacity || 0} Pax</div>}</td>
+                    <td className="px-2.5 py-1.5 text-slate-500"><div>{t.route}</div>{t.vehicleSupplierName && <div className="mt-0.5 text-[10px] text-violet-600">Supplier: {t.vehicleSupplierName}</div>}{t.vehicleCosts?.length ? <div className="mt-0.5 text-[10px] text-[#0e6f6b]">{t.vehicleCosts.length} {t.type} vehicle price{t.vehicleCosts.length === 1 ? "" : "s"}</div> : t.vehicleName && <div className="mt-0.5 text-[10px] text-[#0e6f6b]">{t.vehicleName} · {t.vehicleCapacity || 0} Pax</div>}</td>
                     <td className="px-2.5 py-1.5 text-blue-700 font-semibold">
                       {t.adultP.toLocaleString()}
                     </td>
-                    <td className="px-2.5 py-1.5 text-blue-600">
+                    <td className="px-2.5 py-1.5 text-[#0e6f6b]">
                       {t.childP.toLocaleString()}
                     </td>
                     <td className="px-2.5 py-1.5">
@@ -2398,7 +2398,7 @@ export default function SightseeingMasterClone() {
                     <td className="px-2.5 py-1.5 text-blue-700 font-semibold">
                       {a.adultP.toLocaleString()}
                     </td>
-                    <td className="px-2.5 py-1.5 text-blue-600">
+                    <td className="px-2.5 py-1.5 text-[#0e6f6b]">
                       {a.childP.toLocaleString()}
                     </td>
                     <td className="px-2.5 py-1.5">
@@ -2461,7 +2461,7 @@ export default function SightseeingMasterClone() {
                           <span className="text-[8px] text-slate-400">
                             {(timingDays[i] || WEEK_DAYS).map((day) => day.slice(0, 3)).join(", ")}
                           </span>
-                          {(timingOpenings[i] || timingClosings[i]) && <span className="text-[8px] font-medium text-blue-600">{timingOpenings[i] || '—'} – {timingClosings[i] || '—'}</span>}
+                          {(timingOpenings[i] || timingClosings[i]) && <span className="text-[8px] font-medium text-[#0e6f6b]">{timingOpenings[i] || '—'} – {timingClosings[i] || '—'}</span>}
                         </span>
                       }
                       checked={activeTimes[i] !== false}
@@ -2597,7 +2597,7 @@ export default function SightseeingMasterClone() {
             <div className="p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div><p className="text-[11px] font-semibold text-slate-700">Sightseeing categories</p><p className="text-[10px] text-slate-400">Used by the sightseeing and variant category dropdowns.</p></div>
-                {!categoryMasterOpen && <button type="button" onClick={() => setCategoryMasterOpen(true)} className="text-[10px] font-semibold text-blue-600 hover:text-blue-700">Add or manage categories</button>}
+                {!categoryMasterOpen && <button type="button" onClick={() => setCategoryMasterOpen(true)} className="text-[10px] font-semibold text-[#0e6f6b] hover:text-blue-700">Add or manage categories</button>}
               </div>
               {categoryMasterOpen && (
                 <div className="mt-3 border-t border-slate-100 pt-3">
@@ -2771,7 +2771,7 @@ export default function SightseeingMasterClone() {
                   </span>
                 </div>
                 <table className="w-full text-left border-collapse">
-                  <thead className="bg-slate-50 border-b border-slate-200">
+                  <thead className="bg-[#eef3f9] border-b border-slate-200">
                     <tr>
                       {[
                         "#",
@@ -2993,13 +2993,13 @@ export default function SightseeingMasterClone() {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => show("Downloaded!")}
-                      className="text-slate-400 hover:text-blue-600"
+                      className="text-slate-400 hover:text-[#0e6f6b]"
                     >
                       <Download className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={() => show("Printing...")}
-                      className="text-slate-400 hover:text-blue-600"
+                      className="text-slate-400 hover:text-[#0e6f6b]"
                     >
                       <Printer className="h-3.5 w-3.5" />
                     </button>
@@ -3312,7 +3312,7 @@ export default function SightseeingMasterClone() {
               <p className="mt-1 text-[10px] text-slate-400">Active Vehicle and Transfer suppliers are available. The selected supplier is saved with this SIC/PVT option and shown when the sightseeing service is added to a quotation or booking.</p>
             </label>
             <div className="col-span-2 overflow-hidden rounded-xl border border-slate-200">
-            <div className="bg-slate-900 px-3 py-2 text-white"><p className="text-xs font-semibold">{fTx.type} vehicle pricing</p><p className="mt-0.5 text-[10px] text-slate-300">Only vehicles marked {fTx.type} in Vehicle Master are available.</p></div>
+            <div className="bg-gradient-to-r from-[#13234f] via-[#173567] to-[#0e6f6b] px-3 py-2 text-white"><p className="text-xs font-semibold">{fTx.type} vehicle pricing</p><p className="mt-0.5 text-[10px] text-slate-300">Only vehicles marked {fTx.type} in Vehicle Master are available.</p></div>
             {availableVehicles.length === 0 ? <p className="p-3 text-[11px] text-slate-500">No active {fTx.type} vehicles found in Vehicle Master.</p> : <table className="w-full text-left text-[11px]"><thead className="bg-slate-100 text-slate-500"><tr><th className="px-3 py-2 font-semibold">Vehicle</th><th className="px-3 py-2 font-semibold">Sightseeing Capacity</th><th className="px-3 py-2 font-semibold">Vehicle Cost (THB)</th></tr></thead><tbody className="divide-y divide-slate-200">{availableVehicles.map((vehicle) => <tr key={vehicle.id}><td className="px-3 py-2 font-medium text-slate-700">{vehicle.name}</td><td className="px-3 py-2 text-slate-600">{vehicle.sightseeingCapacity || 0} Pax</td><td className="px-3 py-1.5"><FI type="number" min="0" value={transferVehicleCost(vehicle)} onChange={(event) => setTransferVehicleCost(vehicle, event.target.value)} placeholder="Enter cost" /></td></tr>)}</tbody></table>}
             </div>
           </>}
