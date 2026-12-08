@@ -9,6 +9,7 @@ get('/locations/cities', ({ query }) => ok(LOCATIONS[query.get('country')]?.[que
 
 // ── Settings ────────────────────────────────────────────────────────────────
 get('/settings', () => ok({ company: clone(db().settings.company), quotation: clone(db().settings.quotation), notifications: clone(db().settings.notifications) }));
+get('/settings/:key', ({ params }) => ok(clone(db().settings[params.key] || {})));
 put('/settings/:key', ({ params, body }) => {
   const value = body?.value ?? body;
   db().settings[params.key] = { ...(db().settings[params.key] || {}), ...clone(value) };

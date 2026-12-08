@@ -18,6 +18,7 @@ const SECTIONS = [
       { to: '/app/queries', icon: MessageSquare, label: 'Queries' },
       { to: '/app/quotations', icon: FileText, label: 'Quotations' },
       { to: '/app/bookings', icon: BookOpen, label: 'Bookings' },
+      { to: '/app/tour-itinerary-voucher', icon: Plane, label: 'Tour Itinerary Voucher' },
     ],
   },
   {

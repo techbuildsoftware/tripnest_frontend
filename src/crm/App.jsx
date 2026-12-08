@@ -39,6 +39,7 @@ import GuestReport from './pages/Reports/GuestReport';
 import Documents from './pages/Documents';
 import PDFTemplateSettings from './pages/Documents/PDFTemplateSettings';
 import VoucherTemplateSettings from './pages/Documents/VoucherTemplateSettings';
+import TourItineraryVoucher from './pages/Documents/TourItineraryVoucher';
 import Masters from './pages/Masters';
 import HotelMaster from './pages/Masters/HotelMaster';
 import HotelRates from './pages/Masters/HotelRates';
@@ -179,6 +180,7 @@ export default function App() {
             <Route path="documents" element={<Documents />} />
             <Route path="documents/pdf-template-settings" element={<PDFTemplateSettings />} />
             <Route path="documents/voucher-template-settings" element={<VoucherTemplateSettings />} />
+            <Route path="tour-itinerary-voucher" element={<TourItineraryVoucher />} />
 
             {/* Masters */}
             <Route path="masters" element={<Masters />} />
