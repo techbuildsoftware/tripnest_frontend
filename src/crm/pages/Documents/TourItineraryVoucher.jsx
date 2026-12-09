@@ -55,7 +55,7 @@ const DAY_IMG = ['asset:transfer', PHOTO.pool, PHOTO.yacht, PHOTO.beach, PHOTO.s
 const STAY = 'Overnight Stay';
 
 const DEFAULTS = () => ({
-  version: 5,
+  version: 6,
   pkg: {
     destination: 'Pattaya, Thailand', name: 'Pattaya Tour Package', nights: 7, days: 8,
     start: '2026-12-06', end: '2026-12-13', hotelName: 'Citrus Grande Hotel', hotelStay: '7 Nights', room: 'Deluxe Room with Balcony',
@@ -97,7 +97,7 @@ const DEFAULTS = () => ({
   ].map(([title, items], i) => ({ id: uid(), date: addDays('2026-12-06', i), title, image: DAY_IMG[i], items: items.map(([time, text]) => ({ id: uid(), time, text })) })),
   images: { cover: COVER_URL, poolParty: PHOTO.pool, yachtParty: PHOTO.yacht, sinaBeach: PHOTO.beach, sightseeing: PHOTO.sight },
   agency: {
-    name: 'TripNest Travel Tech Company Limited', address: '123 Phuket Road, Phuket 83000, Thailand', phone: '+66 76 345 678', email: 'admin@tripnest.com', website: 'www.tripnest.com', logo: 'asset:logo',
+    name: 'TripNest Travel Tech Company Limited', address: '239/2 Moo 6, Nong Prue, Pattaya, Chonburi', phone: '+66 61 376 7464', email: 'tripnesttraveltech@gmail.com', website: 'www.tripnest.com', logo: 'asset:logo',
     terms: [
       'Activity timings are proposed and are confirmed only after the operator reconfirms them.',
       'Hotel confirmation numbers are shared 24 hours before check-in where not already issued.',
@@ -456,12 +456,25 @@ function VoucherDoc({ d: raw }) {
         {coverOk ? <Fill src={images.cover} style={{ objectPosition: '42% 50%' }} /> : null}
         <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, rgba(10,22,52,.55) 0%, rgba(10,22,52,.12) 24%, rgba(10,22,52,.05) 42%, rgba(10,22,52,.78) 68%, ${NAVY} 100%)` }} />
         <div style={{ position: 'absolute', inset: 14, border: `1px solid ${GOLD}aa`, borderRadius: 3, pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', left: 38, right: 38, top: 36, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {agency.logo ? <span style={{ background: 'rgba(255,255,255,.96)', borderRadius: 8, padding: '4px 9px', display: 'flex', boxShadow: '0 2px 12px rgba(0,0,0,.3)' }}><img src={agency.logo} alt="" style={{ height: 28, maxWidth: 84, objectFit: 'contain' }} /></span>
-              : <div style={{ color: '#fff', fontSize: 13, fontWeight: 800, letterSpacing: 0.8, textShadow: '0 1px 8px rgba(0,0,0,.6)' }}>{agency.name}</div>}
-          </div>
-          <div style={{ color: GOLD, fontSize: 8, fontWeight: 800, letterSpacing: 2.4, textTransform: 'uppercase', textShadow: '0 1px 6px rgba(0,0,0,.6)' }}>Booking Voucher</div>
+        <div style={{ position: 'absolute', left: 38, right: 38, top: 34, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+          {agency.logo ? <span style={{ background: '#fff', borderRadius: 18, padding: '10px 22px', display: 'flex', boxShadow: '0 8px 26px rgba(0,0,0,.4)', border: '2px solid ' + GOLD }}><img src={agency.logo} alt="" style={{ height: 62, maxWidth: 170, objectFit: 'contain' }} /></span> : null}
+          {(() => {
+            const parts = String(agency.name || '').trim().split(/\s+/);
+            const brand = parts[0] || '';
+            const rest = parts.slice(1).join(' ').toUpperCase();
+            return (
+              <>
+                <div style={{ color: '#fff', fontFamily: "'Playfair Display', Georgia, 'Times New Roman', serif", fontSize: 34, fontWeight: 800, letterSpacing: 1.5, marginTop: 14, lineHeight: 1.1, textShadow: '0 3px 14px rgba(0,0,0,.7)' }}>{brand}</div>
+                {rest ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
+                    <span style={{ width: 34, height: 1.5, background: GOLD }} />
+                    <span style={{ color: '#fff', fontSize: 11.5, fontWeight: 700, letterSpacing: 3.2, textShadow: '0 2px 8px rgba(0,0,0,.7)' }}>{rest}</span>
+                    <span style={{ width: 34, height: 1.5, background: GOLD }} />
+                  </div>
+                ) : null}
+              </>
+            );
+          })()}
         </div>
         <div style={{ position: 'absolute', left: 38, right: 38, bottom: 150 }}>
           <div style={{ display: 'inline-block', color: NAVY, background: GOLD, fontSize: 8.5, fontWeight: 800, letterSpacing: 2.4, textTransform: 'uppercase', padding: '4px 10px', borderRadius: 2 }}>Tour Itinerary Voucher</div>
@@ -486,14 +499,29 @@ function VoucherDoc({ d: raw }) {
           {tile('Travel Dates', `${fmtDate(pkg.start).slice(0, 6)} – ${fmtDate(pkg.end)}`)}{tile('Duration', `${pkg.nights}N / ${pkg.days}D`)}{tile('Travellers', c.guestsN)}{tile('Hotel Stay', pkg.hotelStay || `${pkg.nights} Nights`)}{tile('Sharing', pkg.sharing)}{tile('Meal Plan', pkg.meal)}
         </div>
         <H>Guest Details</H>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 8.5, marginBottom: 9, flex: 'none' }}>
-          <thead><tr style={{ background: NAVY2, color: '#fff' }}>{['Guest', 'Contact', 'Email', 'Passport', 'Adults', 'Children'].map((t) => <th key={t} style={th}>{t}</th>)}</tr></thead>
-          <tbody>{guests.map((g, i) => (
-            <tr key={g.id} style={{ background: i % 2 ? '#f6f9fc' : '#fff', borderBottom: '1px solid #e8edf3' }}>
-              <td style={{ ...td, fontWeight: 700 }}>{g.name}{g.primary ? <span style={{ marginLeft: 4, fontSize: 6.5, color: TEAL, fontWeight: 800 }}>PRIMARY</span> : null}</td>
-              <td style={td}>{g.contact || '—'}</td><td style={td}>{g.email || '—'}</td><td style={td}>{g.passport || '—'}</td><td style={td}>{g.adults}</td><td style={td}>{g.children}</td>
-            </tr>))}</tbody>
-        </table>
+        {(() => {
+          const cols = '1.45fr .95fr 1.5fr .95fr .7fr .8fr';
+          const cell = { padding: '4px 8px', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+          return (
+            <div style={{ marginBottom: 9, flex: 'none', border: '1px solid #dbe3ee', borderRadius: 7, overflow: 'hidden', fontSize: 8.5 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: cols, background: `linear-gradient(90deg, ${NAVY}, ${NAVY2})`, color: '#fff', borderBottom: `2px solid ${GOLD}` }}>
+                {['Guest', 'Contact', 'Email', 'Passport', 'Adults', 'Children'].map((t, i) => (
+                  <div key={t} style={{ ...cell, padding: '5px 8px', fontSize: 7.5, fontWeight: 800, letterSpacing: 0.9, textTransform: 'uppercase', textAlign: i > 3 ? 'center' : 'left' }}>{t}</div>
+                ))}
+              </div>
+              {guests.map((g, i) => (
+                <div key={g.id} style={{ display: 'grid', gridTemplateColumns: cols, alignItems: 'center', background: i % 2 ? '#f6f9fc' : '#fff', borderTop: i ? '1px solid #e8edf3' : 'none', color: '#0f172a' }}>
+                  <div style={{ ...cell, fontWeight: 700 }}>{g.name}{g.primary ? <span style={{ marginLeft: 5, fontSize: 6.5, color: '#fff', background: TEAL, borderRadius: 3, padding: '1px 4px', fontWeight: 800, letterSpacing: 0.4 }}>PRIMARY</span> : null}</div>
+                  <div style={cell}>{g.contact || '—'}</div>
+                  <div style={cell}>{g.email || '—'}</div>
+                  <div style={cell}>{g.passport || '—'}</div>
+                  <div style={{ ...cell, textAlign: 'center' }}>{g.adults}</div>
+                  <div style={{ ...cell, textAlign: 'center' }}>{g.children}</div>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
         <H>Tour Inclusions</H>
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(5, Math.max(1, inclusions.length))}, 1fr)`, gap: 6, marginBottom: 9, flex: 'none' }}>
           {inclusions.map((inc) => <InclusionCard key={inc.id} text={inc.text} note={inc.note} src={INCL_IMG(inc.text, images)} />)}
@@ -580,7 +608,7 @@ export default function TourItineraryVoucher() {
     let live = true;
     apiClient.get(`/settings/${SETTINGS_KEY}`).then((res) => {
       const v = res?.data ?? res;
-      if (live && v && v.pkg && v.hotels && v.version === 5) { setD(v); setSaved(v); }
+      if (live && v && v.pkg && v.hotels && v.version === 6) { setD(v); setSaved(v); }
     }).catch(() => {}).finally(() => live && setLoading(false));
     return () => { live = false; };
   }, []);
