@@ -2,6 +2,7 @@ import { LuCheck, LuMail } from "react-icons/lu";
 import { FaWhatsapp } from "react-icons/fa6";
 import { CONTACT } from "./data.js";
 import { track } from "./analytics.jsx";
+import { publicApi } from "./publicApi.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Lead handling without a backend.
@@ -37,7 +38,11 @@ const leadText = (kind, f) =>
 export async function submitLead(kind, fields) {
   const text = leadText(kind, fields);
   let via = "manual";
-  if (ENDPOINT) {
+  try {
+    await publicApi("/public/leads", { method: "POST", body: { kind, ...fields, page: window.location.href } });
+    via = "api";
+  } catch { /* retain the WhatsApp/email fallback below */ }
+  if (via !== "api" && ENDPOINT) {
     try {
       const r = await fetch(ENDPOINT, {
         method: "POST",
@@ -64,7 +69,7 @@ export async function handleLead(e, kind, setResult, extra = {}) {
 }
 
 export function LeadSuccess({ result, onClose, className = "" }) {
-  const ok = result.via === "endpoint";
+  const ok = result.via === "endpoint" || result.via === "api";
   return (
     <div className={`grid place-items-center p-8 text-center ${className}`}>
       <div>

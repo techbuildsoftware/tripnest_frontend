@@ -63,6 +63,8 @@ import TermsConditionsMaster from './pages/Masters/TermsConditionsMaster';
 import SettingsPage from './pages/Settings';
 import ClientPaymentPortal from './pages/Public/ClientPaymentPortal';
 import AgentQuotationShare from './pages/Public/AgentQuotationShare';
+import WebsiteContent from './pages/WebsiteContent';
+import CustomerMaster from './pages/CustomerMaster';
 
 // The CRM has no landing or login page of its own: sign-in happens on the main
 // TripNest site (/login), for both Admin and Agent accounts.
@@ -189,6 +191,8 @@ export default function App() {
             <Route path="masters/suppliers" element={<SupplierMaster />} />
             <Route path="masters/agents" element={<AgentMaster />} />
             <Route path="masters/b2c" element={<B2CMaster />} />
+            <Route path="website-content" element={<WebsiteContent />} />
+            <Route path="customer-master" element={<CustomerMaster />} />
             <Route path="masters/markets" element={<SalesMasterList type="markets" />} />
             <Route path="masters/lead-sources" element={<SalesMasterList type="lead-sources" />} />
             <Route path="masters/query-types" element={<SalesMasterList type="query-types" />} />

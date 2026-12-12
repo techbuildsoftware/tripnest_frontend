@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, MessageSquare, FileText, BookOpen, Settings2, BarChart3, Database, FolderOpen,
-  Wallet, Plane, BedDouble, Receipt, ClipboardList, X, LogOut, Plus, Clock3,
+  Wallet, Plane, BedDouble, Receipt, ClipboardList, X, LogOut, Plus, Clock3, Globe2, UsersRound,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
@@ -41,6 +41,8 @@ const SECTIONS = [
     items: [
       { to: '/app/documents', icon: FolderOpen, label: 'Documents' },
       { to: '/app/masters', icon: Database, label: 'Masters' },
+      { to: '/app/website-content', icon: Globe2, label: 'Website Content' },
+      { to: '/app/customer-master', icon: UsersRound, label: 'Customer Master' },
       { to: '/app/settings', icon: Settings2, label: 'Settings' },
     ],
   },

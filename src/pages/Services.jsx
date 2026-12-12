@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LuArrowRight, LuBadgePercent, LuClock } from "react-icons/lu";
 import { Reveal } from "../hooks.jsx";
 import { SERVICES, baht } from "../data.js";
@@ -8,14 +8,24 @@ import Photo from "../components/Photo.jsx";
 import SectionTitle from "../components/SectionTitle.jsx";
 import { CTA } from "./Home.jsx";
 import { useSeo } from "../seo.js";
-
-const CATS = ["All", "Sky", "Sea", "Wildlife", "Travel"];
+import { catalogApi } from "../publicApi.js";
 
 export default function Services() {
   useSeo({ title: "Thailand tours, activities & services | TripNest", description: "Yacht parties, skydiving, flights, island hopping, hotels and more across Thailand — transparent from-prices and a free quote in one working day." });
   const [cat, setCat] = useState("All");
+  const [services, setServices] = useState(SERVICES);
   const { openQuote } = useQuote();
-  const list = SERVICES.filter((s) => cat === "All" || s.cat === cat);
+  useEffect(() => {
+    catalogApi("service").then((result) => {
+      const data = (result.data || []).map((item) => {
+        const fallback = SERVICES.find((service) => service.id === item.slug || service.title === item.title);
+        return { ...fallback, ...item, id: item.slug || item.id, cat: item.category || fallback?.cat || "Experience", dur: item.duration || fallback?.dur || "On request", desc: item.description || item.subtitle || fallback?.desc || "", from: Number(item.price) || fallback?.from || 0, img: item.imageUrl || fallback?.img || IMG.hero, icon: fallback?.icon || LuBadgePercent };
+      });
+      if (data.length) setServices(data);
+    }).catch(() => undefined);
+  }, []);
+  const list = services.filter((s) => cat === "All" || s.cat === cat);
+  const categories = ["All", ...new Set(services.map((service) => service.cat).filter(Boolean))];
   return (
     <>
       <section className="relative isolate overflow-hidden px-4 pb-8 pt-28 text-center text-white sm:px-6 lg:pt-32">
@@ -23,7 +33,7 @@ export default function Services() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/80 via-navy/60 to-navy/85" />
         <SectionTitle light eyebrow="Services" title="Experiences you'll never forget" sub="Pick a category or browse everything. Businesses get net rates with a partner account." />
         <Reveal className="relative mt-5 flex flex-wrap justify-center gap-1.5">
-          {CATS.map((c) => (
+          {categories.map((c) => (
             <button key={c} onClick={() => setCat(c)} className={`rounded-full border px-4 py-1.5 text-xs font-bold transition-all ${cat === c ? "border-white bg-white text-navy shadow-lg" : "border-white/40 text-white hover:bg-white/15"}`}>{c}</button>
           ))}
         </Reveal>

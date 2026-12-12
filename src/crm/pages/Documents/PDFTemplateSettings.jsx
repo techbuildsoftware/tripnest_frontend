@@ -129,7 +129,6 @@ const DUMMY_QUOTATION = {
   paymentTerms: ['50% advance at the time of booking', '50% before departure'],
   cancellationPolicy: ['30+ days: Full refund', '15–29 days: 50% refund', 'Less than 15 days: No refund'],
   importantNotes: ['All rates are in THB', 'Prices are subject to change during peak season'],
-  companyDetails: { name: 'TripNest Co., Ltd.', address: 'Phuket, Thailand', phone: '+66 76 345 678', email: 'admin@tripnest.com', website: 'www.tripnest.com', tagline: 'Travel · Explore · Discover' },
   logo: null,
 };
 

@@ -1,5 +1,5 @@
 import "./siteOverrides.js";
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { FaWhatsapp } from "react-icons/fa6";
 import { LuPhone, LuMessageSquareText } from "react-icons/lu";
 import { AuthProvider } from "./auth.jsx";
@@ -23,6 +23,7 @@ const Business = lazy(() => import("./pages/Business.jsx"));
 const Contact = lazy(() => import("./pages/Contact.jsx"));
 const About = lazy(() => import("./pages/About.jsx"));
 const Wishlist = lazy(() => import("./pages/Wishlist.jsx"));
+const CustomerAccount = lazy(() => import("./pages/CustomerAccount.jsx"));
 const Login = lazy(() => import("./pages/Auth.jsx").then((m) => ({ default: m.Login })));
 const Signup = lazy(() => import("./pages/Auth.jsx").then((m) => ({ default: m.Signup })));
 const Privacy = lazy(() => import("./pages/Legal.jsx").then((m) => ({ default: m.Privacy })));
@@ -36,7 +37,7 @@ const SignupPage = noindex(Signup, "Sign up | TripNest");
 
 const ROUTES = {
   "/": Home, "/destinations": Destinations, "/services": Services, "/business": Business, "/contact": Contact, "/about": About,
-  "/wishlist": Wishlist, "/login": LoginPage, "/signup": SignupPage, "/privacy": Privacy, "/terms": Terms, "/cookies": Cookies,
+  "/wishlist": Wishlist, "/account": CustomerAccount, "/login": LoginPage, "/signup": SignupPage, "/privacy": Privacy, "/terms": Terms, "/cookies": Cookies,
 };
 
 function NotFound() {
@@ -53,6 +54,7 @@ function NotFound() {
 }
 
 const Loading = () => <div className="grid min-h-[60vh] place-items-center"><span className="h-9 w-9 animate-spin rounded-full border-4 border-teal/20 border-t-teal" /></div>;
+const UnifiedLoginRedirect = () => { useEffect(() => { window.location.replace('/login'); }, []); return <Loading />; };
 
 /** Mobile-only action bar: Call · WhatsApp · Quote – the three things that turn a visitor into a lead. */
 function MobileBar() {
@@ -70,7 +72,10 @@ function MobileBar() {
 export default function App() {
   const path = useRoute();
   useCurrency(); // re-render the whole tree when the visitor switches currency
-  if (path === "/admin" || path.startsWith("/admin/")) { window.location.replace("/login"); return <Loading />; }
+  // `/login` is the only sign-in entry point. Legacy admin links now use it,
+  // and the submitted credentials determine whether the visitor opens CRM or
+  // the customer account area.
+  if (path === "/admin" || path.startsWith("/admin/")) return <UnifiedLoginRedirect />;
   const detail = path.match(/^\/destinations\/([\w-]+)$/);
   const place = path.match(/^\/explore\/([\w-]+)\/([\w-]+)\/([\w-]+)$/);
   const Page = ROUTES[path] || NotFound;

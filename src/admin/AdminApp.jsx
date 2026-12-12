@@ -7,13 +7,13 @@ import { useAdmin, useSession, adminLogin, adminLogout, DEMO_ADMIN } from "./sto
 import { Overlays, Avatar, Btn } from "./ui.jsx";
 
 const PAGES = {
-  "/admin": ["Dashboard", LuLayoutDashboard, lazy(() => import("./pages/Dashboard.jsx"))],
-  "/admin/bookings": ["Bookings", LuCalendarCheck, lazy(() => import("./pages/Bookings.jsx"))],
+  "/admin": ["Dashboard", LuLayoutDashboard, lazy(() => import("./pages/LiveDashboard.jsx"))],
+  "/admin/bookings": ["Bookings", LuCalendarCheck, lazy(() => import("./pages/LiveBookings.jsx"))],
   "/admin/payments": ["Payments", LuCreditCard, lazy(() => import("./pages/Payments.jsx"))],
-  "/admin/pricing": ["Pricing & offers", LuTag, lazy(() => import("./pages/Pricing.jsx"))],
+  "/admin/pricing": ["Homepage content", LuTag, lazy(() => import("./pages/CatalogManager.jsx"))],
   "/admin/posts": ["Posts", LuNewspaper, lazy(() => import("./pages/Posts.jsx"))],
-  "/admin/leads": ["Leads", LuInbox, lazy(() => import("./pages/Leads.jsx"))],
-  "/admin/customers": ["Customers", LuUsers, lazy(() => import("./pages/Customers.jsx"))],
+  "/admin/leads": ["Leads", LuInbox, lazy(() => import("./pages/LiveLeads.jsx"))],
+  "/admin/customers": ["Customers", LuUsers, lazy(() => import("./pages/LiveCustomers.jsx"))],
   "/admin/settings": ["Settings", LuSettings, lazy(() => import("./pages/Settings.jsx"))],
 };
 
@@ -21,7 +21,7 @@ function AdminLogin() {
   const [f, setF] = useState({ email: "", password: "" });
   const [show, setShow] = useState(false);
   const [err, setErr] = useState("");
-  const submit = (e) => { e.preventDefault(); if (!adminLogin(f.email, f.password)) setErr("Incorrect email or password"); };
+  const submit = async (e) => { e.preventDefault(); if (!(await adminLogin(f.email, f.password))) setErr("Incorrect administrator email or password"); };
   const inp = "w-full rounded-lg border border-slate-200 bg-slate-50/60 py-2.5 pl-9 pr-3 text-[13px] text-navy outline-none transition placeholder:text-slate-400 focus:border-teal focus:bg-white focus:ring-4 focus:ring-teal/10";
   return (
     <div className="relative isolate grid min-h-screen place-items-center overflow-hidden bg-[#0b1736] px-4 py-8">

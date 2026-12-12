@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LuMenu, LuX, LuLogOut, LuArrowRight, LuPhone, LuMail, LuCompass, LuMapPinned, LuTicket, LuBriefcase, LuMessageCircle, LuHeadset, LuInfo, LuHeart } from "react-icons/lu";
+import { LuMenu, LuX, LuLogOut, LuArrowRight, LuPhone, LuMail, LuCompass, LuMapPinned, LuTicket, LuBriefcase, LuMessageCircle, LuHeadset, LuInfo, LuHeart, LuUserRound } from "react-icons/lu";
 import { Link } from "../router.jsx";
 import { NAV, CONTACT } from "../data.js";
 import { useAuth } from "../auth.jsx";
@@ -67,8 +67,9 @@ export default function Navbar({ path }) {
             <>
               <span className="flex items-center gap-2 text-[13px] font-semibold">
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-navy text-xs font-bold uppercase text-white">{user.name[0]}</span>
-                <span className="max-w-[90px] truncate capitalize">{user.name}</span>
+                <Link to="/account" className="max-w-[90px] truncate capitalize hover:text-teal">{user.name}</Link>
               </span>
+              <Link to="/account" aria-label="My account" className="grid h-9 w-9 place-items-center rounded-full text-navy transition hover:bg-navy/5 hover:text-teal"><LuUserRound size={18} /></Link>
               <button onClick={logout} className="btn btn-ghost !px-3.5 !py-1.5"><LuLogOut /> Logout</button>
             </>
           ) : (
@@ -100,7 +101,7 @@ export default function Navbar({ path }) {
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button onClick={() => { setOpen(false); openQuote(); }} className="btn btn-sun col-span-2">Get free quote <LuArrowRight /></button>
             {user ? (
-              <button onClick={logout} className="btn btn-ghost col-span-2"><LuLogOut /> Logout ({user.name})</button>
+              <><Link to="/account" className="btn btn-navy col-span-2"><LuUserRound /> My account</Link><button onClick={logout} className="btn btn-ghost col-span-2"><LuLogOut /> Logout ({user.name})</button></>
             ) : (
               <>
                 <Link to="/login" className="btn btn-navy">Log in</Link>

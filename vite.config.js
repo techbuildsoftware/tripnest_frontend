@@ -19,6 +19,14 @@ const crmFallback = () => {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), crmFallback()],
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:5000",
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     rollupOptions: {
       input: { main: resolve(import.meta.dirname, "index.html"), crm: resolve(import.meta.dirname, "crm.html") },

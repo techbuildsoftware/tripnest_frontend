@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LuArrowRight, LuSearch, LuStar, LuShieldCheck, LuHeadset, LuBadgePercent, LuUsers, LuBriefcase, LuQuote, LuSparkles,
   LuMapPin, LuChevronLeft, LuChevronRight, LuClock, LuPlane, LuHotel, LuPackage, LuTicket, LuArrowLeftRight, LuFlame, LuRefreshCw, LuChevronDown,
@@ -15,13 +15,25 @@ import { useQuote } from "../quote.jsx";
 import Photo from "../components/Photo.jsx";
 import SectionTitle from "../components/SectionTitle.jsx";
 import WorldExplorer from "../components/WorldExplorer.jsx";
+import { catalogApi, websiteContent } from "../publicApi.js";
 
 /* ───────────────────────── Hero + tabbed booking widget (Yatra / Trip.com style) ───────────────────────── */
 
-const CITIES = DESTINATIONS.map((d) => d.name);
-const ACTIVITIES = SERVICES.filter((s) => s.id !== "flights" && s.id !== "hotel").map((s) => s.title);
+const useHomepageItems = (type, fallback) => {
+  const [items, setItems] = useState(fallback);
+  useEffect(() => { catalogApi(type).then((result) => setItems((result.data || []).length ? result.data : fallback)).catch(() => setItems(fallback)); }, [type]);
+  return items;
+};
+const serviceView = (item) => {
+  const fallback = SERVICES.find((service) => service.id === item.slug || service.title === item.title);
+  return { ...fallback, ...item, id: item.slug || item.id, title: item.title || fallback?.title, cat: item.category || fallback?.cat || 'Experience', dur: item.duration || fallback?.dur || 'On request', desc: item.description || item.subtitle || fallback?.desc || '', from: Number(item.price) || fallback?.from || 0, img: item.imageUrl || fallback?.img || IMG.hero, icon: fallback?.icon || LuTicket };
+};
+const destinationView = (item) => {
+  const fallback = DESTINATIONS.find((destination) => destination.id === item.slug || destination.name === item.title);
+  return { ...fallback, ...item, id: item.slug || item.id, name: item.title || fallback?.name, sea: item.category || item.subtitle || fallback?.sea || 'Thailand', blurb: item.description || fallback?.blurb || '', miss: item.highlights?.length ? item.highlights : fallback?.miss || [], img: item.imageUrl || fallback?.img || IMG.hero, stats: fallback?.stats || [['Places', 0], ['Packages', item.reviews || 0], ['Activities', 0], ['Day tours', 0]] };
+};
 
-const TABS = [
+const bookingTabs = (cities, activities) => [
   { id: "flights", label: "Flights", icon: LuPlane, cta: "Search flights",
     fields: [
       { k: "from", label: "From", type: "text", ph: "Bangkok (BKK)", def: "Bangkok" },
@@ -31,21 +43,21 @@ const TABS = [
     ] },
   { id: "hotels", label: "Hotels", icon: LuHotel, cta: "Search hotels",
     fields: [
-      { k: "city", label: "City / Area", type: "select", opts: CITIES, def: "Phuket" },
+      { k: "city", label: "City / Area", type: "select", opts: cities, def: "Phuket" },
       { k: "in", label: "Check-in", type: "date" },
       { k: "out", label: "Check-out", type: "date" },
       { k: "pax", label: "Guests", type: "select", opts: ["1 Guest", "2 Guests", "3 Guests", "4+ Guests"], def: "2 Guests" },
     ] },
   { id: "activities", label: "Activities", icon: LuTicket, cta: "Find activities",
     fields: [
-      { k: "act", label: "Experience", type: "select", opts: ACTIVITIES, def: ACTIVITIES[0] },
-      { k: "city", label: "Destination", type: "select", opts: CITIES, def: "Phuket" },
+      { k: "act", label: "Experience", type: "select", opts: activities, def: activities[0] },
+      { k: "city", label: "Destination", type: "select", opts: cities, def: "Phuket" },
       { k: "date", label: "Date", type: "date" },
       { k: "pax", label: "Guests", type: "select", opts: ["1 Guest", "2 Guests", "3 Guests", "4+ Guests"], def: "2 Guests" },
     ] },
   { id: "packages", label: "Packages", icon: LuPackage, cta: "Find packages",
     fields: [
-      { k: "city", label: "Destination", type: "select", opts: CITIES, def: "Phuket" },
+      { k: "city", label: "Destination", type: "select", opts: cities, def: "Phuket" },
       { k: "dur", label: "Duration", type: "select", opts: ["3–4 nights", "5–6 nights", "7–9 nights", "10+ nights"], def: "5–6 nights" },
       { k: "date", label: "Travel month", type: "month" },
       { k: "pax", label: "Travellers", type: "select", opts: ["1 Traveller", "2 Travellers", "3 Travellers", "4+ Travellers"], def: "2 Travellers" },
@@ -56,9 +68,12 @@ const initial = (t) => Object.fromEntries(t.fields.map((f) => [f.k, f.def ?? ""]
 
 function SearchWidget() {
   const { openQuote } = useQuote();
+  const destinations = useHomepageItems('destination', DESTINATIONS).map(destinationView);
+  const services = useHomepageItems('service', SERVICES).map(serviceView);
+  const tabs = bookingTabs(destinations.map((item) => item.name), services.filter((item) => item.id !== 'flights' && item.id !== 'hotel').map((item) => item.title));
   const [tab, setTab] = useState("flights");
-  const t = TABS.find((x) => x.id === tab);
-  const [vals, setVals] = useState(() => Object.fromEntries(TABS.map((x) => [x.id, initial(x)])));
+  const t = tabs.find((x) => x.id === tab);
+  const [vals, setVals] = useState(() => Object.fromEntries(tabs.map((x) => [x.id, initial(x)])));
   const v = vals[tab];
   const set = (k, val) => setVals({ ...vals, [tab]: { ...v, [k]: val } });
   const submit = (e) => {
@@ -72,7 +87,7 @@ function SearchWidget() {
   return (
     <div className="rounded-2xl bg-white p-2 text-left text-navy shadow-2xl shadow-navy/30 ring-1 ring-navy/5">
       <div className="flex gap-1 overflow-x-auto px-1 pt-1 no-scrollbar" role="tablist" aria-label="What are you booking?">
-        {TABS.map((x) => (
+        {tabs.map((x) => (
           <button key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}
             className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-bold transition-all ${tab === x.id ? "bg-navy text-white shadow-md shadow-navy/25" : "text-navy/70 hover:bg-navy/5 hover:text-navy"}`}>
             <x.icon size={15} /> {x.label}
@@ -104,7 +119,7 @@ function SearchWidget() {
   );
 }
 
-function Hero() {
+function Hero({ content = {} }) {
   return (
     <>
       <section className="relative isolate overflow-hidden pt-14 lg:pt-[86px]">
@@ -113,9 +128,9 @@ function Hero() {
         <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-navy/60 to-transparent" />
 
         <div className="wrap flex min-h-[300px] flex-col items-center justify-center pb-24 pt-10 text-center text-white sm:min-h-[360px] sm:pb-28">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest ring-1 ring-white/25 backdrop-blur"><LuSparkles size={12} className="text-sun" /> Explore the world</span>
-          <h1 className="mt-3 text-4xl font-extrabold leading-none tracking-tight drop-shadow-lg sm:text-6xl">Discover the <span className="text-sun">World</span></h1>
-          <p className="mt-3 text-sm font-semibold tracking-wide text-white/90 drop-shadow sm:text-lg">Flights · Hotels · Tours · Packages</p>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest ring-1 ring-white/25 backdrop-blur"><LuSparkles size={12} className="text-sun" /> {content.eyebrow || 'Explore the world'}</span>
+          <h1 className="mt-3 text-4xl font-extrabold leading-none tracking-tight drop-shadow-lg sm:text-6xl">{content.title || 'Discover the'} <span className="text-sun">{content.highlight || 'World'}</span></h1>
+          <p className="mt-3 text-sm font-semibold tracking-wide text-white/90 drop-shadow sm:text-lg">{content.subtitle || 'Flights · Hotels · Tours · Packages'}</p>
         </div>
       </section>
 
@@ -133,15 +148,12 @@ function Hero() {
 
 /* ───────────────────────── Offers strip ───────────────────────── */
 
-const OFFERS = [
-  { t: "Flat 10% off hotels", s: "Island resorts & villas", code: "NEST10", img: IMG.hotel, tone: "from-navy/95 to-navy/40" },
-  { t: "Yacht party deal", s: "Sunset cruise from ฿8,500", code: "SUNSET", img: IMG.yacht, tone: "from-teal/95 to-teal/40" },
-  { t: "Flights from ฿1,990", s: "Domestic & international", code: "FLYNEST", img: IMG.flights, tone: "from-[#7c3aed]/90 to-[#7c3aed]/30" },
-  { t: "Adventure bundle −15%", s: "Jet ski + parasailing", code: "THRILL15", img: IMG.jetski, tone: "from-[#d97706]/95 to-[#d97706]/35" },
-];
+const OFFER_IMAGES = { NEST10: IMG.hotel, SUNSET: IMG.yacht, FLYNEST: IMG.flights, THRILL15: IMG.jetski };
 
 function Offers() {
   const { openQuote } = useQuote();
+  const [offers, setOffers] = useState([]);
+  useEffect(() => { catalogApi('offer').then((result) => setOffers(result.data || [])).catch(() => setOffers([])); }, []);
   return (
     <section className="wrap sec !pb-4 pt-6">
       <div className="mb-3 flex items-end justify-between">
@@ -149,14 +161,14 @@ function Offers() {
         <button onClick={() => openQuote()} className="flex items-center gap-1 text-xs font-extrabold uppercase tracking-widest text-teal hover:gap-2">All offers <LuArrowRight size={14} /></button>
       </div>
       <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-        {OFFERS.map((o, i) => (
-          <Reveal key={o.code} delay={i * 70} className="w-[78%] shrink-0 snap-start sm:w-auto">
-            <button onClick={() => openQuote({ service: `Offer ${o.code}: ${o.t}` })} className="group relative block h-28 w-full overflow-hidden rounded-2xl text-left text-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-              <Photo src={o.img} alt="" className="absolute inset-0" imgClassName="transition-transform duration-700 group-hover:scale-110" />
-              <div className={`absolute inset-0 bg-gradient-to-r ${o.tone}`} />
+        {offers.map((o, i) => (
+          <Reveal key={o.id} delay={i * 70} className="w-[78%] shrink-0 snap-start sm:w-auto">
+            <button onClick={() => openQuote({ service: `Offer ${o.code}: ${o.title}`, catalogId: o.id, amount: o.price })} className="group relative block h-28 w-full overflow-hidden rounded-2xl text-left text-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+              <Photo src={o.imageUrl || OFFER_IMAGES[o.code] || IMG.hero} alt="" className="absolute inset-0" imgClassName="transition-transform duration-700 group-hover:scale-110" />
+              <div className={`absolute inset-0 bg-gradient-to-r ${o.tone || 'from-navy/95 to-navy/40'}`} />
               <div className="relative flex h-full flex-col justify-between p-3.5">
-                <div><p className="text-[15px] font-extrabold leading-tight">{convertText(o.t)}</p><p className="mt-0.5 text-xs text-white/85">{convertText(o.s)}</p></div>
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-dashed border-white/70 bg-white/15 px-2 py-0.5 text-[11px] font-extrabold tracking-wider backdrop-blur">CODE · {o.code}</span>
+                <div><p className="text-[15px] font-extrabold leading-tight">{convertText(o.title)}</p><p className="mt-0.5 text-xs text-white/85">{convertText(o.subtitle)}</p></div>
+                {o.code && <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-dashed border-white/70 bg-white/15 px-2 py-0.5 text-[11px] font-extrabold tracking-wider backdrop-blur">CODE · {o.code}</span>}
               </div>
             </button>
           </Reveal>
@@ -169,11 +181,12 @@ function Offers() {
 /* ───────────────────────── Quick services grid ───────────────────────── */
 
 function QuickServices() {
+  const services = useHomepageItems('service', SERVICES).map(serviceView);
   return (
     <section className="wrap sec !py-4">
       <div className="card p-3 sm:p-4">
         <div className="grid grid-cols-5 gap-1 sm:gap-2 lg:grid-cols-10">
-          {SERVICES.map((s) => (
+          {services.map((s) => (
             <Link key={s.id} to="/services" className="group flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition hover:bg-teal/[.07]">
               <span className="grid h-11 w-11 place-items-center rounded-full bg-navy/[.06] text-navy transition group-hover:scale-110 group-hover:bg-teal group-hover:text-white sm:h-12 sm:w-12"><s.icon size={21} /></span>
               <span className="text-[11px] font-bold leading-tight sm:text-xs">{s.title}</span>
@@ -195,8 +208,8 @@ export function PackageCard({ p }) {
   return (
     <article className="card card-hover group flex h-full flex-col overflow-hidden">
       <div className="relative">
-        <Photo src={p.img} alt={p.title} className="aspect-[16/9]" imgClassName="transition-transform duration-700 group-hover:scale-110" />
-        <span className="absolute left-2 top-2 rounded-md bg-sun px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy">{p.off}% off</span>
+        <Photo src={p.img || IMG.hero} alt={p.title} className="aspect-[16/9]" imgClassName="transition-transform duration-700 group-hover:scale-110" />
+        {p.off > 0 && <span className="absolute left-2 top-2 rounded-md bg-sun px-2 py-0.5 text-[10px] font-extrabold uppercase text-navy">{p.off}% off</span>}
         <HeartButton id={`pkg:${p.id}`} className="absolute right-2 top-2 !h-7 !w-7" size={14} />
         <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-navy/85 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur">{p.rating} <LuStar size={11} fill="currentColor" className="text-sun" /> <span className="font-medium text-white/70">({p.reviews})</span></span>
       </div>
@@ -204,14 +217,14 @@ export function PackageCard({ p }) {
         <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-extrabold leading-snug">{p.title}</h3>
         <p className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-navy/55"><LuMapPin className="shrink-0 text-teal" size={12} /><span className="truncate">{p.route.join(" → ")}</span></p>
         <div className="mt-2 flex flex-wrap gap-1">
-          {p.incl.map((i) => <span key={i} className="rounded bg-navy/[.06] px-1.5 py-0.5 text-[10px] font-bold text-navy/70">{i}</span>)}
+          {(p.incl || p.inclusions || []).map((i) => <span key={i} className="rounded bg-navy/[.06] px-1.5 py-0.5 text-[10px] font-bold text-navy/70">{i}</span>)}
         </div>
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div>
             <p className="text-[11px] text-navy/40 line-through">{baht(p.was)}</p>
             <p className="text-lg font-extrabold leading-none text-teal">{baht(p.price)}<span className="ml-1 text-[10px] font-semibold text-navy/50">/ person</span></p>
           </div>
-          <button onClick={() => openQuote({ service: p.title })} className="btn btn-navy !px-3.5 !py-1.5 !text-xs">Book <LuArrowRight size={13} /></button>
+          <button onClick={() => openQuote({ service: p.title, catalogId: p.id, amount: p.price })} className="btn btn-navy !px-3.5 !py-1.5 !text-xs">Book <LuArrowRight size={13} /></button>
         </div>
       </div>
     </article>
@@ -220,7 +233,10 @@ export function PackageCard({ p }) {
 
 function Packages() {
   const [tag, setTag] = useState("All");
-  const list = PACKAGES.filter((p) => tag === "All" || p.tags.includes(tag));
+  const [packages, setPackages] = useState([]);
+  const visualById = Object.fromEntries(PACKAGES.map((item) => [String(item.id), item.img]));
+  useEffect(() => { catalogApi('package').then((result) => setPackages(result.data || [])).catch(() => setPackages([])); }, []);
+  const list = packages.map((item) => ({ ...item, off: item.was > item.price ? Math.round((1 - item.price / item.was) * 100) : 0, img: item.imageUrl || visualById[String(item.id)] || IMG.hero, incl: item.inclusions })).filter((p) => tag === "All" || p.tags.includes(tag));
   return (
     <section className="wrap sec">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -243,6 +259,7 @@ function Packages() {
 /* ───────────────────────── Destinations: compact mosaic ───────────────────────── */
 
 function DestinationMosaic() {
+  const destinations = useHomepageItems('destination', DESTINATIONS).map(destinationView);
   return (
     <section className="wrap sec !pt-2">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -250,7 +267,7 @@ function DestinationMosaic() {
         <Link to="/destinations" className="hidden items-center gap-1 text-xs font-extrabold uppercase tracking-widest text-teal hover:gap-2 sm:flex">All destinations <LuArrowRight size={14} /></Link>
       </div>
       <div className="mt-4 grid auto-rows-[110px] grid-cols-2 gap-2.5 sm:auto-rows-[130px] lg:grid-cols-4">
-        {DESTINATIONS.map((d, i) => (
+        {destinations.map((d, i) => (
           <Link key={d.id} to={`/destinations/${d.id}`} className={`group relative isolate overflow-hidden rounded-2xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
             <Photo src={d.img} alt={d.name} className="absolute inset-0" imgClassName="transition-transform duration-700 group-hover:scale-110" />
             <div className="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/10 to-transparent" />
@@ -269,6 +286,7 @@ function DestinationMosaic() {
 
 function Activities() {
   const [ref, setRef] = useState(null);
+  const services = useHomepageItems('service', SERVICES).map(serviceView);
   const scroll = (d) => ref && ref.scrollBy({ left: d * 480, behavior: "smooth" });
   return (
     <section className="wrap sec !pt-2">
@@ -280,7 +298,7 @@ function Activities() {
         </div>
       </div>
       <div ref={setRef} className="no-scrollbar -mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-        {SERVICES.map((s) => (
+        {services.map((s) => (
           <Link key={s.id} to="/services" className="card card-hover group w-[170px] shrink-0 snap-start overflow-hidden sm:w-[200px]">
             <div className="relative">
               <Photo src={s.img} alt={s.title} className="aspect-[4/3]" imgClassName="transition-transform duration-700 group-hover:scale-110" />
@@ -300,9 +318,11 @@ function Activities() {
 
 /* ───────────────────────── Trust + stats ───────────────────────── */
 
-function Trust() {
+function Trust({ content = [] }) {
   const stats = [[25000, "+", "Happy travellers"], [400, "+", "Business partners"], [60, "+", "Experiences"], [98, "%", "Satisfaction"]];
-  const why = [[LuBadgePercent, "Best price guarantee", "Found it cheaper? We'll match it."], [LuShieldCheck, "Secure payments", "Encrypted checkout, trusted gateways."], [LuHeadset, "24/7 human support", "Reach us within 30 seconds."], [LuRefreshCw, "Flexible cancellation", "Free changes on many bookings."]];
+  const icons = [LuBadgePercent, LuShieldCheck, LuHeadset, LuRefreshCw];
+  const fallback = [["Best price guarantee", "Found it cheaper? We'll match it."], ["Secure payments", "Encrypted checkout, trusted gateways."], ["24/7 human support", "Reach us within 30 seconds."], ["Flexible cancellation", "Free changes on many bookings."]];
+  const why = (content.length ? content : fallback.map(([title, description]) => ({ title, description }))).map((item, index) => [icons[index % icons.length], item.title, item.description]);
   return (
     <section className="wrap sec !pt-2">
       <div className="card overflow-hidden">
@@ -326,8 +346,9 @@ function Trust() {
 
 /* ───────────────────────── B2B band ───────────────────────── */
 
-function BusinessBand() {
-  const pts = [["Net wholesale rates", LuBadgePercent], ["Bulk & group booking", LuUsers], ["White-label & API", LuSparkles], ["Dedicated manager", LuHeadset]];
+function BusinessBand({ content = {} }) {
+  const pointIcons = [LuBadgePercent, LuUsers, LuSparkles, LuHeadset];
+  const pts = (content.points?.length ? content.points : ['Net wholesale rates', 'Bulk & group booking', 'White-label & API', 'Dedicated manager']).map((point, index) => [point, pointIcons[index % pointIcons.length]]);
   return (
     <section className="wrap sec !pt-2">
       <Reveal variant="reveal-zoom" className="relative isolate overflow-hidden rounded-2xl text-white">
@@ -335,9 +356,9 @@ function BusinessBand() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/90 to-navy/60" />
         <div className="grid items-center gap-5 p-5 sm:p-7 lg:grid-cols-[1.1fr_.9fr]">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest"><LuBriefcase size={12} /> For travel businesses · B2B</span>
-            <h2 className="mt-2 text-xl font-extrabold leading-tight sm:text-3xl">Sell more Thailand. Work less.</h2>
-            <p className="mt-1.5 max-w-lg text-sm text-white/80">Agencies, hotels and corporate travel managers use TripNest for net rates, instant confirmations and one dashboard for every booking.</p>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest"><LuBriefcase size={12} /> {content.eyebrow || 'For travel businesses · B2B'}</span>
+            <h2 className="mt-2 text-xl font-extrabold leading-tight sm:text-3xl">{content.title || 'Sell more Thailand. Work less.'}</h2>
+            <p className="mt-1.5 max-w-lg text-sm text-white/80">{content.description || 'Agencies, hotels and corporate travel managers use TripNest for net rates, instant confirmations and one dashboard for every booking.'}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to="/business" className="btn btn-sun">Partner programme <LuArrowRight size={14} /></Link>
               <Link to="/signup" className="btn border border-white/40 text-white hover:bg-white hover:text-navy">Create partner account</Link>
@@ -354,12 +375,13 @@ function BusinessBand() {
 
 /* ───────────────────────── Testimonials ───────────────────────── */
 
-function Testimonials() {
-  const t = [
+function Testimonials({ content = [] }) {
+  const fallback = [
     { n: "Anna K.", r: "Traveller · Germany", q: "Booked skydiving, jet ski and a yacht party in one go. Zero stress and the team was brilliant." },
     { n: "Rahul M.", r: "Owner · Horizon Travels", q: "Net rates and the partner dashboard doubled our activity bookings in a single season." },
     { n: "Sophie L.", r: "Traveller · France", q: "The Coral Island trip was the highlight of our holiday. Booking took two minutes." },
   ];
+  const t = content.length ? content.map((item) => ({ n: item.name, r: item.role, q: item.quote })) : fallback;
   return (
     <section className="wrap sec !pt-2">
       <SectionTitle eyebrow="Reviews" title="Trusted by travellers and partners" />
@@ -382,15 +404,15 @@ function Testimonials() {
 
 /* ───────────────────────── CTA ───────────────────────── */
 
-export function CTA() {
+export function CTA({ content = {} }) {
   const { openQuote } = useQuote();
   return (
     <section className="wrap pb-10 sm:pb-12">
       <Reveal variant="reveal-zoom" className="relative isolate overflow-hidden rounded-2xl p-6 text-center text-white sm:p-9">
         <Photo src={IMG.maya} alt="" className="absolute inset-0 -z-20" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-br from-navy/95 via-navy/85 to-teal/70" />
-        <h2 className="mx-auto max-w-2xl text-xl font-extrabold leading-tight sm:text-3xl">Ready to build your next adventure?</h2>
-        <p className="mx-auto mt-1.5 max-w-xl text-sm text-white/85">Get a free quote in under a day — as a traveller or as a business partner.</p>
+        <h2 className="mx-auto max-w-2xl text-xl font-extrabold leading-tight sm:text-3xl">{content.title || 'Ready to build your next adventure?'}</h2>
+        <p className="mx-auto mt-1.5 max-w-xl text-sm text-white/85">{content.description || 'Get a free quote in under a day — as a traveller or as a business partner.'}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <button onClick={() => openQuote()} className="btn btn-sun">Get free quote <LuArrowRight size={14} /></button>
           <Link to="/signup" className="btn border border-white/40 text-white hover:bg-white/10">Create account</Link>
@@ -400,12 +422,13 @@ export function CTA() {
   );
 }
 
-function Faq() {
+function Faq({ content = [] }) {
+  const faqs = content.length ? content.map((item) => [item.question, item.answer]) : FAQS;
   return (
     <section className="wrap sec">
       <SectionTitle eyebrow="FAQ" title="Questions travellers ask us" />
       <div className="mx-auto mt-4 max-w-3xl space-y-2">
-        {FAQS.map(([q, a]) => (
+        {faqs.map(([q, a]) => (
           <details key={q} className="card group px-4 py-3 open:shadow-md">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold [&::-webkit-details-marker]:hidden">{q}<LuChevronDown className="shrink-0 text-teal transition group-open:rotate-180" size={18} /></summary>
             <p className="mt-2 text-[13px] leading-relaxed text-navy/70">{a}</p>
@@ -417,6 +440,8 @@ function Faq() {
 }
 
 export default function Home() {
+  const [content, setContent] = useState({});
+  useEffect(() => { websiteContent().then((result) => setContent(result.data || {})).catch(() => undefined); }, []);
   useSeo({
     title: "TripNest – Flights, hotels, tours & holidays worldwide",
     description: "Book Thailand with TripNest: island tours, yacht parties, adventures, packages and stays across Phuket, Krabi, Bangkok, Pattaya and more. Free quote in one working day.",
@@ -426,5 +451,5 @@ export default function Home() {
       { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
     ],
   });
-  return (<><Hero /><Offers /><QuickServices /><Packages /><WorldExplorer /><DestinationMosaic /><Activities /><Trust /><BusinessBand /><Testimonials /><Faq /><CTA /></>);
+  return (<><Hero content={content.hero} /><Offers /><QuickServices /><Packages /><WorldExplorer /><DestinationMosaic /><Activities /><Trust content={content.trust} /><BusinessBand content={content.business} /><Testimonials content={content.testimonials} /><Faq content={content.faqs} /><CTA content={content.cta} /></>);
 }

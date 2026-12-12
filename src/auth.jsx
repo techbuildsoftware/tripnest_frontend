@@ -1,18 +1,21 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { clearCustomerToken, customerMe, getCustomerToken, loginCustomer, registerCustomer, setCustomerToken } from "./publicApi.js";
 
-// Demo-only auth (localStorage). Swap the bodies of login/signup for your real API calls.
 const AuthCtx = createContext(null);
-const KEY = "tripnest_user";
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(read);
-  const save = (u) => { setUser(u); try { localStorage.setItem(KEY, JSON.stringify(u)); } catch {} };
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(Boolean(getCustomerToken()));
+  useEffect(() => {
+    if (!getCustomerToken()) return;
+    customerMe().then(({ user: account }) => setUser(account)).catch(clearCustomerToken).finally(() => setLoading(false));
+  }, []);
   const value = {
-    user,
-    login: async ({ email, type }) => { await new Promise((r) => setTimeout(r, 900)); save({ name: email.split("@")[0], email, type: type || "traveller" }); },
-    signup: async (data) => { await new Promise((r) => setTimeout(r, 1100)); save({ name: data.name, email: data.email, type: data.type, company: data.company }); },
-    logout: () => { setUser(null); try { localStorage.removeItem(KEY); } catch {} },
+    user, loading,
+    login: async ({ email, password }) => { const response = await loginCustomer({ email, password }); setCustomerToken(response.token); setUser(response.user); return response.user; },
+    signup: async ({ name, email, password, phone }) => { const response = await registerCustomer({ name, email, password, phone }); setCustomerToken(response.token); setUser(response.user); return response.user; },
+    updateUser: (account) => setUser(account),
+    logout: () => { clearCustomerToken(); setUser(null); },
   };
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { PACKAGES, SERVICES } from "../data.js";
+import { apiClient, clearToken, setToken } from "../crm/lib/api.js";
 
 /* ──────────────────────────────────────────────────────────────────────────
    Admin data store (FRONT-END DEMO). Everything lives in this browser's localStorage.
@@ -130,15 +131,18 @@ const readSession = () => { try { return JSON.parse(sessionStorage.getItem(SESSI
 let session = readSession();
 const sessSubs = new Set();
 export const useSession = () => useSyncExternalStore((cb) => { sessSubs.add(cb); return () => sessSubs.delete(cb); }, () => session);
-export function adminLogin(email, password) {
-  if (email.trim().toLowerCase() === DEMO_ADMIN.email && password === state.password) {
-    session = { email: DEMO_ADMIN.email, name: DEMO_ADMIN.name, role: DEMO_ADMIN.role };
+export async function adminLogin(email, password) {
+  try {
+    const response = await apiClient.post("/auth/login", { identifier: email, password });
+    if (response.user?.role !== "Administrator") return false;
+    setToken(response.token);
+    session = { email: response.user.email, name: response.user.name, role: "Administrator" };
     try { sessionStorage.setItem(SESSION, JSON.stringify(session)); } catch {}
-    sessSubs.forEach((f) => f()); pullInbox(); return true;
-  }
-  return false;
+    sessSubs.forEach((f) => f());
+    return true;
+  } catch { return false; }
 }
-export function adminLogout() { session = null; try { sessionStorage.removeItem(SESSION); } catch {} sessSubs.forEach((f) => f()); }
+export function adminLogout() { clearToken(); session = null; try { sessionStorage.removeItem(SESSION); } catch {} sessSubs.forEach((f) => f()); }
 
 /* ───────── actions (swap for API calls later) ───────── */
 const upsert = (list, item, key = "id") => (list.some((x) => x[key] === item[key]) ? list.map((x) => (x[key] === item[key] ? { ...x, ...item } : x)) : [item, ...list]);
