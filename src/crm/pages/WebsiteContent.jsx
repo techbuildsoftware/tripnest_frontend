@@ -2,7 +2,18 @@ import { useState } from 'react';
 import CatalogManager from '../../admin/pages/CatalogManager.jsx';
 import HomepageSettings from '../../admin/pages/HomepageSettings.jsx';
 
+const TABS = [['catalog', 'Catalogue'], ['settings', 'Homepage settings']];
+
 export default function WebsiteContent() {
   const [tab, setTab] = useState('catalog');
-  return <div><div className="mb-4 flex gap-2 border-b border-slate-200"><button onClick={() => setTab('catalog')} className={`px-3 py-2 text-xs font-extrabold ${tab === 'catalog' ? 'border-b-2 border-[#0e8a85] text-[#0e8a85]' : 'text-slate-500'}`}>Catalogue</button><button onClick={() => setTab('settings')} className={`px-3 py-2 text-xs font-extrabold ${tab === 'settings' ? 'border-b-2 border-[#0e8a85] text-[#0e8a85]' : 'text-slate-500'}`}>Homepage settings</button></div>{tab === 'catalog' ? <CatalogManager /> : <HomepageSettings />}</div>;
+  const lead = (
+    <div className="inline-flex rounded-xl bg-slate-100 p-0.5">
+      {TABS.map(([key, label]) => <button key={key} type="button" onClick={() => setTab(key)} className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${tab === key ? 'bg-white text-teal shadow-sm' : 'text-slate-500 hover:text-navy'}`}>{label}</button>)}
+    </div>
+  );
+  return (
+    <div className="px-5 py-3 sm:px-7">
+      {tab === 'catalog' ? <CatalogManager lead={lead} /> : <HomepageSettings lead={lead} />}
+    </div>
+  );
 }

@@ -197,12 +197,12 @@ function SegmentDateInput({ value, onChange, min, max, className = '' }) {
 const SectionHeader = ({ icon: Icon, title, children }) => {
   const match = String(title).match(/^(\d+)\.\s*(.*)$/);
   return (
-    <div className="-mx-3 -mt-3 mb-3 flex items-center justify-between gap-2 rounded-t-2xl border-b border-slate-100 bg-gradient-to-r from-[#f4f9f9] to-white px-3 py-2.5 sm:-mx-3.5 sm:-mt-3.5 sm:px-3.5">
+    <div className="-mx-3 -mt-3 mb-3 flex items-center justify-between gap-2 rounded-t-xl border-b border-slate-100 bg-white px-3 py-2 sm:-mx-3.5 sm:-mt-3.5 sm:px-3.5">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-[#0e8a85]/10 text-[#0e8a85] ring-1 ring-[#0e8a85]/15">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#e6f6f4] text-[#0e8a85]">
           <Icon className="h-[15px] w-[15px]" strokeWidth={2.2} />
         </span>
-        <h2 className="truncate text-[13px] font-extrabold tracking-tight text-[#13234f]">{match ? match[2] : title}</h2>
+        <h2 className="truncate text-[13px] font-bold text-[#13234f]">{match ? match[2] : title}</h2>
         {match && <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-slate-100 px-1 text-[10px] font-bold text-slate-400">{match[1]}</span>}
       </div>
       {children}
@@ -220,8 +220,8 @@ const PRIORITY_STYLE = {
 
 const FORM_CSS = `
 @keyframes qf-rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
-.qf .qf-card { box-shadow: 0 1px 2px rgba(19,35,79,.04), 0 14px 30px -22px rgba(19,35,79,.3); transition: box-shadow .25s, transform .25s; animation: qf-rise .5s cubic-bezier(.2,.7,.2,1) both }
-.qf .qf-card:hover { box-shadow: 0 1px 2px rgba(19,35,79,.05), 0 20px 36px -20px rgba(19,35,79,.36) }
+.qf .qf-card { box-shadow: 0 1px 4px rgba(19,35,79,.04); border: 1px solid #e5eaf1; transition: box-shadow .25s, transform .25s; animation: qf-rise .5s cubic-bezier(.2,.7,.2,1) both }
+.qf .qf-card:hover { box-shadow: 0 1px 4px rgba(19,35,79,.04) }
 .qf .grid > div:nth-child(1) > .qf-card:nth-child(2), .qf .grid > div:nth-child(2) > .qf-card:nth-child(2) { animation-delay: .06s }
 .qf .grid > div > .qf-card:nth-child(3) { animation-delay: .12s }
 .qf .grid > div:nth-child(1) > .qf-card:nth-child(4) { animation-delay: .18s }
@@ -229,8 +229,8 @@ const FORM_CSS = `
 .qf .form-input, .qf .form-select { background: #f8fafd; border-color: #e1e8f2; border-radius: 10px; transition: border-color .15s, box-shadow .15s, background .15s }
 .qf input:not([type=checkbox]):not([type=radio]), .qf select { transition: border-color .15s, box-shadow .15s }
 .qf .form-input:focus, .qf .form-select:focus, .qf input:not([type=checkbox]):not([type=radio]):focus, .qf select:focus { background: #fff; border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14,138,133,.15); outline: none }
-.qf thead { background: #f3f7fb }
-.qf thead th { color: #5b6b85; letter-spacing: .04em; text-transform: uppercase; font-size: 9.5px }
+.qf thead, .qf thead tr, .qf thead th { background: #f8fafc !important; color: #64748b !important; }
+.qf thead th { letter-spacing: .05em; text-transform: uppercase; font-size: 10px !important; font-weight: 700 !important; }
 .qf tbody tr:hover { background: rgba(14,138,133,.03) }
 @media (prefers-reduced-motion: reduce) { .qf .qf-card { animation: none } }
 `;
@@ -759,11 +759,11 @@ export default function QueryForm() {
     <div className="qf flex flex-col h-full bg-[#f4f7fb]">
       <style>{FORM_CSS}</style>
       {/* ── Top bar ─────────────────────────────────────────────────── */}
-      <div className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/95 backdrop-blur-md shadow-[0_6px_20px_-14px_rgba(19,35,79,.35)]">
+      <div className="sticky top-0 z-20 border-b border-slate-200 bg-white">
         <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 px-3 sm:px-5 py-2.5">
           <div className="flex items-center gap-3 md:min-w-[300px]">
-            <button type="button" onClick={() => navigate('/app/queries')} title="Back to queries" aria-label="Back to queries" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:-translate-x-0.5 hover:border-[#0e8a85]/40 hover:text-[#0e8a85]"><ArrowLeft className="h-4 w-4" /></button>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#0e8a85]/25 bg-[#0e8a85]/10 text-[#0e8a85]"><Users className="h-5 w-5" /></span>
+            <button type="button" onClick={() => navigate('/app/queries')} title="Back to queries" aria-label="Back to queries" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-[#0e8a85]/40 hover:text-[#0e8a85]"><ArrowLeft className="h-4 w-4" /></button>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e6f6f4] ring-1 ring-[#c5ebe7] text-[#0e8a85]"><Users className="h-[18px] w-[18px]" /></span>
             <div className="min-w-0">
               <h1 className="text-[18px] font-extrabold leading-tight tracking-tight text-[#13234f]">{id ? 'Edit Query' : 'New Query'}</h1>
               <p className="hidden sm:block truncate text-[11.5px] font-medium text-slate-400">{id ? `Update details for ${id}` : 'Capture a new enquiry with complete details'}</p>
@@ -777,7 +777,7 @@ export default function QueryForm() {
                 <span className={completion === 100 ? 'text-emerald-600' : 'text-[#0e8a85]'}>{requiredFilled}/{requiredTotal}</span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${completion}%`, background: completion === 100 ? 'linear-gradient(90deg,#10b981,#34d399)' : 'linear-gradient(90deg,#13234f,#0e8a85)' }} />
+                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${completion}%`, background: '#0e8a85' }} />
               </div>
             </div>
           </div>
@@ -794,15 +794,14 @@ export default function QueryForm() {
             <button onClick={() => navigate('/app/queries')} className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900">
               <X className="h-3.5 w-3.5 text-slate-400" /> <span className="hidden sm:inline">Cancel</span>
             </button>
-            <button onClick={handleSave} className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#0e8a85]/30 bg-[#0e8a85]/5 px-3.5 text-xs font-bold text-[#0e8a85] shadow-sm transition hover:bg-[#0e8a85]/10">
+            <button onClick={handleSave} className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#bfe6e2] bg-[#e6f6f4] px-3.5 text-xs font-bold text-[#0b6f6b] transition hover:bg-[#d5f0ec]">
               <Save className="h-3.5 w-3.5" /> Save
             </button>
-            <button onClick={handleSaveAndQuote} className="flex h-9 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-xs font-bold text-white shadow-lg shadow-[#0e8a85]/30 transition hover:-translate-y-0.5 hover:shadow-xl md:flex-none" style={{ background: 'linear-gradient(135deg,#0e8a85,#13234f)' }}>
+            <button onClick={handleSaveAndQuote} className="flex h-9 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0e8a85] px-4 text-xs font-bold text-white transition hover:bg-[#0b7773] md:flex-none">
               <span className="sm:hidden">Save & Quote</span><span className="hidden sm:inline">Save & Create Quotation</span> <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
-        <div className="h-[2px]" style={{ background: 'linear-gradient(90deg,#13234f,#0e8a85 60%,#22c3a6)' }} />
       </div>
 
       {/* ── Main Grid ──────────────────────────────────────────── */}

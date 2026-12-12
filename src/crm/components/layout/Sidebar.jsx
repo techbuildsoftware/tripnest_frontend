@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, MessageSquare, FileText, BookOpen, Settings2, BarChart3, Database, FolderOpen,
-  Wallet, Plane, BedDouble, Receipt, ClipboardList, X, LogOut, Plus, Clock3, Globe2, UsersRound,
+  Wallet, Plane, BedDouble, Receipt, ClipboardList, X, LogOut, Plus, Clock3, Globe2, UsersRound, ChevronDown,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
@@ -49,7 +49,7 @@ const SECTIONS = [
 ];
 
 /* ───────────────────────── nav item ───────────────────────── */
-function NavItem({ to, icon: Icon, label, color = '#22c3a6', end = false, collapsed, onClick }) {
+function NavItem({ to, icon: Icon, label, end = false, collapsed, onClick }) {
   return (
     <NavLink
       to={to}
@@ -59,13 +59,14 @@ function NavItem({ to, icon: Icon, label, color = '#22c3a6', end = false, collap
       className={({ isActive }) => `
         group relative mx-2 flex items-center gap-2.5 rounded-lg transition-colors duration-150
         ${collapsed ? 'justify-center px-0 py-2' : 'px-2.5 py-[7px]'}
-        ${isActive ? 'bg-gradient-to-r from-[#0e8a85]/90 to-[#0e8a85]/30 text-white shadow-sm' : 'text-[#aebcd9] hover:bg-white/[.06] hover:text-white'}
+        ${isActive ? 'bg-white/[.09] text-white' : 'text-[#9fb0d0] hover:bg-white/[.05] hover:text-white'}
       `}
     >
       {({ isActive }) => (
         <>
-          <Icon className="h-[16px] w-[16px] flex-shrink-0" strokeWidth={isActive ? 2.5 : 2} style={isActive ? undefined : { color: `${color}` }} />
-          {!collapsed && <span className={`truncate text-[12.5px] leading-none antialiased ${isActive ? 'font-extrabold' : 'font-semibold'}`}>{label}</span>}
+          {isActive && !collapsed && <span className="absolute -left-2 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#22c3a6]" />}
+          <Icon className={`h-[17px] w-[17px] flex-shrink-0 ${isActive ? 'text-[#22c3a6]' : 'text-[#7f92b8] group-hover:text-[#cfe0ff]'}`} strokeWidth={isActive ? 2.3 : 1.9} />
+          {!collapsed && <span className={`truncate text-[12.5px] leading-none antialiased ${isActive ? 'font-bold' : 'font-medium'}`}>{label}</span>}
           {collapsed && (
             <span className="pointer-events-none absolute left-[calc(100%+10px)] z-[100] hidden items-center whitespace-nowrap group-hover:flex">
               <span className="relative z-10 -mr-1.5 h-2.5 w-2.5 rotate-45 rounded-[1.5px] bg-[#0e8a85]" />
@@ -78,15 +79,31 @@ function NavItem({ to, icon: Icon, label, color = '#22c3a6', end = false, collap
   );
 }
 
-const SectionLabel = ({ children, collapsed }) => (
-  collapsed
-    ? <div className="mx-4 my-2 h-px bg-white/10" />
-    : (
-      <div className="mt-4 mb-1 px-4">
-        <span className="text-[9.5px] font-extrabold uppercase tracking-[0.2em] text-white/35">{children}</span>
+const STORE_KEY = 'tripnest.sidebar.sections';
+const sectionHasRoute = (section, pathname) => section.items.some((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
+
+/** Collapsible section: header toggles the item list (animated); in icon-only mode it becomes a thin divider. */
+function Section({ section, open, active, collapsed, onToggle, children }) {
+  if (collapsed) return <><div className="mx-4 my-2 h-px bg-white/10" /><div className="space-y-0.5">{children}</div></>;
+  return (
+    <div className="mt-3">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="group mx-2.5 flex w-[calc(100%-1.25rem)] items-center gap-2 rounded-md px-3 py-1.5 text-left"
+      >
+        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-white/40 transition-colors group-hover:text-white/70">{section.label}</span>
+        {!open && active && <span className="h-1.5 w-1.5 rounded-full bg-[#22c3a6]" title="Current page is in this section" />}
+        <span className="h-px flex-1 bg-white/[.07]" />
+        <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-white/30 transition-transform duration-200 group-hover:text-white/60 ${open ? '' : '-rotate-90'}`} />
+      </button>
+      <div className={`grid transition-[grid-template-rows] duration-200 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+        <div className="overflow-hidden"><div className="space-y-0.5 pt-1">{children}</div></div>
       </div>
-    )
-);
+    </div>
+  );
+}
 
 /* ───────────────────────── Bangkok clock + quick create ───────────────────────── */
 function ThaiClock({ onNavigate }) {
@@ -103,25 +120,17 @@ function ThaiClock({ onNavigate }) {
   const go = (to) => { navigate(to); onNavigate?.(); };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 p-3" style={{ background: 'linear-gradient(135deg, #0e8a85 0%, #0f5f7a 55%, #1b2f6b 100%)' }}>
-      <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 70 C 40 50, 70 90, 110 68 S 170 48, 200 62 L200 100 L0 100 Z" fill="rgba(255,255,255,.07)" />
-        <path d="M0 82 C 50 66, 80 96, 120 80 S 175 66, 200 76 L200 100 L0 100 Z" fill="rgba(255,255,255,.06)" />
-      </svg>
-      <div className="relative flex items-start justify-between">
+    <div className="rounded-xl border border-white/10 bg-white/[.04] p-3">
+      <div className="flex items-center justify-between">
         <div>
-          <div className="flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-[0.18em] text-white/65"><Clock3 className="h-2.5 w-2.5" /> Bangkok time</div>
-          <div className="mt-1 flex items-baseline gap-1 tabular-nums text-white">
-            <span className="text-[22px] font-extrabold leading-none tracking-tight">{hhmm}</span>
-            <span className="text-[10px] font-bold text-white/70">{ampm}</span>
-          </div>
-          <div className="mt-1 text-[10.5px] font-medium text-white/70">{date}</div>
+          <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em] text-white/45"><Clock3 className="h-2.5 w-2.5" /> Bangkok</div>
+          <div className="mt-0.5 flex items-baseline gap-1 tabular-nums text-white"><span className="text-[20px] font-extrabold leading-none">{hhmm}</span><span className="text-[10px] font-bold text-white/55">{ampm}</span></div>
+          <div className="mt-0.5 text-[10.5px] text-white/45">{date}</div>
         </div>
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/15 text-white backdrop-blur"><Plane className="h-4 w-4 rotate-45" /></span>
-      </div>
-      <div className="relative mt-2.5 grid grid-cols-2 gap-1.5">
-        <button type="button" onClick={() => go('/app/queries/new')} className="inline-flex h-7 items-center justify-center gap-1 rounded-lg bg-white text-[10.5px] font-extrabold text-[#13234f] shadow-md transition hover:-translate-y-0.5"><Plus className="h-3 w-3" strokeWidth={3} /> Query</button>
-        <button type="button" onClick={() => go('/app/quotations/new')} className="inline-flex h-7 items-center justify-center gap-1 rounded-lg border border-white/25 bg-white/10 text-[10.5px] font-extrabold text-white transition hover:bg-white/20"><Plus className="h-3 w-3" strokeWidth={3} /> Quote</button>
+        <div className="flex flex-col gap-1.5">
+          <button type="button" onClick={() => go('/app/queries/new')} className="inline-flex h-6 items-center justify-center gap-1 rounded-md bg-[#0e8a85] px-2.5 text-[10.5px] font-bold text-white transition hover:bg-[#12a29c]"><Plus className="h-3 w-3" strokeWidth={3} /> Query</button>
+          <button type="button" onClick={() => go('/app/quotations/new')} className="inline-flex h-6 items-center justify-center gap-1 rounded-md border border-white/15 px-2.5 text-[10.5px] font-bold text-white/80 transition hover:bg-white/10"><Plus className="h-3 w-3" strokeWidth={3} /> Quote</button>
+        </div>
       </div>
     </div>
   );
@@ -132,7 +141,21 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
   const { sidebarCollapsed } = useApp();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const collapsed = sidebarCollapsed;
+
+  // Which sections are expanded. Remembered between visits; the section that
+  // contains the current page is always opened so you never lose your place.
+  const [openMap, setOpenMap] = useState(() => {
+    try { const saved = JSON.parse(localStorage.getItem(STORE_KEY)); if (saved && typeof saved === 'object') return saved; } catch { /* ignore */ }
+    return Object.fromEntries(SECTIONS.map((section) => [section.key, true]));
+  });
+  useEffect(() => {
+    const current = SECTIONS.find((section) => sectionHasRoute(section, pathname));
+    if (current && openMap[current.key] === false) setOpenMap((map) => ({ ...map, [current.key]: true }));
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(openMap)); } catch { /* ignore */ } }, [openMap]);
+  const toggle = (key) => setOpenMap((map) => ({ ...map, [key]: map[key] === false }));
 
   const handleLogout = () => {
     logout();
@@ -174,17 +197,14 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
 
         {/* Navigation */}
         <nav className={`hide-scrollbar relative flex-1 py-2 ${collapsed ? 'overflow-visible' : 'overflow-y-auto'}`} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-          <NavItem {...DASHBOARD} color="#22c3a6" collapsed={collapsed} onClick={onMobileClose} />
+          <div className="pt-1"><NavItem {...DASHBOARD} collapsed={collapsed} onClick={onMobileClose} /></div>
 
           {SECTIONS.map((section) => (
-            <div key={section.key}>
-              <SectionLabel collapsed={collapsed}>{section.label}</SectionLabel>
-              <div className="space-y-0.5">
-                {section.items.map((item) => (
-                  <NavItem key={item.to} {...item} color={section.color} collapsed={collapsed} onClick={onMobileClose} />
-                ))}
-              </div>
-            </div>
+            <Section key={section.key} section={section} collapsed={collapsed} open={openMap[section.key] !== false} active={sectionHasRoute(section, pathname)} onToggle={() => toggle(section.key)}>
+              {section.items.map((item) => (
+                <NavItem key={item.to} {...item} collapsed={collapsed} onClick={onMobileClose} />
+              ))}
+            </Section>
           ))}
         </nav>
 

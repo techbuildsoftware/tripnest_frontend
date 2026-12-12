@@ -427,15 +427,15 @@ export default function PDFTemplateSettings() {
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: '#f1f5f9', fontFamily: 'Inter, system-ui, sans-serif', overflow: 'hidden' }}>
 
       {/* ── Top Bar ───────────────────────────────────────────────────────── */}
-      <div style={{ minHeight: 48, flexWrap: 'wrap', gap: 6, background: 'linear-gradient(90deg,#13234f,#173567 60%,#0e6f6b)', borderBottom: '1px solid #0e3a5a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 14px', flexShrink: 0, boxShadow: '0 2px 10px rgba(19,35,79,0.25)', zIndex: 10 }}>
+      <div style={{ minHeight: 48, flexWrap: 'wrap', gap: 6, background: '#ffffff', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 16px', flexShrink: 0, boxShadow: '0 2px 12px -8px rgba(19,35,79,0.25)', zIndex: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button onClick={() => navigate('/app/documents')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.12)', cursor: 'pointer', fontSize: 12, fontWeight: 600, color: 'white' }}>
+          <button onClick={() => navigate('/app/documents')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc', cursor: 'pointer', fontSize: 12, fontWeight: 600, color: '#13234f' }}>
             <ArrowLeft size={14} /> Back
           </button>
-          <div style={{ width: 1, height: 22, background: 'rgba(255,255,255,0.25)' }} />
+          <span style={{ width: 36, height: 36, borderRadius: 10, background: '#e6f6f4', border: '1px solid #c5ebe7', display: 'grid', placeItems: 'center', color: '#0e8a85', flexShrink: 0 }}><FileText size={17} /></span>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 800, color: 'white', lineHeight: 1.2 }}>PDF Template Settings</div>
-            <div className="hidden sm:block" style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)' }}>Manage templates · Preview quotation design · Configure settings</div>
+            <div style={{ fontSize: 15, fontWeight: 800, color: '#13234f', lineHeight: 1.2 }}>PDF Template Settings</div>
+            <div className="hidden sm:block" style={{ fontSize: 11, color: '#64748b' }}>Manage templates · Preview quotation design · Configure settings</div>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -443,14 +443,14 @@ export default function PDFTemplateSettings() {
             <>
               <button
                 onClick={handleGeneratePDF}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.35)', background: 'rgba(255,255,255,0.12)', color: 'white', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: '1px solid #e2e8f0', background: '#ffffff', color: '#13234f', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
               >
                 <Download size={13} /> <span className="hidden sm:inline">Generate PDF</span>
               </button>
               <button
                 onClick={handleUseForQuotations}
                 disabled={saving}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: 'none', background: '#22c3a6', color: '#06302e', cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.7 : 1, fontSize: 12, fontWeight: 700, boxShadow: '0 3px 10px rgba(14,160,154,0.3)' }}
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: '1px solid #bfe6e2', background: '#e6f6f4', color: '#0b6f6b', cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.7 : 1, fontSize: 12, fontWeight: 700 }}
               >
                 <FileText size={13} /> <span className="hidden sm:inline">Use for Quotations</span>
               </button>
@@ -459,7 +459,7 @@ export default function PDFTemplateSettings() {
           <button
             onClick={handleSave}
             disabled={saving}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: 'none', background: saved ? '#10b981' : 'white', color: saved ? 'white' : '#13234f', cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.7 : 1, fontSize: 12, fontWeight: 700, boxShadow: '0 3px 10px rgba(11,94,168,0.3)' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: 'none', background: saved ? '#10b981' : '#0e8a85', color: 'white', cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.7 : 1, fontSize: 12, fontWeight: 700 }}
           >
             {saved ? <><Check size={13} /> Saved!</> : <><Save size={13} /> <span className="hidden sm:inline">{saving ? 'Saving…' : 'Save Settings'}</span></>}
           </button>
@@ -474,17 +474,17 @@ export default function PDFTemplateSettings() {
           { id: 'settings', label: 'Settings' },
           { id: 'preview', label: 'Preview' },
         ].map((t) => (
-          <button key={t.id} type="button" onClick={() => setMobilePane(t.id)} className={`h-8 rounded-lg text-xs font-bold border-0 cursor-pointer ${mobilePane === t.id ? 'bg-[#173567] text-white' : 'bg-slate-100 text-slate-600'}`}>{t.label}</button>
+          <button key={t.id} type="button" onClick={() => setMobilePane(t.id)} className={`h-8 rounded-lg text-xs font-bold border-0 cursor-pointer ${mobilePane === t.id ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'bg-slate-100 text-slate-600'}`}>{t.label}</button>
         ))}
       </div>
       {/* ── 3-Column Body ─────────────────────────────────────────────────── */}
       <div className="flex-col lg:flex-row" style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
 
         {/* ── Template strip (top) ───────────────────────────────────── */}
-        <div className={`${mobilePane === 'templates' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none lg:w-[264px]`} style={{ background: '#f7f9fc', borderRight: '1px solid #e2e8f0', flexDirection: 'column', flexShrink: 0, overflow: 'hidden' }}>
+        <div className={`${mobilePane === 'templates' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none lg:w-[264px]`} style={{ background: '#f8fafc', borderRight: '1px solid #e2e8f0', flexDirection: 'column', flexShrink: 0, overflow: 'hidden' }}>
           <div className="flex items-center justify-between gap-3 px-4 py-3" style={{ background: 'white', borderBottom: '1px solid #e2e8f0' }}>
             <span style={{ fontSize: 10, fontWeight: 800, color: '#475b7a', letterSpacing: '.08em', textTransform: 'uppercase' }}>Templates · {displayTemplates.length}</span>
-            <button onClick={() => setShowNewTemplate(true)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 7, background: 'linear-gradient(135deg,#173567,#0e8a85)', color: 'white', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>
+            <button onClick={() => setShowNewTemplate(true)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 7, background: '#e6f6f4', color: '#0b6f6b', border: '1px solid #bfe6e2', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>
               <Plus size={11} /> New
             </button>
           </div>
@@ -513,7 +513,7 @@ export default function PDFTemplateSettings() {
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row" style={{ overflow: 'hidden' }}>
         {/* ── COL 2: Settings Panel (30%) ─────────────────────────────── */}
         <div className={`${mobilePane === 'settings' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:flex-none lg:w-[380px] lg:order-2`} style={{ flexShrink: 0, background: 'white', borderLeft: '1px solid #e2e8f0', boxShadow: '-6px 0 18px -12px rgba(19,35,79,.25)', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ flexShrink: 0, background: '#eef3f9', borderBottom: '1px solid #e2e8f0', padding: '8px 10px 0' }}>
+          <div style={{ flexShrink: 0, background: '#f8fafc', borderBottom: '1px solid #e2e8f0', padding: '8px 10px 0' }}>
             <div style={{ fontSize: 10, color: '#64748b', padding: '0 4px 6px' }}>Editing <b style={{ color: '#13234f' }}>{selectedTpl ? selectedTpl.name : 'template'}</b></div>
             <div style={{ display: 'flex', gap: 2, overflowX: 'auto' }}>
               {SETTINGS_TABS.map(t => {
@@ -822,19 +822,19 @@ export default function PDFTemplateSettings() {
         {/* ── COL 3: Live PDF Preview (40%) ────────────────────────────────────── */}
         <div className={`${mobilePane === 'preview' ? 'flex' : 'hidden'} lg:flex flex-1 min-h-0 lg:order-1`} style={{ flexDirection: 'column', minWidth: 0, overflow: 'hidden', background: 'radial-gradient(circle at 50% 0%, #e9eef5, #d9e1ec)' }}>
           {/* Preview header */}
-          <div style={{ height: 42, background: 'linear-gradient(90deg,#13234f,#173567)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 14px', flexShrink: 0 }}>
+          <div style={{ height: 44, background: '#ffffff', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 14px', flexShrink: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Eye size={13} color="#fff" />
-              <span style={{ fontSize: 11, fontWeight: 600, color: '#fff' }}>Live Preview</span>
-              {selectedTpl && <span className="hidden sm:inline" style={{ fontSize: 10, color: '#fff', background: '#334155', padding: '2px 8px', borderRadius: 10 }}>{selectedTpl.name}</span>}
-              <span className="hidden sm:inline" style={{ fontSize: 9, color: '#fff' }}>· Sample Data</span>
+              <Eye size={13} color="#0e8a85" />
+              <span style={{ fontSize: 12, fontWeight: 700, color: '#13234f' }}>Live Preview</span>
+              {selectedTpl && <span className="hidden sm:inline" style={{ fontSize: 10, color: '#0b6f6b', background: '#e6f6f4', padding: '2px 8px', borderRadius: 10, fontWeight: 600 }}>{selectedTpl.name}</span>}
+              <span className="hidden sm:inline" style={{ fontSize: 10, color: '#94a3b8' }}>· Sample data</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <button onClick={() => setZoom(z => Math.max(0.3, z - 0.1))} style={{ width: 26, height: 26, borderRadius: 6, border: 'none', background: '#334155', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ZoomOut size={12} /></button>
-              <span style={{ fontSize: 10, color: '#fff', minWidth: 36, textAlign: 'center', fontWeight: 'bold' }}>{Math.round(zoom * 100)}%</span>
-              <button onClick={() => setZoom(z => Math.min(1.5, z + 0.1))} style={{ width: 26, height: 26, borderRadius: 6, border: 'none', background: '#334155', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ZoomIn size={12} /></button>
-              <div style={{ width: 1, height: 16, background: '#475569', margin: '0 4px' }} />
-              <button onClick={handleGeneratePDF} title="Download PDF" style={{ width: 26, height: 26, borderRadius: 6, border: 'none', background: '#334155', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Download size={12} /></button>
+              <button onClick={() => setZoom(z => Math.max(0.3, z - 0.1))} style={{ width: 26, height: 26, borderRadius: 6, border: '1px solid #e2e8f0', background: '#f8fafc', color: '#475569', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ZoomOut size={12} /></button>
+              <span style={{ fontSize: 11, color: '#13234f', minWidth: 36, textAlign: 'center', fontWeight: 700 }}>{Math.round(zoom * 100)}%</span>
+              <button onClick={() => setZoom(z => Math.min(1.5, z + 0.1))} style={{ width: 26, height: 26, borderRadius: 6, border: '1px solid #e2e8f0', background: '#f8fafc', color: '#475569', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ZoomIn size={12} /></button>
+              <div style={{ width: 1, height: 16, background: '#e2e8f0', margin: '0 4px' }} />
+              <button onClick={handleGeneratePDF} title="Download PDF" style={{ width: 26, height: 26, borderRadius: 6, border: '1px solid #e2e8f0', background: '#f8fafc', color: '#475569', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Download size={12} /></button>
             </div>
           </div>
 
@@ -897,13 +897,12 @@ function TemplateCard({ tpl, isSelected, showMenu, menuRef, onSelect, onToggleMe
       style={{
         borderRadius: 10, cursor: 'pointer', position: 'relative',
         border: `1px solid ${isSelected ? '#0e8a85' : '#e2e8f0'}`,
-        borderLeft: `4px solid ${isSelected ? '#0e8a85' : '#173567'}`,
-        background: isSelected ? '#e9f6f5' : 'white',
+        background: isSelected ? '#f0faf9' : 'white',
         transition: 'all 0.15s', zIndex: showMenu ? 50 : 1,
         display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px 8px 10px',
-        boxShadow: isSelected ? '0 3px 10px rgba(14,138,133,0.15)' : 'none',
+        boxShadow: isSelected ? '0 0 0 3px rgba(14,138,133,0.10)' : '0 1px 3px rgba(19,35,79,0.04)',
       }}
-      onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = '#f2f9f9'; }}
+      onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = '#f8fafc'; }}
       onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = 'white'; }}
     >
       <div style={{ width: 58, flexShrink: 0, pointerEvents: 'none' }}>
@@ -914,7 +913,7 @@ function TemplateCard({ tpl, isSelected, showMenu, menuRef, onSelect, onToggleMe
         <div style={{ fontSize: 10, color: '#64748b', marginBottom: 4 }}>{tpl.style}</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
           <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: tpl.isEnabled === false ? '#f1f5f9' : '#dcfce7', color: tpl.isEnabled === false ? '#64748b' : '#15803d' }}>{tpl.status}</span>
-          {tpl.isDefault && <span style={{ fontSize: 9, fontWeight: 800, color: 'white', background: '#173567', padding: '1px 6px', borderRadius: 4 }}>DEFAULT</span>}
+          {tpl.isDefault && <span style={{ fontSize: 9, fontWeight: 800, color: '#0b6f6b', background: '#e6f6f4', padding: '1px 6px', borderRadius: 4 }}>DEFAULT</span>}
         </div>
       </div>
       <div ref={showMenu ? menuRef : null} style={{ position: 'relative', alignSelf: 'flex-start' }}>

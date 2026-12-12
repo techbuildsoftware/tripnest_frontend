@@ -1,3 +1,5 @@
+import colors from 'tailwindcss/colors';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -47,6 +49,12 @@ export default {
           800: '#0a5856',
           900: '#093f3e',
         },
+        // Brand tokens shared with the web-admin screens (admin/ui.jsx uses
+        // bg-teal / text-navy / bg-sun). Without these those classes render
+        // nothing inside the CRM (invisible buttons, chips and avatars).
+        navy: { DEFAULT: '#13234f' },
+        teal: { ...colors.teal, DEFAULT: '#0e8a85' },
+        sun: { DEFAULT: '#f59e0b' },
         dark: '#13234f',
         sidebar: '#13234f',
         background: '#f4f7fb',

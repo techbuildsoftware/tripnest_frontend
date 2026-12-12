@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PageHeader from '../../components/ui/PageHeader';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -6,7 +7,7 @@ import {
   Eye, Edit, Copy, ArrowRight, X,
   Layers, Sparkles, Activity, FileText, CheckCircle2, XCircle,
   Building, User, Users, Mail, Phone, MapPin, Calendar, Settings, Grid, Plane, Flame, Link, ChevronRight, ChevronDown, ChevronUp, ArrowUpDown, SlidersHorizontal
-} from 'lucide-react';
+, MessageSquare } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import usePaginatedRecords from '../../hooks/usePaginatedRecords';
 import TablePagination from '../../components/ui/TablePagination';
@@ -130,7 +131,7 @@ export default function Queries() {
       <th
         onClick={() => handleSort(column)}
         aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
-        className={`group cursor-pointer select-none whitespace-nowrap px-2 py-2.5 text-left text-[10px] font-extrabold uppercase tracking-[0.09em] ${active ? 'text-[#0e8a85]' : 'text-[#475b7a] hover:bg-white/60 hover:text-white'} ${className}`}
+        className={`group cursor-pointer select-none whitespace-nowrap px-2 py-2.5 text-left text-[10px] font-extrabold uppercase tracking-[0.09em] ${active ? 'text-[#0e8a85]' : 'text-slate-500 hover:text-[#13234f]'} ${className}`}
       >
         <span className="inline-flex items-center gap-1">
           {children}
@@ -145,11 +146,7 @@ export default function Queries() {
   return (
     <div className="qlist space-y-3 p-3 sm:p-5">
       {/* Top bar */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="mr-auto min-w-0">
-          <h1 className="text-[19px] font-extrabold leading-tight tracking-tight text-[#13234f]">Queries</h1>
-          <p className="text-[12px] font-medium text-slate-500"><b className="text-[#0e8a85]">{totalCount}</b> enquiries in pipeline</p>
-        </div>
+      <PageHeader icon={MessageSquare} title="Queries" sub={<><b className="text-[#0e8a85]">{totalCount}</b> enquiries in pipeline</>}>
         <div className="relative min-w-[190px] flex-1 sm:w-72 sm:flex-none">
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search ID, agent, destination…" className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#0e8a85] focus:ring-2 focus:ring-[#0e8a85]/20" />
@@ -159,8 +156,8 @@ export default function Queries() {
           {PRIORITIES.map(p => <option key={p} value={p}>{p === 'All' ? 'All priority' : p}</option>)}
         </select>
         <button type="button" onClick={exportQueries} disabled={exporting} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85] disabled:opacity-60"><Download className="h-3.5 w-3.5" />{exporting ? 'Exporting…' : 'Export'}</button>
-        <button onClick={() => navigate('/app/queries/new')} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#173567] to-[#0e8a85] px-4 text-xs font-extrabold text-white shadow-sm hover:opacity-95"><Plus className="h-4 w-4" /> New query</button>
-      </div>
+        <button onClick={() => navigate('/app/queries/new')} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0e8a85] hover:bg-[#0b7773] px-4 text-xs font-extrabold text-white shadow-sm "><Plus className="h-4 w-4" /> New query</button>
+      </PageHeader>
 
       {/* Pipeline tabs */}
       <div className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 [scrollbar-width:none]">
@@ -169,10 +166,10 @@ export default function Queries() {
           const on = (statusFilter === 'All' ? 'All' : statusFilter) === key;
           const bar = (STATUS_UI[key] || {}).bar || '#13234f';
           return (
-            <button key={c.label} type="button" onClick={() => setStatusFilter(key)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${on ? 'bg-[#13234f] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
+            <button key={c.label} type="button" onClick={() => setStatusFilter(key)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${on ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-500 hover:bg-slate-100'}`}>
               {key !== 'All' && <i className="h-2 w-2 rounded-full" style={{ background: bar }} />}
               {c.label === 'Total' ? 'All' : c.label}
-              <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${on ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{c.count}</span>
+              <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${on ? 'bg-white text-[#0b6f6b]' : 'bg-slate-100 text-slate-500'}`}>{c.count}</span>
             </button>
           );
         })}
@@ -181,7 +178,7 @@ export default function Queries() {
       {/* Table */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px]">
+          <table data-sortable="false" className="w-full min-w-[980px]">
             <thead className="border-b border-slate-200 bg-[#eef3f9]">
               <tr>
                 <SortTh column="id" className="pl-4">Query</SortTh>
@@ -201,10 +198,9 @@ export default function Queries() {
                 const pr = PRIORITY_UI[q.priority] || PRIORITY_UI.Normal;
                 const fu = followUpState(q);
                 return (
-                  <tr key={q.id} className="hv-row group cursor-pointer odd:bg-white even:bg-slate-50/50 hover:bg-[#e9f6f5]" onClick={() => setViewQuery(q)}>
+                  <tr key={q.id} className="hv-row group cursor-pointer bg-white hover:bg-slate-50" onClick={() => setViewQuery(q)}>
                     <td className="whitespace-nowrap py-1.5 pl-4 pr-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="h-6 w-1 rounded-full" style={{ background: st.bar }} />
                         <div>
                           <button onClick={(e) => { e.stopPropagation(); navigate(`/app/queries/${q.id}`); }} className="font-mono text-[11.5px] font-bold text-[#0e8a85] hover:underline">{q.id}</button>
                           <div className="text-[10px] text-slate-400">{formatDate(q.queryDate)}{isRecordNew(q.createdAt || q.queryDate) && <span className="ml-1 rounded bg-emerald-100 px-1 text-[8.5px] font-extrabold uppercase text-emerald-700">New</span>}</div>

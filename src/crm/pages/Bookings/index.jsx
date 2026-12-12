@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PageHeader from '../../components/ui/PageHeader';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -171,7 +172,7 @@ export default function Bookings() {
           ) : <span className="text-[10.5px] text-slate-400">No quotation</span>}
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setDeleteId(b.id)} title="Delete booking" className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button>
-            <button type="button" onClick={() => openTrip(b.id)} className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#13234f] px-2.5 text-[11px] font-bold text-white transition group-hover:bg-[#0e8a85]">Open <ChevronRight className="h-3 w-3" /></button>
+            <button type="button" onClick={() => openTrip(b.id)} className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#0e8a85] px-2.5 text-[11px] font-bold text-white transition group-hover:bg-[#0e8a85]">Open <ChevronRight className="h-3 w-3" /></button>
           </div>
         </div>
       </article>
@@ -181,14 +182,7 @@ export default function Bookings() {
   return (
     <div className="space-y-4 p-3 sm:p-5">
       {/* top bar */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white shadow-md shadow-[#0e8a85]/25" style={{ background: 'linear-gradient(135deg,#13234f,#0e8a85)' }}><CheckSquare className="h-5 w-5" /></div>
-          <div className="min-w-0">
-            <h1 className="text-[19px] font-extrabold leading-tight text-[#13234f]">Bookings</h1>
-            <p className="text-[12px] font-medium text-slate-500">{summary.total ?? 0} confirmed trips · {statusCount('Traveling')} travelling now</p>
-          </div>
-        </div>
+      <PageHeader icon={CheckSquare} title="Bookings" sub={<>{summary.total ?? 0} confirmed trips · {statusCount('Traveling')} travelling now</>}>
         <div className="ml-auto flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <div className="relative min-w-[200px] flex-1 sm:w-64 sm:flex-none">
             <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
@@ -200,12 +194,12 @@ export default function Bookings() {
             {hasActiveFilters && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#0e8a85] ring-2 ring-white" />}
           </button>
           <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5">
-            <button type="button" onClick={() => changeView('grid')} title="Card view" className={`grid h-8 w-8 place-items-center rounded-lg ${view === 'grid' ? 'bg-[#13234f] text-white' : 'text-slate-400 hover:text-slate-700'}`}><LayoutGrid className="h-3.5 w-3.5" /></button>
-            <button type="button" onClick={() => changeView('list')} title="List view" className={`grid h-8 w-8 place-items-center rounded-lg ${view === 'list' ? 'bg-[#13234f] text-white' : 'text-slate-400 hover:text-slate-700'}`}><ListIcon className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => changeView('grid')} title="Card view" className={`grid h-8 w-8 place-items-center rounded-lg ${view === 'grid' ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-400 hover:text-slate-700'}`}><LayoutGrid className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => changeView('list')} title="List view" className={`grid h-8 w-8 place-items-center rounded-lg ${view === 'list' ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-400 hover:text-slate-700'}`}><ListIcon className="h-3.5 w-3.5" /></button>
           </div>
-          <button onClick={() => setShowCreate(true)} className="inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-bold text-white shadow-md shadow-[#0e8a85]/25 transition hover:-translate-y-0.5" style={{ background: 'linear-gradient(135deg,#0e8a85,#13234f)' }}><Plus className="h-3.5 w-3.5" /> New booking</button>
+          <button onClick={() => setShowCreate(true)} className="inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-bold text-white transition bg-[#0e8a85] hover:bg-[#0b7773]"><Plus className="h-3.5 w-3.5" /> New booking</button>
         </div>
-      </div>
+      </PageHeader>
 
       <div className={`rounded-2xl border border-slate-200 bg-white p-3 shadow-sm ${filtersOpen ? 'block' : 'hidden'}`}>
         <div className="grid grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] gap-1.5 sm:gap-2 items-center">
@@ -242,8 +236,8 @@ export default function Bookings() {
           {stateTabs.map(([key, label]) => {
             const on = statusFilter === key;
             return (
-              <button key={key} type="button" onClick={() => setStatusFilter(key)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${on ? 'bg-[#13234f] text-white shadow' : 'text-slate-500 hover:bg-slate-100 hover:text-[#13234f]'}`}>
-                {label}<span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${on ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{statusCount(key)}</span>
+              <button key={key} type="button" onClick={() => setStatusFilter(key)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${on ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-500 hover:bg-slate-100 hover:text-[#13234f]'}`}>
+                {label}<span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${on ? 'bg-white text-[#0b6f6b]' : 'bg-slate-100 text-slate-500'}`}>{statusCount(key)}</span>
               </button>
             );
           })}
@@ -276,7 +270,7 @@ export default function Bookings() {
                   const st = tripState(b, today);
                   const nights = isoDay(b.arrivalDate) && isoDay(b.departureDate) ? Math.max(0, dayDiff(isoDay(b.arrivalDate), isoDay(b.departureDate))) : '—';
                   return (
-                    <tr key={b.id} onClick={() => openTrip(b.id)} className="hv-row group cursor-pointer odd:bg-white even:bg-slate-50/50 hover:bg-[#e9f6f5]">
+                    <tr key={b.id} onClick={() => openTrip(b.id)} className="hv-row group cursor-pointer bg-white hover:bg-slate-50">
                       <td className="whitespace-nowrap px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#0e8a85]">{b.id}</td>
                       <td className="max-w-[170px] truncate px-2.5 py-1.5 font-extrabold text-[#13234f]" title={b.guestName}>{b.guestName}</td>
                       <td className="max-w-[150px] truncate px-2.5 py-1.5 text-slate-600" title={b.destination}>{b.destination}</td>

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  X, Copy, Check, Edit, ArrowRight, Calendar, CalendarClock, MapPin, Users, User, Mail, Phone, MessageCircle,
-  Link as LinkIcon, FileText, Flame, Moon, ClipboardCheck, Briefcase, ArrowUpRight, Route, StickyNote,
+  X, Copy, Check, Edit, ArrowRight, CalendarClock, CalendarCheck, MapPin, Users, User, Mail, Phone, MessageCircle,
+  FileText, Moon, Briefcase, ArrowUpRight, Route, StickyNote, Tag, Headset,
 } from 'lucide-react';
 import { formatDate, formatDateTime, todayIsoInTimeZone } from '../../lib/date';
 import heroImg from '../../assets/thailand_phiphi.jpg';
@@ -38,24 +38,54 @@ const nightsBetween = (a, b) => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
-function KV({ icon: Icon, label, children }) {
+/** label / value row used in every card so the whole drawer reads the same way */
+function Row({ icon: Icon, label, children, strong }) {
   return (
-    <div className="min-w-0 rounded-xl bg-slate-50 px-3 py-2">
-      <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400"><Icon className="h-3 w-3" />{label}</div>
-      <div className="mt-0.5 truncate text-[12.5px] font-bold text-[#13234f]">{children || '—'}</div>
+    <div className="flex items-center gap-3 py-2">
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500"><Icon className="h-3.5 w-3.5" /></span>
+      <span className="w-24 shrink-0 text-[11.5px] font-semibold text-slate-500">{label}</span>
+      <span className={`min-w-0 flex-1 truncate text-[13px] ${strong ? 'font-extrabold' : 'font-semibold'} text-[#13234f]`}>{children || <span className="font-medium text-slate-300">—</span>}</span>
+    </div>
+  );
+}
+
+/** compact label/value tile used in 2-column grids */
+function Tile({ icon: Icon, label, tone = 'bg-slate-100 text-slate-500', children }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2.5 rounded-lg bg-slate-50 px-2.5 py-2">
+      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${tone}`}><Icon className="h-3.5 w-3.5" /></span>
+      <div className="min-w-0 leading-tight"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{label}</p><p className="truncate text-[12.5px] font-bold text-[#13234f]" title={typeof children === 'string' ? children : undefined}>{children || <span className="font-medium text-slate-300">—</span>}</p></div>
     </div>
   );
 }
 
 function Block({ icon: Icon, title, right, children }) {
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white p-4">
-      <header className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.1em] text-[#13234f]"><Icon className="h-3.5 w-3.5 text-[#0e8a85]" />{title}</h3>
+    <section className="rounded-xl border border-slate-200 bg-white">
+      <header className="flex items-center justify-between gap-2 border-b border-slate-100 px-3.5 py-2">
+        <h3 className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500"><Icon className="h-3.5 w-3.5 text-[#0e8a85]" />{title}</h3>
         {right}
       </header>
-      {children}
+      <div className="px-3.5 py-0.5">{children}</div>
     </section>
+  );
+}
+
+/** Progress stepper: done = tick, current = filled, upcoming = hollow */
+function Stepper({ stageIdx }) {
+  return (
+    <ol className="flex items-start">
+      {STAGES.map((st, i) => {
+        const done = i < stageIdx; const current = i === stageIdx;
+        return (
+          <li key={st} className="relative flex flex-1 flex-col items-center">
+            {i > 0 && <span className={`absolute right-1/2 top-3 h-0.5 w-full ${i <= stageIdx ? 'bg-[#0e8a85]' : 'bg-slate-200'}`} />}
+            <span className={`relative z-10 grid h-6 w-6 place-items-center rounded-full text-[10px] font-extrabold ring-4 ring-white ${done ? 'bg-[#0e8a85] text-white' : current ? 'border-2 border-[#0e8a85] bg-white text-[#0b6f6b] ring-[#0e8a85]/15' : 'border-2 border-slate-200 bg-white text-slate-400'}`}>{done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : i + 1}</span>
+            <span className={`mt-1 text-[11px] font-bold ${current ? 'text-[#13234f]' : done ? 'text-[#0e8a85]' : 'text-slate-400'}`}>{st}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -86,19 +116,21 @@ export default function QueryDetailModal({ query: q, onClose, onEdit, onQuote })
   const lost = q.status === 'Lost';
   const fuDate = String(q.followUpDate || '').slice(0, 10);
   const today = todayIsoInTimeZone();
-  const fuTone = !fuDate || q.status === 'Confirmed' || lost ? 'text-[#13234f]' : fuDate < today ? 'text-rose-600' : fuDate === today ? 'text-amber-600' : 'text-[#13234f]';
-  const fuNote = !fuDate || q.status === 'Confirmed' || lost ? '' : fuDate < today ? 'Overdue' : fuDate === today ? 'Due today' : 'Scheduled';
+  const closed = q.status === 'Confirmed' || lost;
+  const fuState = !fuDate || closed ? 'none' : fuDate < today ? 'overdue' : fuDate === today ? 'today' : 'scheduled';
+  const FU = {
+    overdue: ['border-rose-200 bg-rose-50 text-rose-700', 'Overdue'],
+    today: ['border-amber-200 bg-amber-50 text-amber-700', 'Due today'],
+    scheduled: ['border-slate-200 bg-slate-50 text-slate-600', 'Scheduled'],
+    none: ['border-slate-200 bg-slate-50 text-slate-500', fuDate ? '' : 'Not set'],
+  }[fuState];
   const phones = [q.mobileNumber, q.landlineNumber].filter(Boolean).join(' · ');
   const summary = q.queryTitle || q.otherInformation;
+  const destParts = String(q.destination || '').split(',').map((d) => d.trim()).filter(Boolean);
+  const segName = (seg, i) => seg.arrivalDestination || seg.destination || seg.city || seg.toDestination || seg.name || destParts[i] || destParts[0] || '—';
 
   const initials = String(q.agentName || q.contactPerson || '?').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const waNumber = String(q.mobileNumber || '').replace(/[^\d]/g, '');
-  const dateTiles = [
-    { icon: CalendarClock, label: 'Travel dates', value: q.travelDate ? formatDate(q.travelDate) : '—', sub: q.endDate ? `to ${formatDate(q.endDate)}` : '' },
-    { icon: Users, label: 'Travellers', value: `${pax} pax`, sub: `${adults}A · ${children}C · ${infants}I` },
-    { icon: MapPin, label: 'Destination', value: q.destination || '—', sub: q.serviceType || '' },
-    { icon: Calendar, label: 'Follow-up', value: formatDate(q.followUpDate) || '—', sub: fuNote, valueClass: fuTone },
-  ];
 
   return createPortal(
     <div className="as-drawer qdm-overlay fixed inset-0 z-[300] flex justify-end bg-[#0b1633]/35 backdrop-blur-[3px]" onClick={onClose} role="dialog" aria-modal="true" aria-label="Query details">
@@ -108,87 +140,76 @@ export default function QueryDetailModal({ query: q, onClose, onEdit, onQuote })
         @media (prefers-reduced-motion: reduce) { .qdm-overlay { animation: none } }
       `}</style>
 
-      <aside className="flex flex-col bg-[#f4f7fb]" onClick={(e) => e.stopPropagation()}>
+      <aside className="flex flex-col bg-[#f6f8fb]" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <header className="relative shrink-0 border-b border-slate-200 bg-white">
-          <span className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg,#13234f,#0e8a85)' }} />
-          <div className="px-5 pb-4 pt-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400"><FileText className="h-3 w-3" /> Query</p>
-                <div className="mt-1 flex items-center gap-2">
-                  <h2 className="font-mono text-[22px] font-extrabold leading-none tracking-tight text-[#13234f]">{q.id}</h2>
-                  <button type="button" onClick={copyId} title="Copy query ID" className="grid h-6 w-6 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-[#0e8a85]">
-                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-                  </button>
-                </div>
+        <header className="shrink-0 border-b border-slate-200 bg-white px-5 pb-3 pt-3.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400"><FileText className="h-3 w-3" /> Query</p>
+              <div className="mt-1 flex items-center gap-1.5">
+                <h2 className="font-mono text-[20px] font-extrabold leading-none tracking-tight text-[#13234f]">{q.id}</h2>
+                <button type="button" onClick={copyId} title="Copy query ID" className="grid h-6 w-6 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-[#0e8a85]">
+                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                </button>
               </div>
-              <button type="button" onClick={onClose} aria-label="Close" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-400 transition hover:bg-[#13234f] hover:text-white"><X className="h-4 w-4" /></button>
             </div>
-            <p className="mt-2 line-clamp-2 text-[13px] font-semibold text-slate-700">{summary || 'Travel enquiry'}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-slate-400">Created {formatDateTime(q.createdAt || q.queryDate)}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#0e8a85]/10 px-2.5 py-1 text-[11px] font-bold text-[#0e8a85] ring-1 ring-[#0e8a85]/20"><ClipboardCheck className="h-3 w-3" />{q.status}</span>
-              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${PRIORITY_CHIP[q.priority] || PRIORITY_CHIP.Normal}`}><Flame className="h-3 w-3" />{q.priority || 'Normal'}</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200">{q.clientType === 'B2C' ? 'Direct client' : 'Agent'}</span>
-            </div>
+            <button type="button" onClick={onClose} aria-label="Close" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-[#13234f]"><X className="h-4 w-4" /></button>
+          </div>
+          <p className="mt-2 line-clamp-2 text-[14px] font-bold text-slate-800">{summary || 'Travel enquiry'}</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
+            <span>Created {formatDateTime(q.createdAt || q.queryDate)}</span>
+            <span className="text-slate-300">•</span>
+            <span className={`font-bold ${q.priority === 'Urgent' || q.priority === 'High' ? 'text-rose-600' : 'text-slate-500'}`}>{q.priority || 'Normal'} priority</span>
+            <span className="text-slate-300">•</span>
+            <span className="font-semibold text-slate-500">{q.clientType === 'B2C' ? 'Direct client' : 'Agent'}</span>
+          </div>
 
-            {/* pipeline */}
-            <div className="mt-4">
-              {lost ? (
-                <span className="rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 ring-1 ring-rose-200">This enquiry was marked as Lost</span>
-              ) : (
-                <>
-                  <div className="flex gap-1">
-                    {STAGES.map((st, i) => <span key={st} className={`h-1.5 flex-1 rounded-full ${i < stageIdx ? 'bg-[#0e8a85]' : i === stageIdx ? 'bg-gradient-to-r from-[#0e8a85] to-[#13234f]' : 'bg-slate-200'}`} />)}
-                  </div>
-                  <div className="mt-1.5 flex justify-between">
-                    {STAGES.map((st, i) => <span key={st} className={`text-[10.5px] font-bold ${i <= stageIdx ? 'text-[#13234f]' : 'text-slate-400'}`}>{st}</span>)}
-                  </div>
-                </>
-              )}
-            </div>
+          <div className="mt-3">
+            {lost ? (
+              <span className="inline-block rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 ring-1 ring-rose-200">This enquiry was marked as Lost</span>
+            ) : <Stepper stageIdx={stageIdx} />}
           </div>
         </header>
 
         {/* Body */}
-        <div className="custom-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-          {/* snapshot */}
-          <div className="grid grid-cols-2 gap-2.5">
-            {dateTiles.map((t) => (
-              <div key={t.label} className="flex items-start gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#0e8a85]/10 text-[#0e8a85]"><t.icon className="h-4 w-4" /></span>
-                <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{t.label}</div>
-                  <div className={`truncate text-[14px] font-extrabold leading-tight ${t.valueClass || 'text-[#13234f]'}`}>{t.value}</div>
-                  {t.sub && <div className="truncate text-[11px] font-medium text-slate-400">{t.sub}</div>}
-                </div>
-              </div>
-            ))}
+        <div className="custom-scrollbar min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3.5">
+          {/* follow-up callout */}
+          <div className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 ${FU[0]}`}>
+            <CalendarCheck className="h-4 w-4 shrink-0" />
+            <div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase tracking-wider opacity-70">Next follow-up</p><p className="text-[13px] font-extrabold">{fuDate ? formatDate(q.followUpDate) : 'Not scheduled'}</p></div>
+            {FU[1] && <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-extrabold">{FU[1]}</span>}
           </div>
-          {nights && <div className="-mt-0.5 flex items-center justify-center gap-1.5 rounded-xl bg-[#13234f] px-3 py-2 text-[12px] font-bold text-white"><Moon className="h-3.5 w-3.5 text-amber-300" />{nights} night{nights === 1 ? '' : 's'} · {nights + 1} days trip</div>}
 
-          {/* route */}
+          <Block icon={Tag} title="Trip at a glance" right={nights ? <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600"><Moon className="h-3 w-3" />{nights}N / {nights + 1}D</span> : null}>
+            <div className="grid grid-cols-2 gap-2 py-2">
+              <Tile icon={MapPin} label="Destination" tone="bg-sky-100 text-sky-600">{q.destination}</Tile>
+              <Tile icon={CalendarClock} label="Travel dates" tone="bg-amber-100 text-amber-600">{q.travelDate ? `${formatDate(q.travelDate)}${q.endDate ? ` → ${formatDate(q.endDate)}` : ''}` : ''}</Tile>
+              <Tile icon={Users} label="Travellers" tone="bg-violet-100 text-violet-600">{`${pax} pax · ${adults}A ${children}C ${infants}I`}</Tile>
+              <Tile icon={Briefcase} label="Service" tone="bg-emerald-100 text-emerald-600">{q.serviceType}</Tile>
+            </div>
+          </Block>
+
           <Block icon={Route} title="Route" right={segs.length ? <span className="text-[11px] font-semibold text-slate-400">{segs.length} leg{segs.length === 1 ? '' : 's'}</span> : null}>
             {segs.length ? (
-              <ol className="space-y-0">
+              <ol className="py-1">
                 {segs.map((seg, i) => {
                   const n = nightsBetween(seg.fromDate, seg.toDate);
                   const last = i === segs.length - 1;
+                  const name = segName(seg, i);
                   return (
-                    <li key={i} className="relative flex gap-3 pb-3 last:pb-0">
+                    <li key={i} className="relative flex gap-3 pb-3 last:pb-1">
                       {!last && <span className="absolute left-[11px] top-6 bottom-0 w-px bg-slate-200" />}
-                      <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#13234f] text-[10px] font-extrabold text-white">{i + 1}</span>
+                      <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#e6f6f4] text-[10px] font-extrabold text-[#0b6f6b] ring-1 ring-[#bfe6e2]">{i + 1}</span>
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                        <img src={destImage(seg.arrivalDestination)} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+                        <img src={destImage(name)} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 truncate text-[13px] font-extrabold text-[#13234f]">
-                            {seg.departureDestination && seg.departureDestination !== seg.arrivalDestination ? <>{seg.departureDestination}<ArrowRight className="h-3 w-3 shrink-0 text-slate-400" /></> : null}
-                            {seg.arrivalDestination || '—'}
+                            {seg.departureDestination && seg.departureDestination !== name ? <>{seg.departureDestination}<ArrowRight className="h-3 w-3 shrink-0 text-slate-400" /></> : null}
+                            {name}
                           </div>
                           <div className="text-[11px] font-medium text-slate-400">{formatDate(seg.fromDate)} → {formatDate(seg.toDate)}</div>
                         </div>
-                        {n && <span className="shrink-0 rounded-md bg-[#0e8a85]/10 px-2 py-1 text-[11px] font-extrabold text-[#0e8a85]">{n}N</span>}
+                        {n && <span className="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-[11px] font-extrabold text-slate-600">{n} night{n === 1 ? '' : 's'}</span>}
                       </div>
                     </li>
                   );
@@ -197,13 +218,12 @@ export default function QueryDetailModal({ query: q, onClose, onEdit, onQuote })
             ) : <p className="py-3 text-center text-[12px] italic text-slate-400">No destination schedule available.</p>}
           </Block>
 
-          {/* client */}
           <Block icon={User} title="Client">
-            <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white" style={{ background: 'linear-gradient(135deg,#13234f,#0e8a85)' }}>{initials}</span>
+            <div className="flex items-center gap-3 py-2">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-50 text-[12px] font-extrabold text-slate-600">{initials}</span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[14px] font-extrabold text-[#13234f]">{q.agentName || q.contactPerson || '—'}</div>
-                <div className="truncate text-[11.5px] font-medium text-slate-400">{q.contactPerson ? `Contact: ${q.contactPerson}` : q.clientType}</div>
+                <div className="truncate text-[11.5px] font-medium text-slate-400">{q.contactPerson && q.agentName ? `Contact: ${q.contactPerson}` : q.clientType === 'B2C' ? 'Direct client' : 'Agent'}</div>
               </div>
               <div className="flex shrink-0 gap-1.5">
                 {q.mobileNumber && <a href={`tel:${q.mobileNumber}`} title="Call" className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-[#0e8a85] hover:text-[#0e8a85]"><Phone className="h-3.5 w-3.5" /></a>}
@@ -211,38 +231,37 @@ export default function QueryDetailModal({ query: q, onClose, onEdit, onQuote })
                 {q.contactEmail && <a href={`mailto:${q.contactEmail}`} title="Email" className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-[#0e8a85] hover:text-[#0e8a85]"><Mail className="h-3.5 w-3.5" /></a>}
               </div>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <KV icon={Users} label="Guest">{q.guestName}</KV>
-              <KV icon={Phone} label="Phone">{phones}</KV>
-              <div className="col-span-2"><KV icon={Mail} label="Email">{q.contactEmail}</KV></div>
+            <div className="divide-y divide-slate-100 border-t border-slate-100">
+              <Row icon={Users} label="Guest">{q.guestName}</Row>
+              <Row icon={Phone} label="Phone">{phones}</Row>
+              <Row icon={Mail} label="Email">{q.contactEmail}</Row>
             </div>
           </Block>
 
-          {/* handling */}
-          <Block icon={Briefcase} title="Handling">
-            <div className="grid grid-cols-2 gap-2">
-              <KV icon={LinkIcon} label="Lead source">{q.leadSource}</KV>
-              <KV icon={Briefcase} label="Company">{q.company}</KV>
-              <KV icon={User} label="Sales">{q.salesPerson}</KV>
-              <KV icon={ClipboardCheck} label="Operations">{q.operationPerson}</KV>
+          <Block icon={Headset} title="Handling">
+            <div className="grid grid-cols-2 gap-2 py-2">
+              <Tile icon={Tag} label="Lead source">{q.leadSource}</Tile>
+              <Tile icon={Briefcase} label="Company">{q.company}</Tile>
+              <Tile icon={User} label="Sales">{q.salesPerson}</Tile>
+              <Tile icon={User} label="Operations">{q.operationPerson}</Tile>
             </div>
           </Block>
 
           {(q.otherInformation || q.ccMails?.length > 0) && (
             <Block icon={StickyNote} title="Notes">
-              {q.otherInformation && <p className="whitespace-pre-wrap rounded-xl bg-amber-50/70 px-3 py-2.5 text-[12.5px] font-medium leading-relaxed text-slate-700">{q.otherInformation}</p>}
-              {q.ccMails?.length > 0 && <p className="mt-2 truncate text-[11px] font-medium text-slate-400">CC: {q.ccMails.join(', ')}</p>}
+              {q.otherInformation && <p className="my-1 whitespace-pre-wrap rounded-lg bg-slate-50 px-3 py-2.5 text-[12.5px] font-medium leading-relaxed text-slate-700">{q.otherInformation}</p>}
+              {q.ccMails?.length > 0 && <p className="mb-1 truncate text-[11px] font-medium text-slate-400">CC: {q.ccMails.join(', ')}</p>}
             </Block>
           )}
         </div>
 
         {/* Footer */}
         <footer className="flex shrink-0 items-center gap-2 border-t border-slate-200 bg-white px-4 py-3">
-          <button type="button" onClick={onClose} className="h-9 rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-600 transition hover:bg-slate-50">Close</button>
-          <button type="button" onClick={onQuote} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#0e8a85]/30 bg-[#0e8a85]/5 px-3.5 text-xs font-bold text-[#0e8a85] transition hover:bg-[#0e8a85]/10">
+          <button type="button" onClick={onClose} className="h-9 rounded-lg border border-slate-200 px-4 text-xs font-bold text-slate-600 transition hover:bg-slate-50">Close</button>
+          <button type="button" onClick={onQuote} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#0e8a85]/30 bg-white px-3.5 text-xs font-bold text-[#0e8a85] transition hover:bg-[#0e8a85]/5">
             Create quotation <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
-          <button type="button" onClick={onEdit} className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold text-white shadow-md shadow-[#0e8a85]/25 transition hover:-translate-y-0.5" style={{ background: 'linear-gradient(135deg,#0e8a85,#13234f)' }}>
+          <button type="button" onClick={onEdit} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0e8a85] px-4 text-xs font-bold text-white transition hover:bg-[#0b7773]">
             <Edit className="h-3.5 w-3.5" /> Edit
           </button>
         </footer>

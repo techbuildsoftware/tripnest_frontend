@@ -1,4 +1,5 @@
 import StatTile from '../../components/ui/StatTile';
+import PageHeader from '../../components/ui/PageHeader';
 import React, { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -25,6 +26,7 @@ import {
   Pencil,
   Save,
   SlidersHorizontal, Eye,
+  ClipboardList,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { downloadExcelTable } from "../../lib/exportTable";
@@ -930,16 +932,12 @@ export default function TourMasterSheet() {
     <div className="flex h-full flex-col overflow-y-auto bg-[#f4f7fb] lg:overflow-hidden">
       {/* Top bar */}
       <div className="flex shrink-0 flex-col gap-2 border-b border-slate-200 bg-white px-3 py-2.5 sm:px-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="mr-auto min-w-0">
-            <h1 className="truncate text-[17px] font-extrabold leading-tight tracking-tight text-[#13234f]">Tour Master Sheet</h1>
-            <p className="text-[11.5px] font-medium text-slate-500"><b className="text-[#0e8a85]">{rows.length}</b> services · <b className="text-amber-600">{pendingCount}</b> pending · <b className="text-emerald-600">{confirmedCount}</b> confirmed · {groups.length} days</p>
-          </div>
-          <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold ${filtersOpen ? 'border-[#0e8a85] bg-[#0e8a85]/10 text-[#0e8a85]' : 'border-slate-200 bg-white text-slate-600'}`}><SlidersHorizontal className="h-3.5 w-3.5" /> Filters</button>
-          <button type="button" onClick={() => refreshData(["bookings"])} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85]"><RefreshCw className="h-3.5 w-3.5" /> Refresh</button>
-          <button type="button" onClick={download} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Download className="h-3.5 w-3.5" /> Export</button>
-          <button type="button" onClick={() => copyRows(rows.filter(r => selected.includes(`${r.booking.id}:${r.key}`)))} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] px-3 text-xs font-extrabold text-white shadow-sm"><Clipboard className="h-3.5 w-3.5" /> Send{selected.length ? ` (${selected.length})` : ''}</button>
-        </div>
+        <PageHeader icon={ClipboardList} title="Tour Master Sheet" sub={<><b className="text-[#0e8a85]">{rows.length}</b> services · <b className="text-amber-600">{pendingCount}</b> pending · <b className="text-emerald-600">{confirmedCount}</b> confirmed · {groups.length} days</>}>
+          <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold ${filtersOpen ? 'border-[#0e8a85] bg-[#0e8a85]/10 text-[#0e8a85]' : 'border-slate-200 bg-white text-slate-600'}`}><SlidersHorizontal className="h-3.5 w-3.5" /> Filters</button>
+          <button type="button" onClick={() => refreshData(["bookings"])} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85]"><RefreshCw className="h-3.5 w-3.5" /> Refresh</button>
+          <button type="button" onClick={download} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Download className="h-3.5 w-3.5" /> Export</button>
+          <button type="button" onClick={() => copyRows(rows.filter(r => selected.includes(`${r.booking.id}:${r.key}`)))} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0e8a85] hover:bg-[#0b7773] px-3 text-xs font-extrabold text-white shadow-sm"><Clipboard className="h-3.5 w-3.5" /> Send{selected.length ? ` (${selected.length})` : ''}</button>
+        </PageHeader>
         <div className={`${filtersOpen ? "grid sm:flex" : "hidden"} grid-cols-2 sm:flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-2 [&>*]:min-w-0 max-sm:[&_input]:!w-full max-sm:[&_select]:!w-full max-sm:[&>label]:w-full`}>
           <div className="sm:w-[128px]"><DateInput ariaLabel="Start date" value={fromDate} onChange={setFromDate} className={`${inputClass} w-full`} compact /></div>
           <div className="sm:w-[128px]"><DateInput ariaLabel="End date" value={toDate} onChange={setToDate} className={`${inputClass} w-full`} compact /></div>
@@ -981,7 +979,7 @@ export default function TourMasterSheet() {
         </div>
         <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
           {CATS.map(([key, label, n]) => (
-            <button key={key} type="button" onClick={() => setCatFilter(key)} className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${catFilter === key ? 'bg-[#13234f] text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>{label}<span className={`rounded-full px-1.5 text-[10px] ${catFilter === key ? 'bg-white/20' : 'bg-white text-slate-500'}`}>{n}</span></button>
+            <button key={key} type="button" onClick={() => setCatFilter(key)} className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${catFilter === key ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>{label}<span className={`rounded-full px-1.5 text-[10px] ${catFilter === key ? 'bg-white text-[#0b6f6b]' : 'bg-white text-slate-500'}`}>{n}</span></button>
           ))}
         </div>
       </div>
@@ -1015,12 +1013,12 @@ export default function TourMasterSheet() {
                   const pax = g.rows.reduce((n, r) => n + Number(r.booking.adults || 0) + Number(r.booking.children || 0), 0);
                   return (
                     <React.Fragment key={g.date || 'nodate'}>
-                      <tr className="hv-band border-t border-slate-200 bg-[#13234f] text-white">
-                        <td colSpan={15} className="px-3 py-1.5">
-                          <div className="flex items-center gap-3">
+                      <tr className="hv-band border-t border-slate-200 bg-slate-50 text-[#13234f]">
+                        <td colSpan={15} className="!py-1 !px-3 leading-none" style={{padding:"4px 12px"}}>
+                          <div className="sticky left-3 flex w-max items-center gap-2.5">
                             <span className="text-[12px] font-extrabold">{longDate(g.date)}</span>
-                            <span className="text-[10.5px] font-semibold text-white/70">{dayName(g.date)}</span>
-                            <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-bold">{g.rows.length} services · {pax} pax</span>
+                            <span className="text-[10.5px] font-semibold text-slate-500">{dayName(g.date)}</span>
+                            <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold text-slate-600 ring-1 ring-slate-200">{g.rows.length} services · {pax} pax</span>
                           </div>
                         </td>
                       </tr>
@@ -1037,9 +1035,9 @@ export default function TourMasterSheet() {
                             <td className="w-[88px] px-2 py-1.5"><input type="time" defaultValue={service.pickupTime || service.fromTime || "08:00"} onBlur={(e) => saveService(row, { pickupTime: e.target.value, fromTime: e.target.value })} className={tmIn} /></td>
                             <td className="w-[88px] px-2 py-1.5"><input type="time" defaultValue={service.returnTime || service.toTime || "09:30"} onBlur={(e) => saveService(row, { returnTime: e.target.value, toTime: e.target.value })} className={tmIn} /></td>
                             <td className="w-[84px] px-2 py-1.5"><input defaultValue={service.flightNo || service.airlineFlight || ""} placeholder="—" onBlur={(e) => e.target.value !== (service.flightNo || service.airlineFlight || "") && saveService(row, { flightNo: e.target.value })} className={tmIn} /></td>
-                            <td className="max-w-[260px] px-3 py-1.5">
-                              <div className="flex items-center gap-1.5">
-                                <span className="truncate text-[12px] font-extrabold text-[#13234f]" title={service.name || service.variantName}>{service.name || service.variantName || service.type || "Service"}</span>
+                            <td className="min-w-[220px] max-w-[300px] px-3 py-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[12px] font-extrabold leading-snug text-[#13234f]" title={service.name || service.variantName}>{service.name || service.variantName || service.type || "Service"}</span>
                                 <span className={`shrink-0 rounded px-1.5 text-[9px] font-extrabold ${String(basisFor(service)).toUpperCase() === 'SIC' ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-600'}`}>{basisFor(service) || "PVT"}</span>
                                 <span className="shrink-0 rounded bg-[#0e8a85]/10 px-1.5 text-[9px] font-extrabold uppercase text-[#0e8a85]">{row.category}</span>
                               </div>
@@ -1055,7 +1053,7 @@ export default function TourMasterSheet() {
                             <td className="w-[120px] px-2 py-1.5"><select value={service.driver || ""} onChange={(e) => saveService(row, { driver: e.target.value })} className={selCls} aria-label="Driver"><option value="">Driver…</option>{(masters.drivers || []).map((i) => <option key={i.id} value={i.name}>{i.name}</option>)}</select></td>
                             <td className="w-[120px] px-2 py-1.5"><select value={service.guide || ""} onChange={(e) => saveService(row, { guide: e.target.value })} className={selCls} aria-label="Guide"><option value="">Guide…</option>{(masters.guides || []).map((i) => <option key={i.id || i._id || i.name} value={i.name}>{i.name}</option>)}</select></td>
                             <td className="max-w-[170px] px-3 py-1.5"><div className="truncate text-[11px] font-semibold text-slate-600">{vehicleNameFor(service, masters.vehicles) || "—"} ({vehicleQuantityFor(service) || "1"})</div><div className="truncate text-[10px] text-slate-400">{row.booking.operationPerson || row.booking.assignedTo || "TripNest"}</div></td>
-                            <td className="w-[110px] px-2 py-1.5"><select value={status} onChange={(e) => saveService(row, { operationStatus: e.target.value })} className={`h-7 w-full rounded-md border px-1.5 text-[11px] font-extrabold ${status === 'Confirm' || status === 'Confirmed' ? 'border-transparent bg-[#25D366] text-white' : status === 'Pending' ? 'border-transparent bg-[#F2A900] text-white' : status === 'In Progress' ? 'border-transparent bg-[#14a09a] text-white' : 'border-slate-300 bg-slate-100 text-slate-600'}`}>{BOOKING_STATUSES.map((st) => <option key={st}>{st}</option>)}</select></td>
+                            <td className="w-[110px] px-2 py-1.5"><select value={status} onChange={(e) => saveService(row, { operationStatus: e.target.value })} className={`h-7 w-full rounded-md border px-1.5 text-[11px] font-extrabold ${status === 'Confirm' || status === 'Confirmed' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : status === 'Pending' ? 'border-amber-200 bg-amber-50 text-amber-700' : status === 'In Progress' ? 'border-sky-200 bg-sky-50 text-sky-700' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>{BOOKING_STATUSES.map((st) => <option key={st}>{st}</option>)}</select></td>
                             <td className="px-2 py-1.5"><span className={`inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${pay === 'Paid' ? 'border-emerald-300 bg-emerald-50 text-emerald-600' : pay === 'Part Paid' ? 'border-amber-300 bg-amber-50 text-amber-600' : 'border-rose-300 bg-rose-50 text-rose-500'}`}>{pay === 'Paid' ? 'Paid' : pay === 'Part Paid' ? 'Partial' : 'Pending'}</span></td>
                             <td className="px-2 py-1.5">
                               <div className="flex items-center justify-end gap-1">

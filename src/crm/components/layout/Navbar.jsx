@@ -68,6 +68,8 @@ export default function Navbar({ onMenuClick }) {
   // Mock a second badge number for tasks (matches reference "5" orange badge)
   const taskCount = 5;
 
+  const segs = location.pathname.split('/').filter(Boolean).filter((x) => x !== 'app');
+  const pageTitle = segs.length ? segs[0].replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()) : 'Dashboard';
   const isDashboard = location.pathname === '/' || location.pathname === '/dashboard';
 
   useEffect(() => {
@@ -82,17 +84,7 @@ export default function Navbar({ onMenuClick }) {
   }, []);
 
   return (
-    <header
-      className="h-14 flex items-center px-4 gap-3 flex-shrink-0 sticky top-0 z-30 relative"
-      style={{
-        background: 'transparent',
-        boxShadow: '0 4px 18px -10px rgba(19,35,79,0.25)',
-      }}
-    >
-      <div className="absolute inset-0 -z-10 pointer-events-none overflow-hidden bg-white">
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(14,138,133,0.05) 0%, rgba(255,255,255,0) 35%, rgba(255,255,255,0) 65%, rgba(19,35,79,0.05) 100%)' }} />
-        <div className="absolute inset-x-0 bottom-0 h-[2px]" style={{ background: 'linear-gradient(90deg, #13234f 0%, #0e8a85 55%, #22c3a6 100%)' }} />
-      </div>
+    <header className="relative sticky top-0 z-30 flex h-14 flex-shrink-0 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur">
 
       {/* Mobile menu button */}
       <button onClick={onMenuClick} className="lg:hidden text-slate-500 hover:text-slate-700 flex-shrink-0 z-10">
@@ -102,20 +94,18 @@ export default function Navbar({ onMenuClick }) {
       {/* Desktop Collapse Button */}
       <button 
         onClick={() => setSidebarCollapsed(!sidebarCollapsed)} 
-        className="hidden lg:flex items-center justify-center w-8 h-8 mr-1 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-primary-600 hover:border-primary-300 hover:bg-white flex-shrink-0 z-10 transition-all shadow-sm"
+        className="hidden lg:flex items-center justify-center w-8 h-8 mr-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 hover:text-[#0e8a85] hover:border-[#0e8a85]/40 hover:bg-white flex-shrink-0 z-10 transition-all"
       >
         <Menu className="w-4.5 h-4.5" />
       </button>
+
+      <div className="z-10 hidden items-center gap-3 md:flex"><span className="text-[15px] font-extrabold tracking-tight text-[#13234f]">{pageTitle}</span><span className="h-5 w-px bg-slate-200" /></div>
 
       {/* Search Box */}
       <div className="flex-1 max-w-lg min-w-0 z-10">
         <button
           onClick={() => setSearchOpen(true)}
-          className="w-full flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-slate-400 text-sm hover:border-primary-400 transition-all group"
-          style={{
-            background: '#f4f7fb',
-            border: '1.5px solid #e3eaf3',
-          }}
+          className="w-full flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-slate-400 text-sm bg-slate-50 border border-slate-200 hover:border-[#0e8a85]/50 hover:bg-white transition-all group"
         >
           <Search className="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-primary-500 transition-colors" />
           <span className="flex-1 text-left text-[13px] truncate">
@@ -136,11 +126,7 @@ export default function Navbar({ onMenuClick }) {
         <div className="relative" ref={newMenuRef}>
           <button
             onClick={() => { setShowNewMenu(!showNewMenu); setShowNotifications(false); setShowUserMenu(false); setShowTimeZoneMenu(false); }}
-            className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-sm font-semibold text-white transition-all shadow-lg hover:shadow-primary-500/30 hover:scale-105 active:scale-95"
-            style={{
-              background: 'linear-gradient(135deg, #14a09a, #0b6f6b)',
-              boxShadow: '0 4px 14px rgba(14,160,154,0.35)',
-            }}
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-sm font-semibold bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2] transition-all hover:bg-[#0e8a85] hover:text-white hover:ring-[#0e8a85]"
           >
             <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             <span className="hidden sm:inline">New</span>
@@ -181,7 +167,7 @@ export default function Navbar({ onMenuClick }) {
             {unreadCount > 0 && (
               <span
                 className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full text-white text-[10px] flex items-center justify-center font-bold"
-                style={{ background: '#ef4444', boxShadow: '0 2px 6px rgba(239,68,68,0.5)' }}
+                style={{ background: '#f43f5e' }}
               >
                 {unreadCount}
               </span>
@@ -236,15 +222,11 @@ export default function Navbar({ onMenuClick }) {
         <div className="relative" ref={userRef}>
           <button
             onClick={() => { setShowUserMenu(!showUserMenu); setShowNewMenu(false); setShowNotifications(false); setShowTimeZoneMenu(false); }}
-            className="flex items-center gap-2 pl-1 pr-2.5 py-0.5 rounded-full bg-white border border-slate-200 hover:border-primary-300 hover:bg-primary-50 transition-all shadow-sm"
-            style={{ border: '1.5px solid #e2e8f0' }}
+            className="flex items-center gap-2 pl-1 pr-2.5 py-0.5 rounded-full bg-white border border-slate-200 hover:border-primary-300 hover:bg-primary-50 transition-all "
+            style={{ border: '1px solid #e2e8f0' }}
           >
             <div
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
-              style={{
-                background: 'linear-gradient(135deg, #13234f, #0e8a85)',
-                boxShadow: '0 2px 8px rgba(14,160,154,0.4)',
-              }}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#0b6f6b] bg-[#e6f6f4] ring-1 ring-[#bfe6e2] text-sm font-bold flex-shrink-0"
             >
               {user?.name?.charAt(0).toUpperCase() || 'R'}
             </div>

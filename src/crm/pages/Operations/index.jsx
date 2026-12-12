@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PageHeader from '../../components/ui/PageHeader';
 import {
   Search, Filter, Download, Eye, X,
   Clock, UserCheck, Truck, CheckCircle2, MapPin, CheckSquare, Layers,
@@ -71,24 +72,20 @@ export default function Operations() {
 
   return (
     <div className="space-y-3 p-3 sm:p-5">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="mr-auto min-w-0">
-          <h1 className="text-[19px] font-extrabold leading-tight tracking-tight text-[#13234f]">Operations</h1>
-          <p className="text-[12px] font-medium text-slate-500"><b className="text-[#0e8a85]">{operations.length}</b> services & transfers tracked live</p>
-        </div>
+      <PageHeader icon={Truck} title="Operations" sub={<><b className="text-[#0e8a85]">{operations.length}</b> services & transfers tracked live</>}>
         <div className="relative min-w-[190px] flex-1 sm:w-72 sm:flex-none">
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search guest, booking, driver…" className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium outline-none focus:border-[#0e8a85] focus:ring-2 focus:ring-[#0e8a85]/20" />
           {search && <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
         </div>
         <button type="button" onClick={exportOperations} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Download className="h-3.5 w-3.5" /> Export</button>
-      </div>
+      </PageHeader>
 
       <div className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 [scrollbar-width:none]">
         {statCards.map((c) => {
           const on = statusFilter === c.status;
           return (
-            <button key={c.label} type="button" onClick={() => setStatusFilter(c.status)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold ${on ? 'bg-[#13234f] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
+            <button key={c.label} type="button" onClick={() => setStatusFilter(c.status)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold ${on ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-500 hover:bg-slate-100'}`}>
               {c.status !== 'All' && <i className="h-2 w-2 rounded-full" style={{ background: TONE[c.status] }} />}
               {c.label === 'Total' ? 'All' : c.label}
               <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${on ? 'bg-white/20' : 'bg-slate-100 text-slate-500'}`}>{c.count}</span>
@@ -105,8 +102,8 @@ export default function Operations() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.map(op => (
-                <tr key={op.id} className="hv-row cursor-pointer odd:bg-white even:bg-slate-50/50 hover:bg-[#e9f6f5]" onClick={() => setSelectedOp(op)}>
-                  <td className="whitespace-nowrap py-1.5 pl-4 pr-2.5"><div className="flex items-center gap-1.5"><span className="h-6 w-1 rounded-full" style={{ background: TONE[op.status] || '#94a3b8' }} /><span className="font-mono text-xs font-extrabold text-[#13234f]">{op.time}</span></div></td>
+                <tr key={op.id} className="hv-row cursor-pointer bg-white hover:bg-slate-50" onClick={() => setSelectedOp(op)}>
+                  <td className="whitespace-nowrap py-1.5 pl-4 pr-2.5"><div className="flex items-center gap-1.5"><span className="font-mono text-xs font-extrabold text-[#13234f]">{op.time}</span></div></td>
                   <td className="px-2.5 py-1.5"><div className="max-w-[200px] truncate text-[12.5px] font-extrabold text-[#13234f]">{op.guest}</div><div className="text-[10.5px] text-slate-500"><span className="font-mono font-bold text-[#0e8a85]">{op.bookingId}</span> · {op.pax} pax</div></td>
                   <td className="max-w-[180px] truncate px-2.5 py-1.5 text-xs font-semibold text-slate-700">{op.service}</td>
                   <td className="px-2.5 py-1.5 text-xs text-slate-600"><div className="max-w-[220px] truncate">{op.from} <span className="text-slate-300">→</span> {op.to}</div></td>
@@ -131,7 +128,7 @@ export default function Operations() {
               <div className="flex flex-wrap gap-1.5">
                 {statusOptions.slice(1).map(st => {
                   const on = selectedOp.status === st;
-                  return <button key={st} onClick={() => handleStatusUpdate(selectedOp.id, st)} className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${on ? 'bg-[#13234f] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-[#0e8a85]'}`}>{st}</button>;
+                  return <button key={st} onClick={() => handleStatusUpdate(selectedOp.id, st)} className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${on ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'border border-slate-200 bg-white text-slate-600 hover:border-[#0e8a85]'}`}>{st}</button>;
                 })}
               </div>
             </div>

@@ -205,8 +205,8 @@
   /* Plain data-table headers get the TripNest navy band (like Hotel Reservation).
      Tables that style their own header (bg-* / text-* classes) are left alone. */
   thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) {
-    background-color: #173567;
-    color: #ffffff;
+    background-color: #f8fafc;
+    color: #64748b;
   }
 
   th,
@@ -386,8 +386,8 @@
   }
 
   tbody td {
-    padding: 6px 12px !important;
-    font-size: 12px !important;
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
     line-height: 1.4 !important;
   }
   
@@ -402,7 +402,6 @@
 
   tbody tr:not(.hv-row):not(.hv-band):hover {
     background-color: #f8fafc !important;
-    box-shadow: inset 4px 0 0 0 #14a09a !important;
   }
 
   tbody td .mt-1 {
@@ -410,7 +409,7 @@
   }
 
   .table-cell {
-    @apply whitespace-nowrap;
+    @apply align-middle;
   }
 
   .table-row {
@@ -1111,12 +1110,57 @@ main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) 
 /* ── Global table system: light header, zebra rows, teal hover ── */
 th.table-header, .table-header { background-color: #eef3f9 !important; color: #475b7a !important; font-size: 10px; letter-spacing: .06em; font-weight: 800; padding: 9px 12px; }
 thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) { background-color: #eef3f9; color: #475b7a; }
-tbody tr.table-row:nth-child(even) { background-color: #f9fbfd; }
-tbody tr.table-row:hover { background-color: #e9f6f5 !important; }
+tbody tr.table-row:hover { background-color: #f8fafc !important; }
 tbody tr.table-row > td { padding-top: 8px; padding-bottom: 8px; }
 
 /* row hover for redesigned tables (global rule skips .hv-row / .hv-band) */
-tbody tr.hv-row:hover { background-color: #e9f6f5 !important; box-shadow: inset 3px 0 0 0 #0e8a85; }
-tbody tr.hv-band, tbody tr.hv-band:hover { background-color: #13234f !important; color: #fff; }
-tbody tr.hv-band td { background-color: #13234f !important; color: #fff !important; }
-tbody tr.hv-band td * { color: inherit; }
+tbody tr.hv-row:hover { background-color: #f8fafc !important; }
+tbody tr.hv-band, tbody tr.hv-band:hover { background-color: #f1f5f9 !important; color: #13234f; }
+tbody tr.hv-band td { background-color: #f1f5f9 !important; color: #13234f !important; font-weight: 700; }
+
+
+/* ── Simple, airy tables — soft header, clean rows, no side accents ── */
+table thead th { background-color: #f8fafc !important; color: #64748b !important; font-size: 10.5px !important; font-weight: 700 !important; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid #e8edf3 !important; }
+table thead { background-color: #f8fafc !important; }
+table tbody tr { border-bottom: 1px solid #f1f5f9 !important; }
+table tbody tr:hover, table tbody tr:hover > td { background-color: #f8fafc !important; box-shadow: none !important; }
+table tbody tr, table tbody td, table tbody th { border-left: 0 !important; }
+
+
+/* ═══ Consistency layer: one look for every page ═══════════════════════════ */
+/* page titles + subtitles */
+#main-scroll h1 { font-size: 18px !important; font-weight: 800 !important; line-height: 1.25 !important; letter-spacing: -0.01em; color: #13234f !important; }
+#main-scroll h1 + p { font-size: 12px !important; font-weight: 500 !important; color: #64748b; margin-top: 2px; }
+/* table headers: same size, weight, padding everywhere */
+table thead th, table thead td { padding: 9px 12px !important; white-space: nowrap; font-size: 10.5px !important; }
+/* numbers line up */
+table tbody td { font-variant-numeric: tabular-nums; vertical-align: middle; color: #334155; }
+/* inline editors inside tables must never clip their text */
+table tbody td select { min-width: 118px; text-overflow: ellipsis; }
+table tbody td input[type="time"], table tbody td input[type="date"] { min-width: 92px; }
+/* filter / status tab strips share one active style */
+/* soft focus ring everywhere */
+#main-scroll input:focus, #main-scroll select:focus, #main-scroll textarea:focus { border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14,138,133,.12); outline: none; }
+
+/* ═══ Long text wraps to the next line instead of overflowing or clipping ═══ */
+table tbody td .truncate { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: break-word; word-break: normal; line-height: 1.35; }
+:where(table tbody td .truncate) { max-width: 340px; }
+table tbody td { overflow-wrap: break-word; word-break: normal; }
+table tbody td { min-width: 64px; }
+table tbody td.whitespace-nowrap, table tbody td .whitespace-nowrap { overflow-wrap: normal; }
+
+/* ═══ One type scale inside every table ═══════════════════════════════════ */
+table tbody td { font-weight: 500; line-height: 1.4; }
+table tbody td [class*="text-[12"], table tbody td [class*="text-[13"], table tbody td [class*="text-[14"], table tbody td [class*="text-[15"],
+table tbody td .text-xs, table tbody td .text-sm, table tbody td .text-base { font-size: 12.5px !important; }
+table tbody td [class*="text-[9"], table tbody td [class*="text-[10"], table tbody td [class*="text-[11"] { font-size: 11px !important; }
+table tbody td .font-mono { font-size: 11.5px !important; letter-spacing: 0; }
+table tbody td .font-black, table tbody td .font-extrabold, table tbody td .font-bold { font-weight: 700 !important; }
+table tbody td .font-semibold { font-weight: 600 !important; }
+/* Accounts tables never show a dark header */
+.acct-table thead, .acct-table thead tr, .acct-table thead th { background: #f8fafc !important; color: #64748b !important; }
+
+td[data-col="hotel"] { min-width: 210px; }
+td[data-col="hotel"] .truncate, td[data-col="room"] .truncate { max-width: none; }
+td[data-col="supplier"], td[data-col="paxs"] { min-width: 130px; }
+table tbody tr.hv-band > td { padding: 4px 12px !important; line-height: 1.2 !important; }
