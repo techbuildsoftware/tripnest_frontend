@@ -35,11 +35,11 @@ export const mailLink = (subject, text) => `mailto:${CONTACT.email}?subject=${en
 const leadText = (kind, f) =>
   `New ${kind} request – TripNest website\n\n` + Object.entries(f).map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\nPage: ${window.location.href}`;
 
-export async function submitLead(kind, fields) {
+export async function submitLead(kind, fields, apiOnly = {}) {
   const text = leadText(kind, fields);
   let via = "manual";
   try {
-    await publicApi("/public/leads", { method: "POST", body: { kind, ...fields, page: window.location.href } });
+    await publicApi("/public/leads", { method: "POST", body: { kind, ...fields, ...apiOnly, page: window.location.href } });
     via = "api";
   } catch { /* retain the WhatsApp/email fallback below */ }
   if (via !== "api" && ENDPOINT) {
