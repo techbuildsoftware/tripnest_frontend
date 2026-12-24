@@ -10,6 +10,7 @@ import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTimeZone } from '../../context/TimezoneContext';
 import NotificationPanel from '../ui/NotificationPanel';
+import { useDisplayCurrency } from '../../lib/displayCurrency';
 import GlobalSearch from '../ui/GlobalSearch';
 
 const quickCreateItems = [
@@ -55,6 +56,7 @@ export default function Navbar({ onMenuClick }) {
   const { notifications, setSearchOpen, sidebarCollapsed, setSidebarCollapsed } = useApp();
   const { user, logout } = useAuth();
   const { timeZone, setTimeZone, options: timeZoneOptions } = useTimeZone();
+  const [currency, setCurrency] = useDisplayCurrency();
   const [showNewMenu, setShowNewMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -209,14 +211,16 @@ export default function Navbar({ onMenuClick }) {
           )}
         </div>
 
-        {/* Currency */}
-        <div
-          className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-sm font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 hover:border-primary-300 hover:bg-primary-50 transition-colors shadow-sm"
-          style={{ borderColor: '#e2e8f0', fontSize: '12px' }}
+        {/* Currency: applies to dashboard figures */}
+        <select
+          value={currency}
+          onChange={(e) => setCurrency(e.target.value)}
+          aria-label="Dashboard display currency"
+          title="Dashboard display currency"
+          className="hidden h-8 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-bold text-slate-600 shadow-sm md:block"
         >
-          <span className="text-[12px] font-bold text-slate-600">THB</span>
-          {/* <ChevronDown className="w-3 h-3 text-slate-400" /> */}
-        </div>
+          {['THB', 'INR', 'USD'].map((code) => <option key={code} value={code}>{code}</option>)}
+        </select>
 
         {/* User Avatar */}
         <div className="relative" ref={userRef}>

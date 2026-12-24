@@ -49,7 +49,7 @@ const SECTIONS = [
 ];
 
 /* ───────────────────────── nav item ───────────────────────── */
-function NavItem({ to, icon: Icon, label, end = false, collapsed, onClick }) {
+function NavItem({ to, icon: Icon, label, end = false, collapsed, onClick, color = '#22c3a6' }) {
   return (
     <NavLink
       to={to}
@@ -57,16 +57,16 @@ function NavItem({ to, icon: Icon, label, end = false, collapsed, onClick }) {
       onClick={onClick}
       title={collapsed ? label : undefined}
       className={({ isActive }) => `
-        group relative mx-2 flex items-center gap-2.5 rounded-lg transition-colors duration-150
-        ${collapsed ? 'justify-center px-0 py-2' : 'px-2.5 py-[7px]'}
-        ${isActive ? 'bg-white/[.09] text-white' : 'text-[#9fb0d0] hover:bg-white/[.05] hover:text-white'}
+        group relative mx-2 flex items-center gap-2 rounded-lg transition-all duration-150
+        ${collapsed ? 'justify-center px-0 py-1' : 'px-1.5 py-[3px]'}
+        ${isActive ? 'bg-gradient-to-r from-[#0e8a85] to-[#0e8a85]/25 text-white shadow-[0_4px_14px_-6px_rgba(34,195,166,.8)]' : 'text-white hover:bg-white/[.09]'}
       `}
     >
       {({ isActive }) => (
         <>
           {isActive && !collapsed && <span className="absolute -left-2 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#22c3a6]" />}
-          <Icon className={`h-[17px] w-[17px] flex-shrink-0 ${isActive ? 'text-[#22c3a6]' : 'text-[#7f92b8] group-hover:text-[#cfe0ff]'}`} strokeWidth={isActive ? 2.3 : 1.9} />
-          {!collapsed && <span className={`truncate text-[12.5px] leading-none antialiased ${isActive ? 'font-bold' : 'font-medium'}`}>{label}</span>}
+          <span className="grid h-[22px] w-[22px] flex-shrink-0 place-items-center rounded-md" style={{ background: isActive ? 'rgba(255,255,255,.2)' : `${color}26`, color: isActive ? '#fff' : color }}><Icon className="h-[13.5px] w-[13.5px]" strokeWidth={2.2} /></span>
+          {!collapsed && <span className={`truncate text-[12px] leading-tight antialiased ${isActive ? 'font-bold' : 'font-semibold'}`}>{label}</span>}
           {collapsed && (
             <span className="pointer-events-none absolute left-[calc(100%+10px)] z-[100] hidden items-center whitespace-nowrap group-hover:flex">
               <span className="relative z-10 -mr-1.5 h-2.5 w-2.5 rotate-45 rounded-[1.5px] bg-[#0e8a85]" />
@@ -86,20 +86,20 @@ const sectionHasRoute = (section, pathname) => section.items.some((item) => path
 function Section({ section, open, active, collapsed, onToggle, children }) {
   if (collapsed) return <><div className="mx-4 my-2 h-px bg-white/10" /><div className="space-y-0.5">{children}</div></>;
   return (
-    <div className="mt-3">
+    <div className="mt-1">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="group mx-2.5 flex w-[calc(100%-1.25rem)] items-center gap-2 rounded-md px-3 py-1.5 text-left"
+        className="group mx-2 flex w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 py-1 text-left"
       >
-        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-white/40 transition-colors group-hover:text-white/70">{section.label}</span>
+        <span className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] group-hover:brightness-125" style={{ color: section.color }}>{section.label}</span>
         {!open && active && <span className="h-1.5 w-1.5 rounded-full bg-[#22c3a6]" title="Current page is in this section" />}
         <span className="h-px flex-1 bg-white/[.07]" />
-        <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-white/30 transition-transform duration-200 group-hover:text-white/60 ${open ? '' : '-rotate-90'}`} />
+        <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-white/60 transition-transform duration-200 group-hover:text-white ${open ? '' : '-rotate-90'}`} />
       </button>
       <div className={`grid transition-[grid-template-rows] duration-200 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-        <div className="overflow-hidden"><div className="space-y-0.5 pt-1">{children}</div></div>
+        <div className="overflow-hidden"><div className="space-y-px">{children}</div></div>
       </div>
     </div>
   );
@@ -120,12 +120,12 @@ function ThaiClock({ onNavigate }) {
   const go = (to) => { navigate(to); onNavigate?.(); };
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[.04] p-3">
+    <div className="rounded-xl border border-white/10 bg-white/[.06] p-2">
       <div className="flex items-center justify-between">
         <div>
-          <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em] text-white/45"><Clock3 className="h-2.5 w-2.5" /> Bangkok</div>
-          <div className="mt-0.5 flex items-baseline gap-1 tabular-nums text-white"><span className="text-[20px] font-extrabold leading-none">{hhmm}</span><span className="text-[10px] font-bold text-white/55">{ampm}</span></div>
-          <div className="mt-0.5 text-[10.5px] text-white/45">{date}</div>
+          <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em] text-white/80"><Clock3 className="h-2.5 w-2.5" /> Bangkok</div>
+          <div className="mt-0.5 flex items-baseline gap-1 tabular-nums text-white"><span className="text-[20px] font-extrabold leading-none">{hhmm}</span><span className="text-[10px] font-bold text-white/80">{ampm}</span></div>
+          <div className="mt-0.5 text-[10.5px] text-white/80">{date}</div>
         </div>
         <div className="flex flex-col gap-1.5">
           <button type="button" onClick={() => go('/app/queries/new')} className="inline-flex h-6 items-center justify-center gap-1 rounded-md bg-[#0e8a85] px-2.5 text-[10.5px] font-bold text-white transition hover:bg-[#12a29c]"><Plus className="h-3 w-3" strokeWidth={3} /> Query</button>
@@ -169,13 +169,13 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
       <aside
         className={`
           fixed left-0 top-0 z-50 flex h-full flex-col transition-all duration-300 ease-in-out
-          ${collapsed ? 'w-14' : 'w-52'}
+          ${collapsed ? 'w-14' : 'w-[196px]'}
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
-        style={{ background: 'linear-gradient(180deg, #13234f 0%, #0f1c42 100%)', boxShadow: '4px 0 24px rgba(0,0,0,0.35)' }}
+        style={{ background: 'linear-gradient(180deg, #16295c 0%, #0f1c42 55%, #0b2b45 100%)', boxShadow: '4px 0 24px rgba(0,0,0,0.35)' }}
       >
         {/* Brand */}
-        <div className={`flex h-14 flex-shrink-0 items-center ${collapsed ? 'justify-center' : 'justify-between px-3.5'}`} style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className={`flex h-12 flex-shrink-0 items-center ${collapsed ? 'justify-center' : 'justify-between px-3'}`} style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
           <div
             role="link"
             tabIndex={0}
@@ -184,11 +184,11 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && navigate('/app/dashboard')}
             className="flex cursor-pointer select-none items-center gap-2.5 transition-opacity hover:opacity-90"
           >
-            <img src={LogoTransparent} alt="TripNest" className="h-9 w-9 rounded-xl bg-white object-contain p-0.5 shadow-md" />
+            <img src={LogoTransparent} alt="TripNest" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5 shadow-md" />
             {!collapsed && (
               <div className="flex flex-col justify-center">
-                <span className="text-[15px] font-extrabold leading-none tracking-tight text-white">TripNest</span>
-                <span className="mt-1 text-[9.5px] font-bold leading-none tracking-[0.2em] text-[#22c3a6]">CRM · THAILAND</span>
+                <span className="text-[14px] font-extrabold leading-none tracking-tight text-white">TripNest</span>
+                <span className="mt-1 text-[9px] font-bold leading-none tracking-[0.16em] text-[#22c3a6]">CRM · THAILAND</span>
               </div>
             )}
           </div>
@@ -196,13 +196,13 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
         </div>
 
         {/* Navigation */}
-        <nav className={`hide-scrollbar relative flex-1 py-2 ${collapsed ? 'overflow-visible' : 'overflow-y-auto'}`} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+        <nav className={`hide-scrollbar relative flex-1 py-1.5 ${collapsed ? 'overflow-visible' : 'overflow-y-auto'}`} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
           <div className="pt-1"><NavItem {...DASHBOARD} collapsed={collapsed} onClick={onMobileClose} /></div>
 
           {SECTIONS.map((section) => (
             <Section key={section.key} section={section} collapsed={collapsed} open={openMap[section.key] !== false} active={sectionHasRoute(section, pathname)} onToggle={() => toggle(section.key)}>
               {section.items.map((item) => (
-                <NavItem key={item.to} {...item} collapsed={collapsed} onClick={onMobileClose} />
+                <NavItem key={item.to} {...item} color={section.color} collapsed={collapsed} onClick={onMobileClose} />
               ))}
             </Section>
           ))}
@@ -211,21 +211,21 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
         {/* Bottom: clock + profile */}
         <div className="flex-shrink-0">
           {!collapsed && (
-            <div className="hidden px-2.5 pb-2.5 [@media(min-height:800px)]:block">
+            <div className="hidden px-2 pb-2 [@media(min-height:820px)]:block">
               <ThaiClock onNavigate={onMobileClose} />
             </div>
           )}
 
-          <div className={`relative flex items-center ${collapsed ? 'justify-center p-2' : 'justify-between gap-2 px-3 py-2.5'}`} style={{ borderTop: '1px solid rgba(255,255,255,0.07)', background: 'rgba(0,0,0,0.16)' }}>
+          <div className={`relative flex items-center ${collapsed ? 'justify-center p-2' : 'justify-between gap-1.5 px-2.5 py-1.5'}`} style={{ borderTop: '1px solid rgba(255,255,255,0.07)', background: 'rgba(0,0,0,0.16)' }}>
             {!collapsed ? (
               <>
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full text-[15px] font-extrabold text-white ring-2 ring-white/15" style={{ background: 'linear-gradient(135deg,#22c3a6,#0e8a85)', boxShadow: '0 4px 12px rgba(14,138,133,.45)' }}>
+                  <div className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white ring-2 ring-white/15" style={{ background: 'linear-gradient(135deg,#22c3a6,#0e8a85)', boxShadow: '0 4px 12px rgba(14,138,133,.45)' }}>
                     {user?.name?.charAt(0).toUpperCase() || 'A'}
                   </div>
                   <div className="flex min-w-0 flex-col leading-tight">
                     <span className="truncate text-[12.5px] font-bold text-white">{user?.name || 'Admin'}</span>
-                    <span className="truncate text-[10.5px] font-medium capitalize text-sky-100/60">{user?.role || 'Administrator'}</span>
+                    <span className="truncate text-[10.5px] font-medium capitalize text-white/80">{user?.role || 'Administrator'}</span>
                   </div>
                 </div>
                 <button onClick={handleLogout} className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-xl border border-white/15 text-sky-100/80 transition-all hover:border-rose-300/40 hover:bg-rose-400/10 hover:text-rose-200" title="Logout">

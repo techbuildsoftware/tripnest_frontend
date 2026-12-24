@@ -133,6 +133,15 @@ export function AppProvider({ children }) {
     loadData(resourcesForPath(location.pathname), { force: true }).catch((error) => console.error('Could not load page data:', error));
   }, [isAuthenticated, location.pathname, timeZone, loadData]);
 
+  // Notifications are polled so new bookings and status changes show up live.
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const timer = setInterval(() => {
+      if (!document.hidden) loadData(['notifications'], { force: true }).catch(() => {});
+    }, 20000);
+    return () => clearInterval(timer);
+  }, [isAuthenticated, loadData]);
+
   const openGlobalSearch = () => {
     setSearchOpen(true);
     loadData(resources, { force: true }).catch((error) => console.error('Could not load search data:', error));

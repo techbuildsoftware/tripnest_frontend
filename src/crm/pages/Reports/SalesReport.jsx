@@ -10,7 +10,7 @@ import {
   Printer, RefreshCw, Search, ChevronDown, Calendar,
   FileText, FileSpreadsheet, TrendingUp, Layers, Building2, MapPin, SlidersHorizontal } from 'lucide-react';
 import { dateLabel, money, TravelDateRange, useBusinessReport } from './businessReportData';
-import { downloadExcelTable } from '../../lib/exportTable';
+import { downloadExcelTable, downloadPdfTables } from '../../lib/exportTable';
 
 
 const fmtShort = (n) => {
@@ -82,13 +82,18 @@ export default function SalesReport() {
     return acc;
   }, {})).sort((a, b) => b.revenue - a.revenue);
   const tableData = rows.map((row) => ({ ...row, dest: row.destination, service: row.services }));
-  const exportExcel = () => {
-    if (!tableData.length) return;
-    downloadExcelTable({
+  const buildExport = () => ({
       filename: `sales-report-${new Date().toISOString().slice(0, 10)}`,
       head: ['Travel Date', 'Booking No.', 'Agent', 'Client Name', 'Destination', 'Service Type', 'Pax', 'Revenue (THB)', 'Cost (THB)', 'Profit (THB)', 'Margin %'],
       rows: tableData.map((row) => [dateLabel(row.date), row.booking, row.agent, row.client, row.dest, row.service, Number(row.pax || 0), Number(row.revenue || 0), Number(row.cost || 0), Number(row.profit || 0), Number(row.margin || 0)]),
     });
+  const exportExcel = () => {
+    if (!tableData.length) return;
+    downloadExcelTable(buildExport());
+  };
+  const exportPdf = () => {
+    const { filename, head, rows } = buildExport();
+    downloadPdfTables({ filename, title: 'Sales Report', sections: [{ head, rows }] });
   };
 
   return (
@@ -363,7 +368,7 @@ export default function SalesReport() {
             <button type="button" onClick={exportExcel} disabled={!tableData.length} className="flex items-center gap-1.5 px-3 py-1.5 border border-green-200 bg-green-50 hover:bg-green-100 text-green-700 rounded-lg text-[11px] font-medium transition-colors disabled:opacity-50">
               <FileSpreadsheet size={12} /> Export Excel
             </button>
-            <button type="button" onClick={() => window.print()} title="Opens the print dialog — choose Save as PDF" className="flex items-center gap-1.5 px-3 py-1.5 border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-[11px] font-medium transition-colors">
+            <button type="button" onClick={exportPdf} disabled={!tableData.length} className="flex items-center gap-1.5 px-3 py-1.5 border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-[11px] font-medium transition-colors">
               <FileText size={12} /> Export PDF
             </button>
             <button onClick={() => window.print()} className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 rounded-lg text-[11px] font-medium transition-colors">

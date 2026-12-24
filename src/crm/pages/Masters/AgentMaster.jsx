@@ -482,6 +482,10 @@ export default function AgentMaster() {
                 <label className="form-label text-[10px]">Markup %</label>
                 <input type="number" value={form.markup || ''} readOnly className="form-input text-xs py-1.5 bg-slate-100 text-slate-500 cursor-not-allowed" title="Markup is set by the selected markup category" />
               </div>
+              <div className="col-span-1 lg:col-span-1">
+                <label className="form-label text-[10px]">Commission %</label>
+                <input type="number" min="0" max="100" step="0.1" value={form.commissionPercent ?? ''} onChange={e => set('commissionPercent', e.target.value === '' ? null : Number(e.target.value))} placeholder="Not set" className="form-input text-xs py-1.5" />
+              </div>
               <div className="col-span-1 lg:col-span-2">
                 <label className="form-label text-[10px]">Credit Limit (฿)</label>
                 <input type="number" value={form.creditLimit || 100000} onChange={e => set('creditLimit', Number(e.target.value))} className="form-input text-xs py-1.5" />

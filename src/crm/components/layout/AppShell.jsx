@@ -27,7 +27,7 @@ export default function AppShell() {
         <Sidebar mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
       </div>
 
-      <div className={`flex flex-col flex-1 min-w-0 transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-14' : 'lg:ml-52'}`}>
+      <div className={`flex flex-col flex-1 min-w-0 transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-14' : 'lg:ml-[196px]'}`}>
         <div className="no-print">
           <Navbar onMenuClick={() => setMobileOpen(true)} />
         </div>

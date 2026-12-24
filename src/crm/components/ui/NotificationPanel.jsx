@@ -2,6 +2,7 @@ import React from 'react';
 import { Bell, AlertTriangle, CheckCircle, Info, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatDistanceToNow } from 'date-fns';
+import { useNavigate } from 'react-router-dom';
 
 const typeConfig = {
   danger: { icon: AlertTriangle, bg: 'bg-red-50', text: 'text-red-600', dot: 'bg-red-500' },
@@ -12,6 +13,8 @@ const typeConfig = {
 
 export default function NotificationPanel({ onClose }) {
   const { notifications, markNotificationRead, markAllNotificationsRead } = useApp();
+  const navigate = useNavigate();
+  const newestFirst = [...notifications].sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
   const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
@@ -30,13 +33,13 @@ export default function NotificationPanel({ onClose }) {
       </div>
 
       <div className="max-h-[300px] overflow-y-auto">
-        {notifications.map(notif => {
+        {newestFirst.map(notif => {
           const config = typeConfig[notif.type] || typeConfig.info;
           const Icon = config.icon;
           return (
             <div
               key={notif.id}
-              onClick={() => markNotificationRead(notif.id)}
+              onClick={() => { markNotificationRead(notif.id); if (notif.link) { navigate(notif.link); onClose(); } }}
               className={`flex gap-2.5 px-3 py-2.5 border-b border-slate-100 cursor-pointer transition-colors ${notif.read ? 'hover:bg-slate-50' : 'bg-[#f4fafe] hover:bg-[#e4f3fd]'}`}
             >
               <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${config.bg} border ${config.bg.replace('bg-', 'border-').replace('50', '200')}`}>
@@ -50,16 +53,13 @@ export default function NotificationPanel({ onClose }) {
                   {!notif.read && <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1 ${config.dot}`} />}
                 </div>
                 <p className="text-[11px] leading-snug text-slate-500 mt-0.5 line-clamp-2">{notif.message}</p>
-                <p className="text-[9px] text-slate-400 mt-1 font-medium">{notif.time}</p>
+                <p className="text-[9px] text-slate-400 mt-1 font-medium">{notif.at ? formatDistanceToNow(new Date(notif.at), { addSuffix: true }) : notif.time}</p>
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="px-3 py-2 border-t border-slate-200 text-center bg-slate-50">
-        <button className="text-[11px] text-blue-600 hover:text-blue-700 font-bold">View all notifications</button>
-      </div>
     </div>
   );
 }

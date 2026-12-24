@@ -5,6 +5,7 @@ import {
   FileText, Moon, Briefcase, ArrowUpRight, Route, StickyNote, Tag, Headset,
 } from 'lucide-react';
 import { formatDate, formatDateTime, todayIsoInTimeZone } from '../../lib/date';
+import LeadPanel from './LeadPanel';
 import heroImg from '../../assets/thailand_phiphi.jpg';
 import phuketImg from '../../assets/thailand_phuket.jpg';
 import krabiImg from '../../assets/thailand_krabi.jpg';
@@ -89,7 +90,7 @@ function Stepper({ stageIdx }) {
   );
 }
 
-export default function QueryDetailModal({ query: q, onClose, onEdit, onQuote }) {
+export default function QueryDetailModal({ query: q, onClose, onEdit, onQuote, onChanged }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -180,12 +181,16 @@ export default function QueryDetailModal({ query: q, onClose, onEdit, onQuote })
             {FU[1] && <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-extrabold">{FU[1]}</span>}
           </div>
 
+          <LeadPanel query={q} onChanged={onChanged} />
+
           <Block icon={Tag} title="Trip at a glance" right={nights ? <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600"><Moon className="h-3 w-3" />{nights}N / {nights + 1}D</span> : null}>
             <div className="grid grid-cols-2 gap-2 py-2">
               <Tile icon={MapPin} label="Destination" tone="bg-sky-100 text-sky-600">{q.destination}</Tile>
               <Tile icon={CalendarClock} label="Travel dates" tone="bg-amber-100 text-amber-600">{q.travelDate ? `${formatDate(q.travelDate)}${q.endDate ? ` → ${formatDate(q.endDate)}` : ''}` : ''}</Tile>
               <Tile icon={Users} label="Travellers" tone="bg-violet-100 text-violet-600">{`${pax} pax · ${adults}A ${children}C ${infants}I`}</Tile>
               <Tile icon={Briefcase} label="Service" tone="bg-emerald-100 text-emerald-600">{q.serviceType}</Tile>
+              <Tile icon={Tag} label="Hotel / meals">{[q.hotelCategory, q.mealPlan].filter(Boolean).join(' · ')}</Tile>
+              <Tile icon={Tag} label="Budget / rooms">{[q.budget ? `${q.currency || 'THB'} ${Number(q.budget).toLocaleString()}` : '', q.rooms ? `${q.rooms} room(s)` : ''].filter(Boolean).join(' · ')}</Tile>
             </div>
           </Block>
 

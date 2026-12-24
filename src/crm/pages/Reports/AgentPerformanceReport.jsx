@@ -9,9 +9,9 @@ import {
   ArrowLeft, Users, BookOpen, DollarSign, TrendingUp, BarChart2,
   Printer, RefreshCw, Search, ChevronDown, Calendar,
   FileText, FileSpreadsheet, Award, Target, Briefcase, Zap, ShieldCheck,
-  ChevronRight, ArrowUpDown, SlidersHorizontal } from 'lucide-react';
+  ChevronRight, ArrowUpDown, SlidersHorizontal , Download } from 'lucide-react';
 import { money, TravelDateRange, trendByDimension, useBusinessReport } from './businessReportData';
-import { downloadExcelTable } from '../../lib/exportTable';
+import { downloadExcelTable, downloadPdfTables } from '../../lib/exportTable';
 
 const fmtShort = (n) => {
   if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
@@ -254,12 +254,17 @@ export default function AgentPerformanceReport() {
     }
   };
 
-  const exportCsv = () => {
-    downloadExcelTable({
+  const buildExport = () => ({
       filename: `agent-performance-report-${new Date().toISOString().slice(0, 10)}`,
       head: ['Rank', 'Agent', 'Bookings', 'Pax', 'Revenue (THB)', 'Cost (THB)', 'Profit (THB)', 'Margin %', 'Avg Booking (THB)', 'Last Travel Date'],
       rows: sortedTableData.map(r => [r.sno, r.name, Number(r.bookings || 0), Number(r.pax || 0), Number(r.revenue || 0), Number(r.cost || 0), Number(r.profit || 0), Number(r.margin || 0), Number(r.avgBooking || 0), r.lastBooking || '']),
     });
+  const exportCsv = () => {
+    downloadExcelTable(buildExport());
+  };
+  const exportPdf = () => {
+    const { filename, head, rows } = buildExport();
+    downloadPdfTables({ filename, title: 'Performance Report', sections: [{ head, rows }] });
   };
 
   return (
@@ -683,6 +688,9 @@ export default function AgentPerformanceReport() {
               className="flex items-center gap-1.5 px-3 py-1.5 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-[11px] font-medium transition-colors"
             >
               <FileSpreadsheet size={12} /> Export Excel
+            </button>
+            <button type="button" onClick={exportPdf} disabled={!sortedTableData.length} className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 rounded-lg text-[11px] font-medium transition-colors">
+              <Download size={12} /> Export PDF
             </button>
             <button
               onClick={() => window.print()}

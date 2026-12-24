@@ -11,7 +11,7 @@ import {
   Building2, DollarSign, Users, Clock, CheckCircle2, AlertCircle, ArrowUpRight,
   BookOpen, SlidersHorizontal } from 'lucide-react';
 import { TravelDateRange, dateLabel, money, useBusinessReport } from './businessReportData';
-import { downloadExcelTable } from '../../lib/exportTable';
+import { downloadExcelTable, downloadPdfTables } from '../../lib/exportTable';
 import SupplierReportModal from './SupplierReportModal';
 
 const REPORTS = {
@@ -424,6 +424,9 @@ export default function OperationalReport({ type }) {
           </button>
           <button onClick={exportRows} disabled={!visibleRows.length} className="btn-secondary inline-flex h-8 items-center gap-1.5 px-3 text-xs disabled:opacity-50 shadow-sm">
             <Download size={13} /> Export Excel
+          </button>
+          <button onClick={() => downloadPdfTables({ filename: config.title.toLowerCase().replaceAll(' ', '-'), title: config.title, sections: [{ head: model.columns.map(([label]) => label), rows: visibleRows.map((row) => model.columns.map(([, key]) => row[key] ?? '')) }] })} disabled={!visibleRows.length} className="btn-secondary inline-flex h-8 items-center gap-1.5 px-3 text-xs disabled:opacity-50 shadow-sm">
+            <Download size={13} /> Export PDF
           </button>
         </div>
       </header>

@@ -1,4 +1,5 @@
 import StatTile from '../../components/ui/StatTile';
+import ExportButtons from '../../components/ui/ExportButtons';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -102,6 +103,10 @@ export default function GuestReport() {
             <p className="text-[11px] text-slate-500 leading-tight">View guest details, travel history, booking summary and demographic report.</p>
           </div>
         </div>
+      </div>
+
+      <div className="flex justify-end">
+        <ExportButtons filename="guest-report" title="Guest Report" sections={() => [{ title: 'Guests', head: ['#', 'Name', 'Nationality', 'Passport', 'Agent', 'Destination', 'Travel date', 'Pax', 'Booking', 'Type', 'Status'], rows: tableData.map((g) => [g.sno, g.name, g.nat, g.ppt, g.agent, g.dest, g.date, g.pax, g.booking, g.type, g.status]) }]} />
       </div>
 
       <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} className={`lg:hidden flex w-full items-center justify-center gap-1.5 h-9 rounded-xl border text-xs font-bold shadow-sm ${filtersOpen ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-700'}`}><SlidersHorizontal size={14} /> {filtersOpen ? 'Hide filters' : 'Filters'}</button>

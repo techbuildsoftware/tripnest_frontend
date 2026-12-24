@@ -15,10 +15,15 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { formatDate, formatDateTime, isTodayDate, todayIsoInTimeZone } from '../../lib/date';
 import toast from 'react-hot-toast';
 import { apiClient } from '../../lib/api';
+import { TEMPERATURE_TONE } from './LeadPanel';
+import LostDialog from './LostDialog';
+import ContactButtons from './ContactButtons';
+import useLeadMeta from '../../hooks/useLeadMeta';
+import { useAuth } from '../../context/AuthContext';
 import QueryDetailModal from './QueryDetailModal';
 import StatCards from '../../components/ui/StatCards';
 
-const PRIORITIES = ['All', 'Urgent', 'High', 'Medium', 'Normal'];
+const PRIORITIES = ['All', 'Urgent', 'High', 'Medium', 'Normal', 'Cold'];
 const STATUSES = ['All', 'New', 'Working', 'Quoted', 'Confirmed', 'Lost'];
 
 const isRecordNew = (date) => isTodayDate(date);
@@ -37,8 +42,14 @@ export default function Queries() {
   const [openMenuId, setOpenMenuId] = useState(null);
   const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
   const [viewQuery, setViewQuery] = useState(null);
+  const [lostId, setLostId] = useState(null);
+  const [meta, setMeta] = useLeadMeta();
+  const { user } = useAuth();
+  const emptyFilters = { temperature: 'All', source: 'All', agentId: 'All', assignee: 'All', destination: 'All', travelFrom: '', travelTo: '', overdue: searchParams.get('overdue') === '1' ? '1' : '' };
+  const [lead, setLead] = useState(emptyFilters);
+  const setLeadFilter = (key, value) => setLead((current) => ({ ...current, [key]: value }));
   const { records: queries, pagination, summary, loading, setPage, reload } = usePaginatedRecords('/queries', {
-    search, filters: { status: statusFilter, priority: priorityFilter }, sortBy, sortDir,
+    search, filters: { status: statusFilter, priority: priorityFilter, ...lead }, sortBy, sortDir,
   });
   const statusCount = (status) => status === 'All' ? summary.total : (summary.statusCounts?.[status] || 0);
 
@@ -66,6 +77,7 @@ export default function Queries() {
         if (sortDir) params.set('sortDir', sortDir);
         if (statusFilter && statusFilter !== 'All') params.set('status', statusFilter);
         if (priorityFilter && priorityFilter !== 'All') params.set('priority', priorityFilter);
+        Object.entries(lead).forEach(([key, value]) => { if (value && value !== 'All') params.set(key, value); });
         const response = await apiClient.get(`/queries?${params.toString()}`);
         const rows = response.data || [];
         all.push(...rows);
@@ -73,8 +85,8 @@ export default function Queries() {
         if (page >= totalPages || !rows.length) break;
       }
       if (!all.length) { toast.error('No queries to export.'); return; }
-      const head = ['Query ID', 'Query Date', 'Travel Date', 'Agent', 'Client', 'Destination', 'Adults', 'Children', 'Priority', 'Status', 'Follow-up'];
-      const body = all.map((q) => [q.id, formatDate(q.queryDate), formatDate(q.travelDate), q.agentName || '', q.contactPerson || '', q.destination || '', Number(q.adults || 0), Number(q.children || 0), q.priority || '', q.status || '', formatDate(q.followUpDate)]);
+      const head = ['Query ID', 'Query Date', 'Travel Date', 'Agent', 'Client', 'Mobile', 'Email', 'Destination', 'Adults', 'Children', 'Source', 'Rating', 'Assigned To', 'Priority', 'Status', 'Follow-up', 'Lost Reason', 'Lost Remarks'];
+      const body = all.map((q) => [q.id, formatDate(q.queryDate), formatDate(q.travelDate), q.agentName || '', q.contactPerson || '', q.mobileNumber || '', q.contactEmail || '', q.destination || '', Number(q.adults || 0), Number(q.children || 0), q.leadSource || '', q.leadTemperature || '', q.assignedTo || '', q.priority || '', q.status || '', formatDate(q.followUpDate), q.lostReason || '', q.lostRemarks || '']);
       const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;font-family:Calibri,Arial;font-size:11pt}th{background:#173567;color:#ffffff;font-weight:bold;border:1px solid #0f2547;padding:6px 10px;text-align:left}td{border:1px solid #cbd5e1;padding:5px 10px;mso-number-format:"\\@"}td.n{mso-number-format:"0";text-align:right}tr:nth-child(even) td{background:#f1f5f9}</style></head><body><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((v) => `<td${typeof v === 'number' ? ' class="n"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
       const url = URL.createObjectURL(new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }));
@@ -95,7 +107,7 @@ export default function Queries() {
   };
 
   const handleDuplicate = async (q) => {
-    const dup = { ...q, id: undefined, queryDate: todayIsoInTimeZone(), status: 'New', quotations: [] };
+    const dup = { ...q, id: undefined, queryDate: todayIsoInTimeZone(), status: 'New', quotations: [], followUpDate: '', lostReason: '', lostRemarks: '', assignedTo: '' };
     try { await addQuery(dup); reload(); toast.success('Query duplicated!'); }
     catch (error) { toast.error(error.message); }
   };
@@ -141,7 +153,22 @@ export default function Queries() {
     );
   };
   const totalCount = statusCount('All');
-  const activeFilters = (statusFilter !== 'All' ? 1 : 0) + (priorityFilter !== 'All' ? 1 : 0) + (search.trim() ? 1 : 0);
+  const activeFilters = Object.values(lead).filter((value) => value && value !== 'All').length;
+  const selectClass = 'h-8 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-600 outline-none focus:border-[#0e8a85]';
+  const picker = (key, title, options) => (
+    <select aria-label={title} value={lead[key]} onChange={(e) => setLeadFilter(key, e.target.value)} className={selectClass}>
+      <option value="All">{title}</option>
+      {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+    </select>
+  );
+  const logContact = (q, type) => apiClient.post(`/queries/${encodeURIComponent(q.id)}/activities`, { type, note: `${type} started from the enquiry list` }).then(reload).catch((error) => toast.error(error.message));
+  const toggleAuto = async () => {
+    try {
+      const response = await apiClient.put('/queries/assignment-settings', { auto: !meta.autoAssign });
+      setMeta((current) => ({ ...current, autoAssign: response.data.auto }));
+      toast.success(response.data.auto ? 'New enquiries will be assigned automatically.' : 'Automatic assignment is off.');
+    } catch (error) { toast.error(error.message); }
+  };
 
   return (
     <div className="qlist space-y-3 p-3 sm:p-5">
@@ -173,6 +200,22 @@ export default function Queries() {
             </button>
           );
         })}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2" data-testid="lead-filters">
+        {picker('destination', 'All destinations', meta.destinations.map((v) => [v, v]))}
+        {picker('source', 'All sources', meta.sources.map((v) => [v, v]))}
+        {picker('temperature', 'All ratings', meta.temperatures.map((v) => [v, v]))}
+        {meta.agents.length > 0 && picker('agentId', 'All agents', meta.agents.map((a) => [a.id, a.name]))}
+        {meta.consultants.length > 0 && picker('assignee', 'All consultants', [['none', 'Unassigned'], ...meta.consultants.map((c) => [c.id, c.name])])}
+        <label className="flex items-center gap-1 text-[11px] font-bold text-slate-500">Travel from <input type="date" value={lead.travelFrom} onChange={(e) => setLeadFilter('travelFrom', e.target.value)} className={selectClass} /></label>
+        <label className="flex items-center gap-1 text-[11px] font-bold text-slate-500">to <input type="date" value={lead.travelTo} onChange={(e) => setLeadFilter('travelTo', e.target.value)} className={selectClass} /></label>
+        <button type="button" onClick={() => setLeadFilter('overdue', lead.overdue ? '' : '1')} aria-pressed={Boolean(lead.overdue)} className={`h-8 rounded-lg border px-3 text-xs font-extrabold ${lead.overdue ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-slate-200 text-slate-600'}`}>Overdue follow-ups</button>
+        {activeFilters > 0 && <button type="button" onClick={() => setLead({ ...emptyFilters, overdue: '' })} className="text-xs font-bold text-[#0e8a85] underline">Clear</button>}
+        <span className="ml-auto flex items-center gap-3">
+          {user?.role === 'Administrator' && <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500"><input type="checkbox" checked={meta.autoAssign} onChange={toggleAuto} /> Auto-assign new enquiries</label>}
+          <button type="button" onClick={() => navigate('/app/reports/leads')} className="text-xs font-extrabold text-[#0e8a85] underline">Performance report</button>
+        </span>
       </div>
 
       {/* Table */}
@@ -210,13 +253,14 @@ export default function Queries() {
                     <td className="px-2 py-1.5">
                       <div className="flex items-center gap-2">
                         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-extrabold text-white" style={{ background: toneOf(q.agentName) }}>{initialsOf(q.agentName)}</span>
-                        <div className="min-w-0"><div className="truncate text-[12.5px] font-extrabold text-[#13234f]">{q.contactPerson || '—'}</div><div className="truncate text-[10.5px] text-slate-500">{q.agentName || '—'}</div></div>
+                        <div className="min-w-[140px] max-w-[260px]"><div className="truncate text-[12.5px] font-extrabold text-[#13234f]">{q.contactPerson || '—'}{q.duplicateOf?.length > 0 && <span title={`Matches ${q.duplicateOf.join(', ')}`} className="ml-1 rounded bg-amber-100 px-1 text-[8.5px] font-extrabold uppercase text-amber-800">Duplicate?</span>}</div><div className="truncate text-[10.5px] text-slate-500">{[q.agentName, q.leadSource, q.assignedTo && `→ ${q.assignedTo}`].filter(Boolean).join(' · ') || '—'}</div></div>
+                        <span className="ml-auto pl-1"><ContactButtons query={q} onContact={(type) => logContact(q, type)} /></span>
                       </div>
                     </td>
                     <td className="max-w-[200px] truncate px-2 py-1.5 text-xs font-semibold text-slate-600" title={q.destination}>{q.destination || '—'}</td>
                     <td className="whitespace-nowrap px-2 py-1.5 text-xs font-semibold text-[#13234f]">{formatDate(q.travelDate)}</td>
                     <td className="whitespace-nowrap px-2 py-1.5 text-xs font-semibold text-slate-600"><b className="text-[#13234f]">{q.adults || 0}</b>A <b className="text-[#13234f]">{q.children || 0}</b>C</td>
-                    <td className="whitespace-nowrap px-2 py-1.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${pr.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${pr.dot}`} />{q.priority || 'Normal'}</span></td>
+                    <td className="whitespace-nowrap px-2 py-1.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${pr.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${pr.dot}`} />{q.priority || 'Normal'}</span>{q.leadTemperature && <span className={`ml-1 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ring-1 ${TEMPERATURE_TONE[q.leadTemperature]}`}>{q.leadTemperature}</span>}</td>
                     <td className="whitespace-nowrap px-2 py-1.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${st.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />{q.status}</span></td>
                     <td className="whitespace-nowrap px-2 py-1.5">
                       <span className={`inline-flex items-center gap-1 text-xs font-semibold ${fu === 'overdue' ? 'text-rose-600' : fu === 'today' ? 'text-amber-600' : 'text-slate-500'}`}>
@@ -272,9 +316,12 @@ export default function Queries() {
                               <button onClick={(e) => { e.stopPropagation(); navigate(`/app/quotations/new?query=${encodeURIComponent(q.id)}`); setOpenMenuId(null); }} className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[13px] font-bold text-[#0e8a85] hover:bg-[#0e8a85]/5">
                                 <ArrowRight className="h-4 w-4" /> Convert to quotation
                               </button>
+                              {!['Lost', 'Confirmed'].includes(q.status) && <button onClick={(e) => { e.stopPropagation(); setLostId(q.id); setOpenMenuId(null); }} className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50">
+                                <XCircle className="h-4 w-4 text-slate-400" /> Mark as lost
+                              </button>}
                               <div className="mt-1 border-t border-slate-100 pt-1">
                                 <button onClick={(e) => { e.stopPropagation(); setDeleteId(q.id); setOpenMenuId(null); }} className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-rose-600 hover:bg-rose-50">
-                                  <X className="h-4 w-4" /> Close query
+                                  <X className="h-4 w-4" /> Delete query
                                 </button>
                               </div>
                             </div>,
@@ -301,14 +348,20 @@ export default function Queries() {
       <ConfirmDialog
         isOpen={!!deleteId}
         onClose={() => setDeleteId(null)}
-        onConfirm={async () => { try { await deleteQuery(deleteId); reload(); toast.success('Query closed'); } catch (error) { toast.error(error.message); } }}
-        title="Close Query"
-        message="Are you sure you want to close this query? This action cannot be undone."
-        confirmLabel="Close Query"
+        onConfirm={async () => { try { await deleteQuery(deleteId); reload(); toast.success('Query deleted'); } catch (error) { toast.error(error.message); } }}
+        title="Delete Query"
+        message="This permanently deletes the enquiry and its history. To keep it for reports, use Mark as lost instead."
+        confirmLabel="Delete Query"
       />
+
+      {lostId && <LostDialog reasons={meta.lostReasons} onClose={() => setLostId(null)} onSave={async (values) => {
+        try { await apiClient.post(`/queries/${encodeURIComponent(lostId)}/lead`, { status: 'Lost', ...values }); setLostId(null); reload(); toast.success('Marked as lost'); }
+        catch (error) { toast.error(error.message); }
+      }} />}
 
       {viewQuery && (
         <QueryDetailModal
+          onChanged={(saved) => { setViewQuery(saved); reload(); }}
           query={viewQuery}
           onClose={() => setViewQuery(null)}
           onEdit={() => { const id = viewQuery.id; setViewQuery(null); navigate(`/app/queries/${id}`); }}

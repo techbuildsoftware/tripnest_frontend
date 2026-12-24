@@ -10,7 +10,7 @@ import {
   Printer, RefreshCw, Search, ChevronDown, Calendar,
   FileText, FileSpreadsheet, Percent, Compass, Globe, SlidersHorizontal } from 'lucide-react';
 import { money, dateLabel, TravelDateRange, trendByDimension, useBusinessReport } from './businessReportData';
-import { downloadExcelTable } from '../../lib/exportTable';
+import { downloadExcelTable, downloadPdfTables } from '../../lib/exportTable';
 
 /* ─── Mock data ────────────────────────────────────────── */
 const trendData = [
@@ -183,13 +183,18 @@ export default function DestinationReport() {
   }, [summary.destinations, pieMetric, pieMetricTotals, colors]);
 
   const tableData = summary.destinations.map((item, index) => ({ ...item, sno: index + 1, dest: item.name }));
-  const exportExcel = () => {
-    if (!tableData.length) return;
-    downloadExcelTable({
+  const buildExport = () => ({
       filename: `destination-report-${new Date().toISOString().slice(0, 10)}`,
       head: ['S.No.', 'Destination', 'Total Bookings', 'Total Pax', 'Revenue (THB)', 'Cost (THB)', 'Profit (THB)', 'Margin %', 'Avg Booking Value', 'Latest Travel Date'],
       rows: tableData.map((row) => [row.sno, row.dest, Number(row.bookings || 0), Number(row.pax || 0), Number(row.revenue || 0), Number(row.cost || 0), Number(row.profit || 0), Number(row.margin || 0), Number(row.avgBooking || 0), row.lastBooking || '']),
     });
+  const exportExcel = () => {
+    if (!tableData.length) return;
+    downloadExcelTable(buildExport());
+  };
+  const exportPdf = () => {
+    const { filename, head, rows } = buildExport();
+    downloadPdfTables({ filename, title: 'Destination Report', sections: [{ head, rows }] });
   };
   const destBookings = summary.destinations.slice(0, 6).map(d => ({
     name: d.name,
@@ -592,7 +597,7 @@ export default function DestinationReport() {
             <button type="button" onClick={exportExcel} disabled={!tableData.length} className="flex items-center gap-1.5 px-3 py-1.5 border border-green-200 bg-green-50 hover:bg-green-100 text-green-700 rounded-lg text-[11px] font-medium disabled:opacity-50">
               <FileSpreadsheet size={11} /> Export Excel
             </button>
-            <button type="button" onClick={() => window.print()} title="Opens the print dialog — choose Save as PDF" className="flex items-center gap-1.5 px-3 py-1.5 border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-[11px] font-medium">
+            <button type="button" onClick={exportPdf} disabled={!tableData.length} className="flex items-center gap-1.5 px-3 py-1.5 border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-[11px] font-medium">
               <FileText size={11} /> Export PDF
             </button>
             <button type="button" onClick={() => window.print()} className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 rounded-lg text-[11px] font-medium">

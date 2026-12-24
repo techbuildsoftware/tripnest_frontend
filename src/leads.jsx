@@ -35,11 +35,22 @@ export const mailLink = (subject, text) => `mailto:${CONTACT.email}?subject=${en
 const leadText = (kind, f) =>
   `New ${kind} request – TripNest website\n\n` + Object.entries(f).map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\nPage: ${window.location.href}`;
 
+// Remember the advertising or social site a visitor arrived from, for lead source tracking.
+const arrivalSource = (() => {
+  try {
+    const tagged = new URLSearchParams(window.location.search).get("utm_source");
+    let referrer = "";
+    if (document.referrer && new URL(document.referrer).host !== window.location.host) referrer = new URL(document.referrer).hostname;
+    if (tagged || referrer) sessionStorage.setItem("tripnest_source", tagged || referrer);
+    return sessionStorage.getItem("tripnest_source") || "";
+  } catch { return ""; }
+})();
+
 export async function submitLead(kind, fields, apiOnly = {}) {
   const text = leadText(kind, fields);
   let via = "manual";
   try {
-    await publicApi("/public/leads", { method: "POST", body: { kind, ...fields, ...apiOnly, page: window.location.href } });
+    await publicApi("/public/leads", { method: "POST", body: { kind, ...fields, ...apiOnly, utmSource: arrivalSource, page: window.location.href } });
     via = "api";
   } catch { /* retain the WhatsApp/email fallback below */ }
   if (via !== "api" && ENDPOINT) {

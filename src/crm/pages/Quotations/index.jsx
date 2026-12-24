@@ -19,7 +19,7 @@ import { downloadExcelTable } from '../../lib/exportTable';
 import StatCards from '../../components/ui/StatCards';
 import toast from 'react-hot-toast';
 
-const STATUSES = ['All', 'Draft', 'Sent', 'Follow-up', 'Revised', 'Accepted', 'Confirmed', 'Cancelled'];
+const STATUSES = ['All', 'Draft', 'Sent', 'Follow-up', 'Revised', 'Accepted', 'Confirmed', 'Rejected', 'Expired', 'Cancelled'];
 
 const isRecordNew = (date) => isTodayDate(date);
 
@@ -83,6 +83,8 @@ export default function Quotations() {
     { label: 'Revised', count: statusCount('Revised'), icon: Edit3, gradient: 'from-amber-400 to-orange-500', shadow: 'shadow-orange-500/20', textColor: 'text-orange-500' },
     { label: 'Accepted', count: statusCount('Accepted'), icon: CheckSquare, gradient: 'from-teal-400 to-emerald-500', shadow: 'shadow-emerald-500/20', textColor: 'text-emerald-500' },
     { label: 'Confirmed', count: statusCount('Confirmed'), icon: CheckCircle2, gradient: 'from-emerald-500 to-green-600', shadow: 'shadow-green-500/20', textColor: 'text-green-500' },
+    { label: 'Rejected', count: statusCount('Rejected'), icon: XCircle },
+    { label: 'Expired', count: statusCount('Expired'), icon: Clock },
     { label: 'Cancelled', count: statusCount('Cancelled'), icon: XCircle, gradient: 'from-red-400 to-red-600', shadow: 'shadow-red-500/20', textColor: 'text-red-500' },
   ];
 
@@ -106,7 +108,7 @@ export default function Quotations() {
   const SortTh = ({ column, children, className = '' }) => (
     <RemoteSortHeader column={column} sortBy={sortBy} sortDir={sortDir} onSort={handleSort} className={className}>{children}</RemoteSortHeader>
   );
-  const TONE = { Draft: '#94a3b8', Sent: '#0ea5e9', 'Follow-up': '#8b5cf6', Revised: '#f59e0b', Accepted: '#14b8a6', Confirmed: '#10b981', Cancelled: '#f43f5e' };
+  const TONE = { Draft: '#94a3b8', Sent: '#0ea5e9', 'Follow-up': '#8b5cf6', Revised: '#f59e0b', Accepted: '#14b8a6', Confirmed: '#10b981', Rejected: '#e11d48', Expired: '#64748b', Cancelled: '#f43f5e' };
 
   return (
     <div className="space-y-3 p-3 sm:p-5">

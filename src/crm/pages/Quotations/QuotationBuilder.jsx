@@ -18,6 +18,8 @@ import ItineraryBuilder from './ItineraryBuilder';
 // component isolated so it can be restored later by uncommenting this import
 // and the guarded panel below.
 // import ItineraryAiAssistant from './ItineraryAiAssistant';
+import QuotationDesk from './QuotationDesk';
+import { finalisePricing } from '../../lib/quotationPricing';
 import PricingPanel from './PricingPanel';
 import QuotationPreview from './QuotationPreview';
 import { formatDate, formatDateTime, todayIsoInTimeZone } from '../../lib/date';
@@ -188,6 +190,7 @@ const validUntilFromQuotationDate = (quotationDate, validDays) => {
 };
 
 export default function QuotationBuilder() {
+  const [deskOpen, setDeskOpen] = useState(false);
   const navigate = useNavigate();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -619,9 +622,7 @@ export default function QuotationBuilder() {
       : markupType === 'per_person'
         ? roundMoney(markupValue * billableTravellers)
         : 0;
-    const totalSelling = serviceSelling + globalMarkupAmount;
-    const markup = totalSelling - totalCost;
-    const margin = totalSelling > 0 ? (markup / totalSelling * 100) : 0;
+    const { subtotal, discountAmount, taxAmount, totalSelling, markup, margin } = finalisePricing(quotation, serviceSelling + globalMarkupAmount, totalCost);
     const adults = quotation.adults || 1;
     const sellingPP = totalSelling / adults;
 
@@ -636,11 +637,11 @@ export default function QuotationBuilder() {
       otherCost, otherSelling,
       globalMarkupCost: 0,
       globalMarkupAmount,
-      totalCost, totalSelling, markup,
-      margin: parseFloat(margin.toFixed(2)),
+      totalCost, subtotal, discountAmount, taxAmount, totalSelling, markup,
+      margin,
       sellingPP: Math.round(sellingPP),
     };
-  }, [quotation.days, quotation.adults, quotation.pricing]);
+  }, [quotation.days, quotation.adults, quotation.children, quotation.pricing, quotation.discountType, quotation.discountValue, quotation.taxPercent]);
 
   const handleSave = useCallback(async (notify = true, expectedEditVersion = latestEditVersionRef.current) => {
     if (historyPreview) {
@@ -887,7 +888,7 @@ export default function QuotationBuilder() {
       dirtyRef.current = false;
       setIsDirty(false);
       setAutoSaveState('saved');
-      toast.success(accepted.booking ? `Revision V${accepted.quotation.version} accepted and booking updated.` : 'Quotation accepted.');
+      toast.success(accepted.booking ? `V${accepted.quotation.version} accepted. Booking ${accepted.booking.id} is up to date.` : 'Quotation accepted.');
     } catch (error) {
       toast.error(error.message);
     }
@@ -951,7 +952,7 @@ export default function QuotationBuilder() {
 
   const statusColors = {
     Draft: 'badge-gray', Sent: 'badge-blue', 'Follow-up': 'badge-yellow',
-    Revised: 'badge-purple', Accepted: 'badge-green', Confirmed: 'badge-green', Cancelled: 'badge-red'
+    Revised: 'badge-purple', Rejected: 'badge-red', Expired: 'badge-gray', Accepted: 'badge-green', Confirmed: 'badge-green', Cancelled: 'badge-red'
   };
   const linkedBooking = quotation.bookingId ? { id: quotation.bookingId } : null;
   const b2cMode = quotation.clientType === 'B2C' || sourceQuery?.clientType === 'B2C';
@@ -1094,6 +1095,11 @@ export default function QuotationBuilder() {
           {quotation.versions?.length > 0 && <button type="button" onClick={() => setShowVersions(true)} title="Preview or restore a previous quotation version" className="flex items-center gap-1 px-2 py-1 bg-amber-50 border border-amber-300 rounded text-[10px] font-bold text-amber-800 hover:bg-amber-100 shadow-sm transition-all">
             <RotateCcw className="w-3 h-3" /> <span className="hidden sm:inline">Restore</span>
           </button>}
+
+          <button type="button" onClick={async () => { const saved = isDirty || !quotation.id || autoSavePromiseRef.current ? await flushQuotationAutosave() : quotation; if (saved?.id) setDeskOpen(true); else toast.error('Save the quotation first.'); }} title="Branded PDF, customer link, terms and history" className="flex items-center gap-1 px-2 py-1 bg-[#0e8a85] rounded text-[10px] font-bold text-white hover:bg-[#0b7773] shadow-sm">
+            <Sparkles className="w-3 h-3" /> Customer quote
+          </button>
+          {deskOpen && <QuotationDesk quotationId={quotation.id} onClose={() => setDeskOpen(false)} onChanged={async () => { const fresh = await fetchRecord('quotations', quotation.id); if (fresh) { setQuotation(fresh); dirtyRef.current = false; setIsDirty(false); setAutoSaveState('saved'); } }} />}
 
           <button onClick={() => setSendPickerOpen(true)} className="flex items-center gap-1 px-2 py-1 bg-white border border-slate-200 rounded text-[10px] font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-50 hover:border-slate-300 shadow-sm transition-all">
             <Send className="w-3 h-3 text-slate-400" /> Send

@@ -14,6 +14,9 @@ import useOperationsMaster from '../../hooks/useOperationsMaster';
 import { apiClient } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import Modal from '../../components/ui/Drawer';
+import LeadPanel from './LeadPanel';
+import DuplicateWarning from './DuplicateWarning';
+import useLeadMeta from '../../hooks/useLeadMeta';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import RichTextEditor from '../../components/ui/RichTextEditor';
 
@@ -253,7 +256,7 @@ export default function QueryForm() {
 
   const marketMasters      = useSalesMaster('markets');
   const queryTypes         = useSalesMaster('query-types');
-  const leadSourceMasters  = useSalesMaster('lead-sources');
+  const [leadMeta] = useLeadMeta();
   const destinationMasters = useOperationsMaster('destinations');
   const markupCategories   = useSalesMaster('markup-categories');
 
@@ -810,7 +813,9 @@ export default function QueryForm() {
           
           {/* LEFT COLUMN */}
           <div className="flex flex-col gap-3">
-            
+            {form.clientType !== 'Agent' && <DuplicateWarning phone={form.mobileNumber} email={form.contactEmail} excludeId={id} />}
+            {existing && <LeadPanel query={existing} onChanged={(saved) => setForm((current) => ({ ...current, ...Object.fromEntries(['status', 'followUpDate', 'leadSource', 'assignedTo', 'leadTemperature', 'lostReason', 'lostRemarks'].map((key) => [key, saved[key]])) }))} />}
+
             {/* Block 1: Client / Agent Information */}
             <div className="order-1 qf-card bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-3.5 xl:col-start-1 xl:row-start-1">
               <SectionHeader icon={Users} title="1. Client / Agent Information" />
@@ -1259,7 +1264,7 @@ export default function QueryForm() {
                     className={`form-select text-xs py-2 rounded-lg ${errors.leadSource ? 'border-red-400' : ''}`}
                   >
                     <option value="">Select</option>
-                    {leadSourceMasters.map(x => <option key={x.id} value={x.name}>{x.name}</option>)}
+                    {[...new Set([...leadMeta.sources, form.leadSource].filter(Boolean))].map(name => <option key={name} value={name}>{name}</option>)}
                   </select>
                 </div>
                 <div className="col-span-2">

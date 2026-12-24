@@ -1,4 +1,5 @@
 import StatTile from '../../components/ui/StatTile';
+import ExportButtons from '../../components/ui/ExportButtons';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -132,6 +133,10 @@ export default function ProfitLossReport() {
             <p className="text-[11px] text-slate-500 leading-tight">View revenue, cost, profit and margins for your business.</p>
           </div>
         </div>
+      </div>
+
+      <div className="flex justify-end">
+        <ExportButtons filename="profit-report" title="Profit Report" sections={() => [['By service', summary.serviceRows], ['By destination', summary.destinations], ['By agent', summary.agents], ['By period', summary.trends]].map(([title, list]) => ({ title, head: ['Name', 'Profit (THB)'], rows: (list || []).map((row) => [row.name || row.date || '', Number(row.profit || 0)]) }))} />
       </div>
 
       <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} className={`lg:hidden flex w-full items-center justify-center gap-1.5 h-9 rounded-xl border text-xs font-bold shadow-sm ${filtersOpen ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-700'}`}><SlidersHorizontal size={14} /> {filtersOpen ? 'Hide filters' : 'Filters'}</button>

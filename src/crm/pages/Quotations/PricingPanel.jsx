@@ -35,8 +35,9 @@ export default function PricingPanel({ pricing, quotation, viewMode }) {
 
   const totalCost = Number(pricing.totalCost || 0);
   const totalSelling = Number(pricing.totalSelling || 0);
-  const profit = totalSelling - totalCost;
-  const margin = totalSelling > 0 ? ((profit / totalSelling) * 100).toFixed(2) : 0;
+  const profit = totalSelling - Number(pricing.taxAmount || 0) - totalCost;
+  const net = totalSelling - Number(pricing.taxAmount || 0);
+  const margin = net > 0 ? ((profit / net) * 100).toFixed(2) : 0;
   const marginNum = Number(margin);
 
   const adults = Number(quotation?.adults || 1) || 1;
@@ -51,7 +52,9 @@ export default function PricingPanel({ pricing, quotation, viewMode }) {
     { label: 'Guides', cost: pricing.guideCost, sell: pricing.guideSelling },
     { label: 'Other', cost: pricing.otherCost, sell: pricing.otherSelling },
     ...(pricing.globalMarkupAmount ? [{ label: 'Quotation markup', cost: 0, sell: pricing.globalMarkupAmount }] : []),
-  ].filter((r) => Number(r.sell || 0) > 0 || Number(r.cost || 0) > 0);
+    ...(pricing.discountAmount ? [{ label: 'Discount', cost: 0, sell: -pricing.discountAmount }] : []),
+    ...(pricing.taxAmount ? [{ label: 'Tax', cost: 0, sell: pricing.taxAmount }] : []),
+  ].filter((r) => Number(r.sell || 0) !== 0 || Number(r.cost || 0) > 0);
 
   const healthConfig =
     marginNum >= 15

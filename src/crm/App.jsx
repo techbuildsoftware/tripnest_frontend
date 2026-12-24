@@ -63,6 +63,8 @@ import TermsConditionsMaster from './pages/Masters/TermsConditionsMaster';
 import SettingsPage from './pages/Settings';
 import ClientPaymentPortal from './pages/Public/ClientPaymentPortal';
 import AgentQuotationShare from './pages/Public/AgentQuotationShare';
+import CustomerQuote from './pages/Public/CustomerQuote';
+import LeadPerformanceReport from './pages/Reports/LeadPerformanceReport';
 import WebsiteContent from './pages/WebsiteContent';
 import CustomerMaster from './pages/CustomerMaster';
 
@@ -129,6 +131,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/app/dashboard" replace />} />
           <Route path="/contact" element={<ExternalRedirect to="/contact" />} />
           <Route path="/login" element={<ExternalRedirect to="/login" />} />
+          <Route path="/quote/:token" element={<CustomerQuote />} />
           <Route path="/payment/:token" element={<ClientPaymentPortal />} />
           <Route path="/agent-quotation/:token" element={<AgentQuotationShare />} />
           <Route path="/q/:token" element={<AgentQuotationShare />} />
@@ -176,6 +179,7 @@ export default function App() {
             <Route path="reports/supplier" element={<SupplierReport />} />
             <Route path="reports/profit" element={<ProfitReport />} />
             <Route path="reports/collection" element={<CollectionReport />} />
+            <Route path="reports/leads" element={<LeadPerformanceReport />} />
             <Route path="reports/guests" element={<GuestReport />} />
 
             {/* Documents */}
