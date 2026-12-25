@@ -8,6 +8,7 @@ import FooterImg from '../../assets/Footer.png';
 import { formatDate } from '../../lib/date';
 import { hotelRoomAllocationText } from '../../lib/roomAllocation';
 import { composeVoucherTermsHtml } from '../../lib/voucherTerms';
+import { cityImage } from '../Quotations/PDFDesigner/components/designKit';
 import { sortVoucherRows, voucherVehicleLabel } from '../../lib/voucherPresentation';
 import { MapPin, Users, Mail, Phone, Calendar, Hotel, Bus, Map, Utensils, Info, Globe, Plane, CheckCircle, FileText, Clock, Car } from 'lucide-react';
 
@@ -158,7 +159,7 @@ const STYLE = `
   .civ-table-img { width: 25mm; height: 15mm; object-fit: cover; border-radius: 3px; border: 1px solid #ccc; }
 
   /* FOOTERS */
-  .civ-footer-1 { margin-top: 5mm; padding: 4px 6mm; background: #fff; border-top: 2px solid #0b5fa5; display: flex; justify-content: space-between; align-items: center; font-size: 7.5px; font-weight: 700; color: #0b5fa5; }
+  .civ-footer-1 { margin-top: 1mm; padding: 4px 6mm; background: #fff; border-top: 2px solid #0b5fa5; display: flex; justify-content: space-between; align-items: center; font-size: 7.5px; font-weight: 700; color: #0b5fa5; }
   .civ-footer-item { display: flex; align-items: center; gap: 4px; }
   .civ-footer-item svg { width: 10px; height: 10px; color: #d32f2f; }
   
@@ -177,7 +178,7 @@ const STYLE = `
   .civ-timeline-badge { display: flex; align-items: center; gap: 8px; background: #fff3e0; padding: 4px 12px; border-radius: 12px; font-size: 8px; font-weight: 800; color: #0b5fa5; border: 1px solid #ffe0b2; }
   
   .civ-timeline-line { position: absolute; left: 14.5mm; top: 18mm; bottom: 5mm; width: 2px; background-image: linear-gradient(to bottom, #90caf9 50%, rgba(255,255,255,0) 0%); background-position: left; background-size: 2px 8px; background-repeat: repeat-y; transform: translateX(-50%); z-index: 1; }
-  .civ-timeline-item { display: flex; gap: 10px; margin-bottom: 6mm; position: relative; page-break-inside: auto; break-inside: auto; z-index: 2; align-items: stretch; }
+  .civ-timeline-item { display: flex; gap: 10px; margin-bottom: 2mm; position: relative; page-break-inside: auto; break-inside: auto; z-index: 2; align-items: stretch; }
   .civ-day-circle { width: 14mm; height: 14mm; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 7px; line-height: 1.1; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.15); border: 2px solid #fff; z-index: 3; align-self: center; }
   .civ-c-0 { background: linear-gradient(135deg, #f57c00, #ffb74d); }
   .civ-c-1 { background: linear-gradient(135deg, #1976d2, #64b5f6); }
@@ -231,7 +232,7 @@ const STYLE = `
   .civ-notes-box .civ-rich-text p, .civ-notes-box .civ-rich-text h1, .civ-notes-box .civ-rich-text h2, .civ-notes-box .civ-rich-text h3 { break-inside: avoid; }
   .civ-notes-box .civ-rich-text ul, .civ-notes-box .civ-rich-text ol { margin: 0 0 2px 10px; padding: 0; }
   .civ-notes-box .civ-rich-text li { margin-bottom: 2px; break-inside: avoid; }
-  .civ-footer-2 { background: #fff; text-align: center; color: #d32f2f; font-weight: 900; font-size: 9px; padding: 4mm 0; border-top: 1.5px dashed #ccc; letter-spacing: 1px; }
+  .civ-footer-2 { background: #fff; text-align: center; color: #d32f2f; font-weight: 900; font-size: 9px; padding: 1.5mm 0; border-top: 1.5px dashed #ccc; letter-spacing: 1px; }
 
   @media print {
     .civ-root { width: 210mm !important; }
@@ -266,7 +267,7 @@ export default function ConfirmationItineraryVoucher({ settings, booking: rawBoo
   const infantPax = Number(booking.infants) || guests.filter((item) => item.type === 'Infant').length || 0;
   const totalPax = adultPax + childPax + infantPax;
   const destinationLabel = booking.destination || (booking.destinations || []).join(' | ') || 'THAILAND';
-  const destinationFooterImage = destinationImageFor(destinationMasters, booking, days, hotels) || FooterImg;
+  const destinationFooterImage = destinationImageFor(destinationMasters, booking, days, hotels) || (/pattaya/i.test(destinationLabel) ? FooterImg : cityImage(destinationNames(destinationLabel).pop()));
   const durationText = booking.arrivalDate && booking.departureDate ? `${nights(booking.arrivalDate, booking.departureDate) + 1} DAYS & ${nights(booking.arrivalDate, booking.departureDate)} NIGHTS` : 'TRAVEL ITINERARY';
   const voucherTermsHtml = composeVoucherTermsHtml(voucher);
 
@@ -625,7 +626,9 @@ export default function ConfirmationItineraryVoucher({ settings, booking: rawBoo
              const hero = items.find((item) => item?.type === 'Sightseeing' && attachment(item.image || item.imageUrl || item.images))
                || items.find((item) => attachment(item.image || item.imageUrl || item.images))
                || {};
-            const dayImg = attachment(hero.image || hero.imageUrl || hero.images) || 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&q=80&w=400';
+            const heroImg = attachment(hero.image || hero.imageUrl || hero.images);
+            // The office photo is only a stand-in for a missing picture: show the place instead.
+            const dayImg = (/tour_partner/.test(heroImg) ? cityImage(`${day.title || ''} ${day.destination || booking.destination || ''}`) : heroImg) || 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&q=80&w=400';
             
             return (
               <div className="civ-timeline-item" key={day.id || day.date || index} data-pdf-keep-together={items.length <= 1 ? 'true' : undefined}>
@@ -639,7 +642,7 @@ export default function ConfirmationItineraryVoucher({ settings, booking: rawBoo
                   
                    <div className="civ-day-service-list">
                      <div className="civ-day-title">{day.title || (index === 0 ? `${booking.destination || 'Thailand'} Arrival` : 'Daily itinerary')}</div>
-                     {day.description && <div className="civ-day-service-remarks">{day.description}</div>}
+                     {day.description && day.description !== day.title && <div className="civ-day-service-remarks">{day.description}</div>}
                      {items.length ? items.map((item, serviceIndex) => {
                        const remarks = item.remarks || item.notes || item.plannerNote || '';
                        const descriptionHtml = item.masterDescription || item.description || item.details || remarks || (serviceIndex === 0 ? day.description : '') || `Scheduled travel service for Day ${day.day || index + 1}.`;
@@ -687,7 +690,7 @@ export default function ConfirmationItineraryVoucher({ settings, booking: rawBoo
               *** WISH YOU ALL THE BEST &amp; HAPPY JOURNEY ***
             </div>
             
-            <img src={destinationFooterImage} alt="Destination" style={{ width: '100%', display: 'block', borderTop: '2px solid #0b5fa5' }} />
+            <img src={destinationFooterImage} alt="Destination" style={{ width: '100%', height: '16mm', objectFit: 'cover', display: 'block', borderTop: '2px solid #0b5fa5' }} />
           </div>
         )}
       </section>

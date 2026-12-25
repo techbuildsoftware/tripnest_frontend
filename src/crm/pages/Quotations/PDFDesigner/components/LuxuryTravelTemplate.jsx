@@ -2,12 +2,13 @@
  * LUXURY TRAVEL QUOTATION TEMPLATE
  * Navy #102A43 · Teal #168F89 · Gold #D5AA3A
  */
+import { ClosingDetails, ServiceHighlights } from './designKit';
 import React from 'react';
 import { formatDate } from '../../../../lib/date';
 import { resolveCoverImage } from '../data/pdfConfig';
 import { quotationPassengerPrices, quotationPricePerPerson, quotationTotals } from '../data/quotationPdf';
 import Logo from '../../../../assets/logo-color.png';
-import { ResponsiveCardRows, ServiceDescription, pdfCardContentPadding, pdfCardImageHeight, pdfCoverImageHeight } from './PDFPrimitives';
+import { ResponsiveCardRows, pdfCardContentPadding, pdfCardImageHeight, pdfCoverImageHeight } from './PDFPrimitives';
 
 const printableAssetUrl = (source) => typeof window === 'undefined' || /^https?:/i.test(source)
   ? source
@@ -19,30 +20,30 @@ function DocumentBrandMark({ quotation, size = 30 }) {
 }
 
 const LT = {
-  navy:      '#102A43',
-  darkNavy:  '#0B253B',
-  teal:      '#168F89',
-  lightTeal: '#E8F6F4',
-  gold:      '#D5AA3A',
-  lightGold: '#F7EED8',
-  darkText:  '#17324D',
-  secondary: '#6B7785',
-  border:    '#E2E8EC',
+  navy:      '#14284b',
+  darkNavy:  '#14284b',
+  teal:      '#14284b',
+  lightTeal: '#EEF1F6',
+  gold:      '#14284b',
+  lightGold: '#FFFFFF',
+  darkText:  '#14284b',
+  secondary: '#5B6880',
+  border:    '#DFE5EE',
   bg:        '#FFFFFF',
-  softBg:    '#F7FAFA',
+  softBg:    '#FFFFFF',
 };
 
 const BADGE_STYLES = {
-  Transfer:    { bg: '#E8F6F4', text: '#168F89' },
-  Hotel:       { bg: '#EFF6FF', text: '#1D4ED8' },
-  Activity:    { bg: '#F3E8FF', text: '#7C3AED' },
-  Sightseeing: { bg: '#F3E8FF', text: '#7C3AED' },
-  Leisure:     { bg: '#E8F6F4', text: '#168F89' },
-  'City Tour': { bg: '#E8F6F4', text: '#168F89' },
-  Departure:   { bg: '#F0FDF4', text: '#15803D' },
-  Arrival:     { bg: '#eff6ff', text: '#D97706' },
-  Meal:        { bg: '#eff6ff', text: '#D97706' },
-  Restaurant:  { bg: '#eff6ff', text: '#D97706' },
+  Transfer:    { bg: '#EEF1F6', text: '#14284b' },
+  Hotel:       { bg: '#EEF1F6', text: '#14284b' },
+  Activity:    { bg: '#EEF1F6', text: '#14284b' },
+  Sightseeing: { bg: '#EEF1F6', text: '#14284b' },
+  Leisure:     { bg: '#EEF1F6', text: '#14284b' },
+  'City Tour': { bg: '#EEF1F6', text: '#14284b' },
+  Departure:   { bg: '#EEF1F6', text: '#14284b' },
+  Arrival:     { bg: '#EEF1F6', text: '#14284b' },
+  Meal:        { bg: '#EEF1F6', text: '#14284b' },
+  Restaurant:  { bg: '#EEF1F6', text: '#14284b' },
 };
 
 const FALLBACK = {
@@ -58,9 +59,9 @@ const FALLBACK = {
 function fmt(val, sym) { return `${sym || '\u0E3F'}${Number(val || 0).toLocaleString()}`; }
 
 function ServiceBadge({ type }) {
-  const style = BADGE_STYLES[type] || { bg: '#F1F5F9', text: '#64748B' };
+  const style = BADGE_STYLES[type] || { bg: '#EEF1F6', text: '#14284b' };
   return (
-    <span style={{ display: 'inline-block', padding: '2px 7px', borderRadius: 20, fontSize: 6, fontWeight: 800, background: style.bg, color: style.text, textTransform: 'uppercase', letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>
+    <span style={{ display: 'inline-block', padding: '2px 7px', borderRadius: 20, fontSize: 7, fontWeight: 800, background: style.bg, color: style.text, textTransform: 'uppercase', letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>
       {type}
     </span>
   );
@@ -75,14 +76,13 @@ function ServiceRow({ service, sym, C, showPrice = true }) {
     <div data-pdf-itinerary-service="true" style={{ display: 'flex', gap: 8, padding: '7px 10px', borderRadius: 8, background: LT.softBg, marginBottom: 5, border: `1px solid ${LT.border}` }}>
       <div style={{ paddingTop: 1, flexShrink: 0 }}><ServiceBadge type={service.type} /></div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 800, fontSize: 8.5, color: C?.navy || LT.darkText, marginBottom: 2 }}>{service.label || service.name || service.type}</div>
-        {service.detail && <div style={{ fontSize: 7, color: LT.secondary, lineHeight: 1.4 }}>{service.detail}</div>}
-        <ServiceDescription service={service} color={LT.secondary} fontSize={7} showPrice={showPrice} />
+        <div style={{ fontWeight: 900, fontSize: 10, color: C?.navy || LT.darkText, marginBottom: 2 }}>{service.label || service.name || service.type}</div>
+        <ServiceHighlights service={service} color={LT.secondary} size={7.8} showPrice={showPrice} />
       </div>
       {showPrice && sell > 0 && (
         <div style={{ flexShrink: 0, textAlign: 'right' }}>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 6, color: LT.secondary, textTransform: 'uppercase', fontWeight: 700 }}>Price</div>
+            <div style={{ fontSize: 7, color: LT.secondary, textTransform: 'uppercase', fontWeight: 700 }}>Price</div>
             <div style={{ fontSize: 8, fontWeight: 800, color: teal }}>{fmt(sell, sym)}</div>
           </div>
         </div>
@@ -97,9 +97,9 @@ function OpenDayContent({ day, C }) {
   return (
     <div style={{ display: 'flex', gap: 8 }}>
       <div style={{ flex: 1, border: `1.5px dashed ${LT.border}`, borderRadius: 8, padding: '8px 10px', background: '#FAFBFC' }}>
-        <div style={{ fontSize: 7.5, color: LT.secondary, lineHeight: 1.6 }}>{day.description || 'Free day at leisure.'}</div>
+        <div style={{ fontSize: 8, color: LT.secondary, lineHeight: 1.6 }}>{day.description || 'Free day at leisure.'}</div>
         <div style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 5, background: lightBg, padding: '3px 8px', borderRadius: 6 }}>
-          <span style={{ fontSize: 6.5, fontWeight: 800, color: accent }}>Hotel Included</span>
+          <span style={{ fontSize: 7, fontWeight: 800, color: accent }}>Hotel Included</span>
         </div>
       </div>
       <div style={{ width: 80, borderRadius: 8, overflow: 'hidden', flexShrink: 0 }}>
@@ -120,10 +120,10 @@ function DayCard({ day, sym, showPrice = true }) {
     <div data-pdf-itinerary-day="true" style={{ display: 'flex', border: `1px solid ${LT.border}`, borderRadius: 12, overflow: 'hidden', marginBottom: 10, background: '#fff', boxShadow: '0 2px 8px rgba(16,42,67,0.06)', pageBreakInside: 'auto', breakInside: 'auto' }}>
       {/* Left panel */}
       <div style={{ width: 64, background: LT.softBg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '10px 4px', flexShrink: 0, borderRight: `1px solid ${LT.border}` }}>
-        <div style={{ fontSize: 7, fontWeight: 800, color: LT.teal, textTransform: 'uppercase', letterSpacing: '0.06em' }}>DAY</div>
+        <div style={{ fontSize: 7.5, fontWeight: 800, color: LT.teal, textTransform: 'uppercase', letterSpacing: '0.06em' }}>DAY</div>
         <div style={{ fontSize: 20, fontWeight: 900, color: LT.navy, lineHeight: 1 }}>{String(day.day || 1).padStart(2, '0')}</div>
         <div style={{ fontSize: 8, fontWeight: 700, color: LT.secondary, marginTop: 2 }}>{formatDate(day.date, '')}</div>
-        <div style={{ fontSize: 6.5, fontWeight: 700, color: LT.teal, textTransform: 'uppercase', textAlign: 'center', marginTop: 4, letterSpacing: '0.04em', lineHeight: 1.3 }}>
+        <div style={{ fontSize: 7, fontWeight: 700, color: LT.teal, textTransform: 'uppercase', textAlign: 'center', marginTop: 4, letterSpacing: '0.04em', lineHeight: 1.3 }}>
           {dest}
         </div>
       </div>
@@ -132,7 +132,7 @@ function DayCard({ day, sym, showPrice = true }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <div style={{ fontWeight: 900, fontSize: 10, color: LT.navy, flex: 1, minWidth: 0, paddingRight: 8 }}>{day.title || `Day ${day.day}`}</div>
           {inclCount > 0 && (
-            <span style={{ background: LT.lightTeal, color: LT.teal, fontSize: 6, fontWeight: 800, padding: '2px 7px', borderRadius: 20, whiteSpace: 'nowrap', textTransform: 'uppercase' }}>
+            <span style={{ background: LT.lightTeal, color: LT.teal, fontSize: 7, fontWeight: 800, padding: '2px 7px', borderRadius: 20, whiteSpace: 'nowrap', textTransform: 'uppercase' }}>
               {inclCount} {inclCount === 1 ? 'INCLUSION' : 'INCLUSIONS'}
             </span>
           )}
@@ -155,11 +155,11 @@ function CityTransferBanner({ from, to, description, date }) {
     <div data-pdf-keep-together="true" style={{ borderRadius: 10, background: LT.navy, padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, pageBreakInside: 'avoid', breakInside: 'avoid' }}>
       <div style={{ fontSize: 13, fontWeight: 900, color: 'white' }}>{from} <span style={{ color: LT.gold }}>\u2192</span> {to}</div>
       <div style={{ textAlign: 'center', flex: 1, padding: '0 12px' }}>
-        <div style={{ fontSize: 7.5, color: 'rgba(255,255,255,0.8)' }}>{description}</div>
+        <div style={{ fontSize: 8, color: 'rgba(255,255,255,.9)' }}>{description}</div>
       </div>
       {date && (
         <div style={{ border: `1px solid ${LT.gold}`, borderRadius: 6, padding: '3px 10px', flexShrink: 0 }}>
-          <div style={{ fontSize: 7, fontWeight: 800, color: LT.gold }}>{formatDate(date, '')}</div>
+          <div style={{ fontSize: 7.5, fontWeight: 800, color: LT.gold }}>{formatDate(date, '')}</div>
         </div>
       )}
     </div>
@@ -173,12 +173,12 @@ function QuotationHeader({ quotation }) {
         <img src={printableAssetUrl(Logo)} alt="Logo" style={{ height: 36, objectFit: 'contain' }} />
         <div>
           <div style={{ fontSize: 12, fontWeight: 900, color: LT.navy }}>{quotation.companyDetails?.name?.replace(' Co., Ltd.', '') || 'BUILDSOFTWARE'}</div>
-          <div style={{ fontSize: 6.5, color: LT.teal, textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700 }}>Luxury Travel Quotation</div>
+          <div style={{ fontSize: 7, color: LT.teal, textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700 }}>Luxury Travel Quotation</div>
         </div>
       </div>
       <div style={{ textAlign: 'right', padding: '5px 10px', border: `1px solid ${LT.lightGold}`, borderRadius: 8, background: LT.lightGold }}>
         <div style={{ fontSize: 11, fontWeight: 900, color: LT.navy }}>{quotation.quotationNo || 'QT-2026-000'}</div>
-        <div style={{ fontSize: 6.5, color: LT.secondary, marginTop: 1 }}>VALID UNTIL: {formatDate(quotation.validUntil, '\u2013')}</div>
+        <div style={{ fontSize: 7, color: LT.secondary, marginTop: 1 }}>VALID UNTIL: {formatDate(quotation.validUntil, '\u2013')}</div>
       </div>
     </div>
   );
@@ -193,7 +193,7 @@ function QuotationHeaderCompact({ quotation }) {
       </div>
       <div style={{ textAlign: 'right' }}>
         <div style={{ fontSize: 9, fontWeight: 800, color: LT.navy }}>{quotation.quotationNo || 'QT-2026-000'}</div>
-        <div style={{ fontSize: 6.5, color: LT.secondary }}>{quotation.destination || ''} | {formatDate(quotation.travelStartDate, '')} \u2013 {formatDate(quotation.travelEndDate, '')}</div>
+        <div style={{ fontSize: 7, color: LT.secondary }}>{quotation.destination || ''} | {formatDate(quotation.travelStartDate, '')} \u2013 {formatDate(quotation.travelEndDate, '')}</div>
       </div>
     </div>
   );
@@ -208,23 +208,24 @@ function QuotationFooter({ quotation, pageNum, totalPages, C }) {
 // ─── Theme resolver ────────────────────────────────────────────────────────────
 // Maps config.theme + config.accentColor into a usable palette C
 const THEME_MAP = {
-  'corporate-blue': { navy: '#102A43', accent: '#0B5EA8', gold: '#D5AA3A', lightAccent: '#EFF6FF', darkCard: '#0B5EA8' },
+  'corporate-blue': { navy: '#14284b', accent: '#14284b', gold: '#14284b', lightAccent: '#FFFFFF', darkCard: '#14284b' },
   'luxury-gold':    { navy: '#1a1a2e', accent: '#B8860B', gold: '#D4A017', lightAccent: '#F7EED8', darkCard: '#1a1a2e' },
   'tropical':       { navy: '#065F46', accent: '#059669', gold: '#F59E0B', lightAccent: '#ECFDF5', darkCard: '#059669' },
   'modern-dark':    { navy: '#1E293B', accent: '#6366F1', gold: '#EC4899', lightAccent: '#EDE9FE', darkCard: '#1E293B' },
   'minimal':        { navy: '#374151', accent: '#374151', gold: '#6B7280', lightAccent: '#F9FAFB', darkCard: '#374151' },
   'sunset-orange':  { navy: '#7C2D12', accent: '#0e8a85', gold: '#F59E0B', lightAccent: '#eff6ff', darkCard: '#0e8a85' },
   'nature-green':   { navy: '#14532D', accent: '#15803D', gold: '#854D0E', lightAccent: '#F0FDF4', darkCard: '#15803D' },
-  'custom':         { navy: '#102A43', accent: '#0B5EA8', gold: '#D5AA3A', lightAccent: '#EFF6FF', darkCard: '#0B5EA8' },
+  'custom': { navy: '#14284b', accent: '#14284b', gold: '#14284b', lightAccent: '#FFFFFF', darkCard: '#14284b' },
 };
 
 function resolveColors(config) {
   const base = THEME_MAP[config?.theme] || THEME_MAP['corporate-blue'];
-  const accent = config?.accentColor || base.accent;
+  // The stock accent is replaced by the design's own ink; a colour the user picked is kept.
+  const accent = config?.accentColor && config.accentColor.toUpperCase() !== '#0B5EA8' ? config.accentColor : base.accent;
   return {
     navy:        base.navy,
     accent,
-    gold:        base.gold,
+    gold:        base.navy,
     lightAccent: base.lightAccent,
     darkCard:    accent,
     teal:        LT.teal,
@@ -321,63 +322,42 @@ export function LuxuryTravelQuotationTemplate({ quotation, config }) {
             <DocumentBrandMark quotation={quotation} />
             <div>
               <div style={{ fontSize: 12, fontWeight: 900, color: C.navy }}>{documentBrandName(quotation)}</div>
-              <div style={{ fontSize: 6.5, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700 }}>Luxury Travel Quotation</div>
+              <div style={{ fontSize: 7, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700 }}>Luxury Travel Quotation</div>
             </div>
           </div>
           <div style={{ textAlign: 'right', padding: '5px 10px', border: `1px solid ${C.lightAccent}`, borderRadius: 8, background: C.lightAccent }}>
             <div style={{ fontSize: 11, fontWeight: 900, color: C.navy }}>{quotation.quotationNo || 'QT-2026-000'}</div>
-            <div style={{ fontSize: 6.5, color: LT.secondary, marginTop: 1 }}>VALID UNTIL: {formatDate(quotation.validUntil, '–')}</div>
+            <div style={{ fontSize: 7, color: LT.secondary, marginTop: 1 }}>VALID UNTIL: {formatDate(quotation.validUntil, '–')}</div>
           </div>
         </div>
 
         {/* Hero */}
-        <div style={{ borderRadius: 14, overflow: 'hidden', height: pdfCoverImageHeight(config, 195, { min: 130, max: 260 }), position: 'relative', marginBottom: 10, flexShrink: 0, ...(heroStyle || {}) }}>
+        <div data-pdf-cover style={{ borderRadius: 14, overflow: 'hidden', height: pdfCoverImageHeight(config, 195, { min: 130, max: 260 }), position: 'relative', marginBottom: 10, flexShrink: 0, ...(heroStyle || {}) }}>
           {!heroStyle && (
             <img src={coverImgUrl} alt="Destination"
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
               onError={e => { e.target.style.background = C.navy; e.target.style.display = 'none'; }} />
           )}
-          {/* Gradient overlay always on top */}
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(10,22,40,0.08) 30%, rgba(10,22,40,0.75) 100%)' }} />
-          {/* Badge */}
-          <div style={{ position: 'absolute', top: 10, left: 12 }}>
-            <span style={{ border: '1px solid rgba(255,255,255,0.6)', borderRadius: 20, padding: '3px 10px', fontSize: 6.5, fontWeight: 700, color: 'white', textTransform: 'uppercase', letterSpacing: '0.1em', background: 'rgba(255,255,255,0.12)' }}>
-              Tailored Experience Proposal
-            </span>
-          </div>
-          {/* Bottom text */}
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <div>
-              <div style={{ fontSize: 24, fontWeight: 900, color: 'white', letterSpacing: '-0.5px', textTransform: 'uppercase', lineHeight: 1.1, textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>
-                {(quotation.destination || 'Thailand').toUpperCase()}
-              </div>
-              <div style={{ fontSize: 8, color: 'rgba(255,255,255,0.85)', marginTop: 4 }}>
-                {formatDate(quotation.travelStartDate, '–')} – {formatDate(quotation.travelEndDate, '–')}
-                <span style={{ margin: '0 8px', color: C.gold }}>•</span>
-                {quotation.packageType || 'Thailand Leisure & Culture'}
-              </div>
-            </div>
-            <div style={{ background: C.gold, borderRadius: 8, padding: '6px 12px', textAlign: 'center', flexShrink: 0 }}>
-              <div style={{ fontSize: 10, fontWeight: 900, color: C.navy, whiteSpace: 'nowrap' }}>{quotation.duration || '7 Days / 6 Nights'}</div>
-            </div>
-          </div>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, margin: '4px 0 12px' }}>
+          <div><div style={{ fontSize: 26, fontWeight: 900, color: C.navy, letterSpacing: '-0.5px', lineHeight: 1.12 }}>{quotation.destination || 'Thailand'}</div><div style={{ fontSize: 9.5, color: LT.secondary, marginTop: 3 }}>{formatDate(quotation.travelStartDate, '–')} – {formatDate(quotation.travelEndDate, '–')} · {quotation.packageType || 'Holiday package'}</div></div>
+          {quotation.duration && <div style={{ fontSize: 11, fontWeight: 900, color: C.navy, whiteSpace: 'nowrap', border: `1.5px solid ${C.navy}`, borderRadius: 8, padding: '6px 12px' }}>{quotation.duration}</div>}
         </div>
 
         {/* Trip summary bar */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', border: `1px solid ${LT.border}`, borderRadius: 10, overflow: 'hidden', marginBottom: 10 }}>
           {[
-            { label: 'Prepared For',  icon: '👤', primary: quotation.guest?.name || 'Guest',                                                secondary: 'Valued Traveler' },
-            { label: 'Booking Agent', icon: '💼', primary: quotation.agent?.name || 'Direct',                                               secondary: 'Authorized Partner' },
-            { label: 'Pax & Rooms',   icon: '👥', primary: `${quotation.adults || 0} Adults • ${quotation.children || 0} Children`,         secondary: `${quotation.rooms || 1} Double/Twin Room` },
-            { label: 'Duration',      icon: '📅', primary: quotation.duration || '–',                                                        secondary: quotation.destination || '–' },
+            { label: 'Prepared For',  primary: quotation.guest?.name || 'Guest',                                                secondary: 'Valued Traveler' },
+            { label: 'Booking Agent', primary: quotation.agent?.name || 'Direct',                                               secondary: 'Authorized Partner' },
+            { label: 'Pax & Rooms',   primary: `${quotation.adults || 0} Adults • ${quotation.children || 0} Children`,         secondary: `${quotation.rooms || 1} Double/Twin Room` },
+            { label: 'Duration',      primary: quotation.duration || '–',                                                        secondary: quotation.destination || '–' },
           ].map((item, i) => (
             <div key={i} style={{ padding: '10px 12px', borderRight: i < 3 ? `1px solid ${LT.border}` : 'none', background: i % 2 === 0 ? '#fff' : LT.softBg }}>
-              <div style={{ fontSize: 6, fontWeight: 800, color: LT.secondary, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>{item.label}</div>
+              <div style={{ fontSize: 7, fontWeight: 800, color: LT.secondary, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>{item.label}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                <span style={{ fontSize: 12 }}>{item.icon}</span>
                 <div>
                   <div style={{ fontSize: 9, fontWeight: 800, color: C.navy }}>{item.primary}</div>
-                  <div style={{ fontSize: 7, color: LT.secondary, marginTop: 1 }}>{item.secondary}</div>
+                  <div style={{ fontSize: 7.5, color: LT.secondary, marginTop: 1 }}>{item.secondary}</div>
                 </div>
               </div>
             </div>
@@ -386,11 +366,11 @@ export function LuxuryTravelQuotationTemplate({ quotation, config }) {
 
         {/* Client PDF: show the guest's package price only. */}
         {showClientPrice && <div style={{ background: C.navy, borderRadius: 12, padding: '12px 16px', marginBottom: 12, textAlign: 'center' }}>
-          <div style={{ fontSize: 6.5, fontWeight: 800, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Your Package Price</div>
-          <div style={{ width: 24, height: 2, background: C.gold, borderRadius: 1, margin: '5px auto' }} />
+          <div style={{ fontSize: 7, fontWeight: 800, color: 'rgba(255,255,255,.9)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Your Package Price</div>
+          <div style={{ width: 24, height: 2, background: C.gold, borderRadius: 1, margin: '5px auto', display: 'none' }} />
           <div style={{ fontSize: 24, fontWeight: 900, color: 'white' }}>{fmt(totalSell, sym)}</div>
-          <div style={{ fontSize: 7.5, fontWeight: 700, color: C.gold, marginTop: 3 }}>{perPersonLabel}</div>
-          {/* <div style={{ fontSize: 7, color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>All taxes, breakfast & private transfers included</div> */}
+          <div style={{ fontSize: 8, fontWeight: 700, color: '#fff', marginTop: 3 }}>{perPersonLabel}</div>
+          {/* <div style={{ fontSize: 7.5, color: 'rgba(255,255,255,.9)', marginTop: 4 }}>All taxes, breakfast & private transfers included</div> */}
         </div>}
 
         {/* Only services actually included in this quotation are shown. */}
@@ -400,7 +380,7 @@ export function LuxuryTravelQuotationTemplate({ quotation, config }) {
               <div style={{ width: 3, height: 16, background: C.accent, borderRadius: 2 }} />
               <div style={{ fontSize: 10, fontWeight: 900, color: C.navy, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Curated Journey Highlights</div>
             </div>
-            <div style={{ fontSize: 7, color: LT.secondary }}>{highlights.length} included service{highlights.length === 1 ? '' : 's'}</div>
+            <div style={{ fontSize: 7.5, color: LT.secondary }}>Selected highlights</div>
           </div>
           <ResponsiveCardRows
             items={highlights}
@@ -423,14 +403,14 @@ export function LuxuryTravelQuotationTemplate({ quotation, config }) {
                   {image && <img src={image} alt={h.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                     onError={e => { e.target.style.display = 'none'; }} />}
                   <div style={{ position: 'absolute', top: 6, left: 6 }}>
-                    <span style={{ background: C.navy, color: 'white', fontSize: 5.5, fontWeight: 800, padding: '2px 6px', borderRadius: 10, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                    <span style={{ background: C.navy, color: 'white', fontSize: 7, fontWeight: 800, padding: '2px 6px', borderRadius: 10, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                       {h.category}
                     </span>
                   </div>
                 </div>
                 <div style={{ padding: pdfCardContentPadding(config, 8), background: '#fff' }}>
                   <div style={{ fontSize: 9, fontWeight: 900, color: C.navy, marginBottom: 3 }}>{h.title}</div>
-                <div style={{ fontSize: 7, color: LT.secondary, lineHeight: 1.4 }}>{h.description}</div>
+                <div style={{ fontSize: 7.5, color: LT.secondary, lineHeight: 1.4 }}>{h.description}</div>
                 </div>
               </div>
               );
@@ -448,23 +428,21 @@ export function LuxuryTravelQuotationTemplate({ quotation, config }) {
         const isLast    = pageIdx === itineraryPages.length - 1;
         let prevDest    = pageIdx > 0 ? (itineraryPages[pageIdx - 1].slice(-1)[0]?.destination || '') : (itinerary[0]?.destination || '');
         const firstDest = pageDays[0]?.destination || '';
-        const subtitle  = pageIdx === 0
-          ? `Part 1: ${firstDest || 'Pattaya'} Beach Resort`
-          : `Part ${pageIdx + 1}: ${firstDest} City Stay`;
+        const subtitle  = quotation.destination || firstDest;
 
         return (
           <div key={pageIdx} className="a4-page" style={{ ...basePageStyle, borderBottom: !isLast ? '1px dashed #E2E8F0' : 'none', marginBottom: !isLast ? 20 : 0 }}>
 
             {/* The journey heading is intentionally displayed once. Continuation
                 pages start with their next day card to use the full page area. */}
-            {pageIdx === 0 && <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+            {pageIdx === 0 && <div data-pdf-keep-next style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
               <div>
-                <div style={{ fontSize: 20, fontWeight: 900, color: C.navy, letterSpacing: '-0.5px' }}>YOUR THAILAND JOURNEY</div>
+                <div style={{ fontSize: 20, fontWeight: 900, color: C.navy, letterSpacing: '-0.5px' }}>Your Thailand journey</div>
                 <div style={{ width: 36, height: 3, background: C.gold, borderRadius: 2, margin: '4px 0 6px' }} />
                 <div style={{ fontSize: 8, color: LT.secondary }}>Detailed Day-by-Day Experience & Inclusions • {subtitle}</div>
               </div>
               <div style={{ background: `${C.accent}15`, border: `1px solid ${C.accent}30`, borderRadius: 8, padding: '4px 10px', textAlign: 'right', flexShrink: 0 }}>
-                <div style={{ fontSize: 6, color: C.accent, fontWeight: 700, textTransform: 'uppercase' }}>Quotation</div>
+                <div style={{ fontSize: 7, color: C.accent, fontWeight: 700, textTransform: 'uppercase' }}>Quotation</div>
                 <div style={{ fontSize: 9, fontWeight: 900, color: C.navy }}>{quotation.quotationNo || 'QT-2026-000'}</div>
               </div>
             </div>}
@@ -483,12 +461,12 @@ export function LuxuryTravelQuotationTemplate({ quotation, config }) {
                     <div key={di} style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
                       {/* Dynamic banner uses C.navy + C.gold */}
                       <div style={{ borderRadius: 10, background: C.navy, padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                        <div style={{ fontSize: 13, fontWeight: 900, color: 'white' }}>{(parts[0] || '').trim()} <span style={{ color: C.gold }}>→</span> {(parts[1] || '').trim()}</div>
+                        <div style={{ fontSize: 13, fontWeight: 900, color: 'white' }}>{(parts[0] || '').trim()} <span>→</span> {(parts[1] || '').trim()}</div>
                         <div style={{ textAlign: 'center', flex: 1, padding: '0 12px' }}>
-                          <div style={{ fontSize: 7.5, color: 'rgba(255,255,255,0.8)' }}>Private inter-city scenic highway transfer</div>
+                          <div style={{ fontSize: 8, color: 'rgba(255,255,255,.9)' }}>Private inter-city scenic highway transfer</div>
                         </div>
-                        <div style={{ border: `1px solid ${C.gold}`, borderRadius: 6, padding: '3px 10px', flexShrink: 0 }}>
-                          <div style={{ fontSize: 7, fontWeight: 800, color: C.gold }}>{formatDate(day.date, '')} • HOTEL SHIFT</div>
+                        <div style={{ border: '1px solid rgba(255,255,255,.6)', borderRadius: 6, padding: '3px 10px', flexShrink: 0 }}>
+                          <div style={{ fontSize: 7.5, fontWeight: 800, color: '#fff' }}>{formatDate(day.date, '')} • HOTEL SHIFT</div>
                         </div>
                       </div>
 
@@ -506,35 +484,30 @@ export function LuxuryTravelQuotationTemplate({ quotation, config }) {
               })}
             </div>
 
+            {isLast && <ClosingDetails quotation={quotation} config={config} ink={C.navy} accent={C.gold} muted={LT.secondary} border={LT.border} />}
+
             {/* Final package summary on last page */}
             {isLast && (
-              <div style={{ display: 'flex', borderRadius: 14, overflow: 'hidden', border: `1px solid ${LT.border}`, marginTop: 10, flexShrink: 0, minHeight: 120, pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+              <div data-pdf-atom data-pdf-fill style={{ display: 'flex', borderRadius: 14, overflow: 'hidden', border: `1px solid ${LT.border}`, marginTop: 10, flexShrink: 0, minHeight: 120, boxSizing: 'border-box', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
                 {/* Left: photo with overlay */}
                 <div style={{ flex: 1, position: 'relative', overflow: 'hidden', ...(!heroStyle ? {} : heroStyle) }}>
                   {!heroStyle && (
                     <img src={coverImgUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                       onError={e => { e.target.style.background = C.navy; }} />
                   )}
-                  <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(135deg, ${C.navy}CC 0%, ${C.navy}60 100%)` }} />
-                  <div style={{ position: 'absolute', bottom: 14, left: 14 }}>
-                    <div style={{ fontSize: 18, fontWeight: 900, color: 'white' }}>Sawadee Krub!</div>
-                    <div style={{ fontSize: 8.5, color: 'rgba(255,255,255,0.85)', marginTop: 4 }}>{quotation.destination || 'Pattaya + Bangkok'}</div>
-                    <div style={{ fontSize: 7.5, color: 'rgba(255,255,255,0.65)', marginTop: 2 }}>• {formatDate(quotation.travelStartDate, '')} – {formatDate(quotation.travelEndDate, '')}</div>
-                  </div>
                 </div>
                 {/* Right: totals */}
                 {showClientPrice && <div style={{ width: 200, flexShrink: 0, background: '#fff', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                  <div style={{ fontSize: 6.5, fontWeight: 800, color: LT.secondary, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Final Package Total</div>
-                  <div style={{ fontSize: 7, color: LT.secondary, marginTop: 2 }}>{quotation.adults || 0} Adults • All Taxes Included</div>
+                  <div style={{ fontSize: 7, fontWeight: 800, color: LT.secondary, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Final Package Total</div>
+                  <div style={{ fontSize: 7.5, color: LT.secondary, marginTop: 2 }}>{quotation.adults || 0} Adults</div>
                   <div style={{ fontSize: 26, fontWeight: 900, color: C.navy, letterSpacing: '-1px', margin: '6px 0 10px' }}>{fmt(totalSell, sym)}</div>
-                  <div style={{ fontSize: 7.5, fontWeight: 800, color: C.accent, marginTop: -6, marginBottom: 8 }}>{perPersonLabel}</div>
-                  <div style={{ fontSize: 7.5, color: LT.secondary, marginBottom: 3 }}>✉ {quotation.companyDetails?.email || 'admin@tripnest.com'}</div>
-                  <div style={{ fontSize: 7.5, color: LT.secondary, marginBottom: 10 }}>📞 {quotation.companyDetails?.phone || '+66 76 345 678'}</div>
+                  <div style={{ fontSize: 8, fontWeight: 800, color: C.accent, marginTop: -6, marginBottom: 8 }}>{perPersonLabel}</div>
+                  {quotation.companyDetails?.email && <div style={{ fontSize: 8, color: LT.secondary, marginBottom: 3 }}>{quotation.companyDetails.email}</div>}
+                  {quotation.companyDetails?.phone && <div style={{ fontSize: 8, color: LT.secondary, marginBottom: 10 }}>{quotation.companyDetails.phone}</div>}
                   <div style={{ borderTop: `1px solid ${LT.border}`, paddingTop: 8 }}>
-                    <div style={{ fontSize: 7, color: LT.secondary, fontStyle: 'italic' }}>Thank you for choosing {documentBrandName(quotation)}.</div>
+                    <div style={{ fontSize: 7.5, color: LT.secondary, fontStyle: 'italic' }}>Thank you for choosing {documentBrandName(quotation)}.</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5 }}>
-                      <span style={{ fontSize: 10 }}>✅</span>
-                      <span style={{ fontSize: 7, fontWeight: 700, color: C.accent }}>Official Quotation</span>
+                      <span style={{ fontSize: 7.5, fontWeight: 700, color: C.accent }}>Official Quotation</span>
                     </div>
                   </div>
                 </div>}
@@ -587,20 +560,20 @@ function DayCardWithConfig({ day, sym, C, showHotelImg, showActivityImg, showTra
     <div data-pdf-keep-together="true" style={{ display: 'flex', border: `1px solid ${LT.border}`, borderRadius: 12, overflow: 'hidden', marginBottom: 10, background: '#fff', boxShadow: '0 2px 8px rgba(16,42,67,0.06)', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
       {/* Left panel — uses C.navy, C.accent */}
       <div style={{ width: 64, background: LT.softBg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '10px 4px', flexShrink: 0, borderRight: `1px solid ${LT.border}` }}>
-        <div style={{ fontSize: 7, fontWeight: 800, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.06em' }}>DAY</div>
+        <div style={{ fontSize: 7.5, fontWeight: 800, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.06em' }}>DAY</div>
         <div style={{ fontSize: 20, fontWeight: 900, color: C.navy, lineHeight: 1 }}>{String(day.day || 1).padStart(2, '0')}</div>
         <div style={{ fontSize: 8, fontWeight: 700, color: LT.secondary, marginTop: 2 }}>{formatDate(day.date, '')}</div>
-        <div style={{ fontSize: 6.5, fontWeight: 700, color: C.accent, textTransform: 'uppercase', textAlign: 'center', marginTop: 4, letterSpacing: '0.04em', lineHeight: 1.3 }}>{dest}</div>
+        <div style={{ fontSize: 7, fontWeight: 700, color: C.accent, textTransform: 'uppercase', textAlign: 'center', marginTop: 4, letterSpacing: '0.04em', lineHeight: 1.3 }}>{dest}</div>
       </div>
       {/* Centre */}
       <div style={{ flex: 1, padding: '10px 12px', minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <div style={{ fontWeight: 900, fontSize: 10, color: C.navy, flex: 1, minWidth: 0, paddingRight: 8 }}>
             {day.title || `Day ${day.day}`}
-            {continuation && <div style={{ fontSize: 6.5, color: LT.secondary, marginTop: 1 }}>Continued services</div>}
+            {continuation && <div style={{ fontSize: 7, color: LT.secondary, marginTop: 1 }}>Continued services</div>}
           </div>
           {inclCount > 0 && (
-            <span style={{ background: `${C.accent}15`, color: C.accent, fontSize: 6, fontWeight: 800, padding: '2px 7px', borderRadius: 20, whiteSpace: 'nowrap', textTransform: 'uppercase' }}>
+            <span style={{ background: `${C.accent}15`, color: C.accent, fontSize: 7, fontWeight: 800, padding: '2px 7px', borderRadius: 20, whiteSpace: 'nowrap', textTransform: 'uppercase' }}>
               {inclCount} {inclCount === 1 ? 'INCLUSION' : 'INCLUSIONS'}
             </span>
           )}

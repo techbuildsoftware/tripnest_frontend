@@ -9,6 +9,7 @@ import ContactButtons from './ContactButtons';
 import LostDialog from './LostDialog';
 
 export const TEMPERATURE_TONE = { Hot: 'bg-rose-50 text-rose-700 ring-rose-200', Warm: 'bg-amber-50 text-amber-700 ring-amber-200', Cold: 'bg-sky-50 text-sky-700 ring-sky-200' };
+const TEMPERATURE_SOLID = { Hot: 'bg-rose-500 text-white ring-rose-500 shadow-md', Warm: 'bg-amber-500 text-white ring-amber-500 shadow-md', Cold: 'bg-sky-500 text-white ring-sky-500 shadow-md' };
 const field = 'h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus:border-[#0e8a85]';
 const label = 'mb-1 block text-[10px] font-extrabold uppercase tracking-wider text-slate-400';
 
@@ -46,7 +47,7 @@ export default function LeadPanel({ query, onChanged }) {
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white" data-testid="lead-panel">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3.5 py-2">
+      <header className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-slate-100 bg-gradient-to-r from-[#e6f6f4] to-white px-3.5 py-2">
         <h3 className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500"><History className="h-3.5 w-3.5 text-[#0e8a85]" />Lead follow-up</h3>
         <ContactButtons query={q} onContact={(channel) => { setType(channel); toast(`Add a note after the ${channel} so it is kept in history.`); }} />
       </header>
@@ -58,7 +59,7 @@ export default function LeadPanel({ query, onChanged }) {
           <div className="col-span-2">
             <span className={label}>Lead rating</span>
             <div className="flex gap-1.5">
-              {meta.temperatures.map((value) => <button type="button" key={value} disabled={busy} onClick={() => send('lead', { temperature: value })} className={`h-8 flex-1 rounded-lg text-xs font-extrabold ring-1 ${q.leadTemperature === value ? TEMPERATURE_TONE[value] : 'text-slate-400 ring-slate-200 hover:bg-slate-50'}`}>{value}</button>)}
+              {meta.temperatures.map((value) => <button type="button" key={value} disabled={busy} onClick={() => send('lead', { temperature: value })} className={`h-8 flex-1 rounded-lg text-xs font-extrabold ring-1 transition ${q.leadTemperature === value ? TEMPERATURE_SOLID[value] : `${TEMPERATURE_TONE[value]} hover:brightness-95`}`}>{value}</button>)}
             </div>
           </div>
           <label><span className={label}>Assigned to</span>

@@ -7,39 +7,29 @@ import {
   Type, Settings, FileText, Eye, Download, X
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import {
-  ClassicTemplate,
-  PremiumTemplate,
-  DetailedTemplate,
-  CompactTemplate,
-  TripNestPremiumTemplate,
-  LuxuryBoutiqueTemplate,
-  LuxuryTravelQuotationTemplate,
-  ThaiExperienceTemplate,
-  PortraitCreativeTemplate,
-} from '../Quotations/PDFDesigner/components/PDFTemplates';
+import { currentDesignId, DesignThumbnail, QUOTATION_DESIGNS, renderQuotationDesign } from '../Quotations/PDFDesigner/components/templateRegistry';
 import { DEFAULT_PDF_CONFIG, THEMES, COVER_IMAGES } from '../Quotations/PDFDesigner/data/pdfConfig';
-import { applyClientPdfVisibility } from '../Quotations/PDFDesigner/data/quotationPdf';
 import { apiClient } from '../../lib/api';
 import { pdfLayoutOptionsFromConfig, printPdfDocument } from '../../lib/directPdfDownload';
 
 /* ─── Dummy quotation data for preview ────────────────────────────────────── */
 const DUMMY_QUOTATION = {
   quotationNo: 'QT-2026-906',
-  quotationDate: '03-10-2026',
+  quotationDate: '2026-10-03',
+  validUntil: '2026-10-20',
   status: 'Draft',
   agent: { name: 'Surya Kiran DMC', email: 'surya@dmc.com', phone: '' },
   guest: { name: 'Mr Ronik', email: '', phone: '' },
   companyDetails: {
     name: 'TripNest Co., Ltd.',
     tagline: 'Travel · Explore · Discover',
-    phone: '+66 76 345 678',
-    email: 'admin@tripnest.com',
+    phone: '+66 61 376 7464',
+    email: 'tripnesttraveltech@gmail.com',
     address: 'Phuket, Thailand',
-    website: 'www.tripnest.com'
+    website: ''
   },
-  travelStartDate: '02 Nov 2026',
-  travelEndDate:   '08 Nov 2026',
+  travelStartDate: '2026-11-02',
+  travelEndDate:   '2026-11-08',
   duration:        '7 Days / 6 Nights',
   adults: 2, children: 0, rooms: 1,
   destination: 'Pattaya + Bangkok',
@@ -58,12 +48,12 @@ const DUMMY_QUOTATION = {
     'International airfare', 'Travel insurance', 'Personal expenses', 'Camera fees at monuments',
   ],
   hotels: [
-    { city: 'Pattaya', name: 'The Beverly Hotel Pattaya', category: '4 Star', roomType: 'Classic Superior', nights: 4, mealPlan: 'RB', checkIn: '02 Nov 2026', checkOut: '06 Nov 2026', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=200&q=60' },
-    { city: 'Bangkok',  name: 'Ecotel Bangkok', category: '4 Star', roomType: 'Superior Room', nights: 2, mealPlan: 'RB', checkIn: '06 Nov 2026', checkOut: '08 Nov 2026', image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=200&q=60' },
+    { city: 'Pattaya', name: 'The Beverly Hotel Pattaya', category: '4 Star', roomType: 'Classic Superior', nights: 4, mealPlan: 'RB', checkIn: '2026-11-02', checkOut: '2026-11-06', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=200&q=60' },
+    { city: 'Bangkok',  name: 'Ecotel Bangkok', category: '4 Star', roomType: 'Superior Room', nights: 2, mealPlan: 'RB', checkIn: '2026-11-06', checkOut: '2026-11-08', image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=200&q=60' },
   ],
   itinerary: [
     {
-      day: 1, date: '02 Nov', destination: 'Pattaya',
+      day: 1, date: '2026-11-02', destination: 'Pattaya',
       title: 'Pattaya Arrival',
       description: 'Arrive in Pattaya and plan airport/transfer, hotel and activities.',
       image: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=150&q=60',
@@ -73,7 +63,7 @@ const DUMMY_QUOTATION = {
       ],
     },
     {
-      day: 2, date: '03 Nov', destination: 'Pattaya',
+      day: 2, date: '2026-11-03', destination: 'Pattaya',
       title: 'Pattaya – Day 2',
       description: 'Alcazar Cabaret Show in Pattaya.',
       image: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=150&q=60',
@@ -82,21 +72,21 @@ const DUMMY_QUOTATION = {
       ],
     },
     {
-      day: 3, date: '04 Nov', destination: 'Pattaya',
+      day: 3, date: '2026-11-04', destination: 'Pattaya',
       title: 'Pattaya – Day 3',
       description: 'Plan accommodation and services in Pattaya.',
       image: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=150&q=60',
       services: [],
     },
     {
-      day: 4, date: '05 Nov', destination: 'Pattaya',
+      day: 4, date: '2026-11-05', destination: 'Pattaya',
       title: 'Pattaya – Day 4',
       description: 'Plan accommodation and services in Pattaya.',
       image: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=150&q=60',
       services: [],
     },
     {
-      day: 5, date: '06 Nov', destination: 'Pattaya → Bangkok',
+      day: 5, date: '2026-11-06', destination: 'Pattaya → Bangkok',
       title: 'Pattaya → Bangkok',
       description: 'Transfer from Pattaya to Bangkok, followed by your Bangkok hotel stay.',
       image: 'https://images.unsplash.com/photo-1598935888338-f90d8bacd9c5?w=150&q=60',
@@ -106,14 +96,14 @@ const DUMMY_QUOTATION = {
       ],
     },
     {
-      day: 6, date: '07 Nov', destination: 'Bangkok',
+      day: 6, date: '2026-11-07', destination: 'Bangkok',
       title: 'Bangkok – Day 2',
       description: 'Open day for Bangkok exploration.',
       image: 'https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=150&q=60',
       services: [],
     },
     {
-      day: 7, date: '08 Nov', destination: 'Bangkok',
+      day: 7, date: '2026-11-08', destination: 'Bangkok',
       title: 'Departure Day',
       description: 'Transfer from your Bangkok hotel to Bangkok Airport.',
       image: 'https://images.unsplash.com/photo-1551362787-37f35a1e3671?w=150&q=60',
@@ -132,30 +122,17 @@ const DUMMY_QUOTATION = {
   logo: null,
 };
 
-/* ─── Built-in format choices. Saved templates themselves are loaded from the
- * shared PDF-template API below, so this list is never used as quotation data. */
-const FORMAT_PRESETS = [
-  { id: 'classic', name: 'Classic Professional', style: 'Corporate Clean', status: 'Active', isDefault: false, primaryColor: '#0B5EA8', secondaryColor: '#F59E0B', font: 'Inter', description: 'Clean corporate format for travel agents (B2B). Header + summary + hotel table + itinerary.', updatedAt: '28 Sep 2026' },
-  { id: 'premium', name: 'Premium Visual', style: 'Modern Travel', status: 'Active', isDefault: false, primaryColor: '#1E3A5F', secondaryColor: '#F59E0B', font: 'Manrope', description: 'Destination-focused visual template for B2C clients. Large cover image with itinerary.', updatedAt: '29 Sep 2026' },
-  { id: 'detailed', name: 'Detailed Itinerary', style: 'Day-by-Day', status: 'Active', isDefault: false, primaryColor: '#059669', secondaryColor: '#0891B2', font: 'Inter', description: 'Comprehensive day-wise itinerary with all services, transfers, hotels and notes.', updatedAt: '27 Sep 2026' },
-  { id: 'compact', name: 'Compact Rate Quotation', style: 'Price Focused', status: 'Active', isDefault: false, primaryColor: '#0e8a85', secondaryColor: '#DC2626', font: 'Roboto', description: 'Short, price-focused B2B quotation with hotel table and basic summary.', updatedAt: '26 Sep 2026' },
-  { id: 'buildsoftware-premium', name: 'Premium Thailand Travel', style: 'Modern Travel', status: 'Active', isDefault: true, primaryColor: '#102A43', secondaryColor: '#C9A13B', font: 'Manrope', description: 'Luxury TripNest CRM template with hero cover, day-by-day itinerary cards, teal/navy/gold system.', updatedAt: '01 Oct 2026' },
-  { id: 'luxury-boutique', name: 'Luxury Boutique Travel', style: 'Premium Dark', status: 'Active', isDefault: false, primaryColor: '#1a1a2e', secondaryColor: '#B8860B', font: 'Poppins', description: 'Dark luxury theme with gold accents. Ideal for honeymoon and boutique packages.', updatedAt: '30 Sep 2026' },
-  { id: 'luxury-travel', name: 'Luxury Travel Quotation', style: 'Premium Luxury', status: 'Active', isDefault: false, primaryColor: '#102A43', secondaryColor: '#D5AA3A', font: 'Inter', description: 'Premium travel proposal: large hero, trip summary, pricing, day cards with city banners, final package total. Navy/Teal/Gold palette.', updatedAt: '02 Oct 2026' },
-  { id: 'thai-experience', name: 'Thai Experience', style: 'Tropical Editorial', status: 'Active', isDefault: false, primaryColor: '#0A2240', secondaryColor: '#FF6B4A', font: 'Manrope', description: 'Magazine-style Thailand itinerary with tropical navy, coral and sunset-gold accents for activities, islands and yacht journeys.', updatedAt: '03 Oct 2026' },
-  { id: 'portrait-creative', name: 'Portrait Creative', style: 'Creative Travel', status: 'Active', isDefault: false, primaryColor: '#0E9B97', secondaryColor: '#F6B73C', font: 'Inter', description: 'Illustrated teal portrait proposal: sky-blue cover with quotation badge, diamond trip stats, hotel / flight / transfer tables and offset-photo day cards on a travel-doodle background.', updatedAt: '21 Oct 2026' },
-];
-
 const THEME_KEYS = Object.keys(THEMES);
 const COVER_KEYS = Object.keys(COVER_IMAGES);
 const FLOW_LAYOUT_CSS = `.pdf-flow-preview .a4-page{width:595px!important;min-height:0!important;height:auto!important;margin:0!important;page-break-after:auto!important;break-after:auto!important;overflow:visible!important}`;
 
 function toDisplayTemplate(template) {
-  const preset = FORMAT_PRESETS.find((item) => item.id === template.config?.template);
+  const preset = QUOTATION_DESIGNS.find((item) => item.id === currentDesignId(template.config?.template));
   const theme = THEMES[template.config?.theme] || THEMES['corporate-blue'] || {};
   return {
     ...template,
-    style: preset?.style || 'Custom Design',
+    style: preset?.name || 'Custom Design',
+    designId: preset?.id,
     status: template.isEnabled === false ? 'Disabled' : 'Enabled',
     primaryColor: template.config?.accentColor || theme.accent || '#0B5EA8',
     secondaryColor: template.config?.secondaryColor || theme.secondary || '#F59E0B',
@@ -408,19 +385,7 @@ export default function PDFTemplateSettings() {
     // Template settings configure the client copy, so the live sample mirrors
     // exactly what Download PDF, Print, and email delivery will contain.
     const clientConfig = { ...config, clientPreview: true };
-    const props = { quotation: applyClientPdfVisibility(DUMMY_QUOTATION, clientConfig), config: clientConfig };
-    switch (config.template) {
-      case 'classic':               return <ClassicTemplate {...props} />;
-      case 'premium':               return <PremiumTemplate {...props} />;
-      case 'detailed':              return <DetailedTemplate {...props} />;
-      case 'compact':               return <CompactTemplate {...props} />;
-      case 'buildsoftware-premium':  return <TripNestPremiumTemplate {...props} />;
-      case 'luxury-boutique':       return <LuxuryBoutiqueTemplate {...props} />;
-      case 'luxury-travel':         return <LuxuryTravelQuotationTemplate {...props} />;
-      case 'thai-experience':      return <ThaiExperienceTemplate {...props} />;
-      case 'portrait-creative':    return <PortraitCreativeTemplate {...props} />;
-      default:                      return <PremiumTemplate {...props} />;
-    }
+    return renderQuotationDesign(DUMMY_QUOTATION, clientConfig);
   };
 
   return (
@@ -554,11 +519,11 @@ export default function PDFTemplateSettings() {
 
             {/* 1. Template Format */}
             <SettingsSection title="1. Select PDF Format" icon={Layout} isOpen={activeSection === 'format'} onToggle={() => setActiveSection(activeSection === 'format' ? null : 'format')}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5 }}>
-                {FORMAT_PRESETS.map(t => (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                {QUOTATION_DESIGNS.map(t => (
                   <div key={t.id} style={{ cursor: 'pointer', minWidth: 0 }} onClick={() => updateConfig({ template: t.id })}>
-                    <MiniTemplateThumbnail id={t.id} selected={config.template === t.id} primaryColor={t.primaryColor} />
-                    <div style={{ textAlign: 'center', marginTop: 4, fontSize: 9, fontWeight: 600, color: config.template === t.id ? '#0B5EA8' : '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.name}</div>
+                    <DesignThumbnail id={t.id} selected={currentDesignId(config.template) === t.id} />
+                    <div style={{ textAlign: 'center', marginTop: 5, fontSize: 11, fontWeight: 700, color: currentDesignId(config.template) === t.id ? '#0b6f6b' : '#475569' }}>{t.name}</div>
                   </div>
                 ))}
               </div>
@@ -906,7 +871,7 @@ function TemplateCard({ tpl, isSelected, showMenu, menuRef, onSelect, onToggleMe
       onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = 'white'; }}
     >
       <div style={{ width: 58, flexShrink: 0, pointerEvents: 'none' }}>
-        <MiniTemplateThumbnail id={tpl.config?.template || 'classic'} primaryColor={tpl.primaryColor} selected={false} />
+        <DesignThumbnail id={tpl.config?.template} height={64} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 12, fontWeight: 800, color: '#13234f', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tpl.name}</div>
@@ -976,44 +941,3 @@ function SettingsSection({ title, icon: Icon, children }) {
 }
 
 /* ─── Mini template thumbnail ────────────────────────────────────────────── */
-function MiniTemplateThumbnail({ id, selected, primaryColor }) {
-  const isTA = id === 'buildsoftware-premium';
-  const isLX = id === 'luxury-boutique';
-  const isThaiExperience = id === 'thai-experience';
-  const isPortraitCreative = id === 'portrait-creative';
-  if (isPortraitCreative) {
-    // Mini preview of the teal portrait layout: sky cover, badge, diamond stats, teal rule.
-    return (
-      <div style={{ height: 52, borderRadius: 5, border: selected ? '2px solid #0B5EA8' : '2px solid #e2e8f0', background: '#fff', overflow: 'hidden', position: 'relative', cursor: 'pointer', transition: 'border-color 0.15s' }}>
-        <div style={{ height: 24, background: 'linear-gradient(180deg, #BFE3FA, #6FC3C0)', position: 'relative' }}>
-          <div style={{ position: 'absolute', top: 3, left: '50%', transform: 'translateX(-50%)', width: '60%', height: 3, background: '#0B3B45', borderRadius: 2 }} />
-          <div style={{ position: 'absolute', right: 4, bottom: -4, width: 14, height: 7, background: '#fff', border: '1px solid #0E9B97', borderRadius: 2 }} />
-        </div>
-        <div style={{ display: 'flex', gap: 3, justifyContent: 'flex-end', padding: '5px 5px 0' }}>
-          {[0, 1, 2].map((n) => <div key={n} style={{ width: 6, height: 6, background: '#0E9B97', transform: 'rotate(45deg)', borderRadius: 1 }} />)}
-        </div>
-        <div style={{ position: 'absolute', left: 5, bottom: 12, width: '38%', height: 3, background: '#0E9B97', borderRadius: 1 }} />
-        <div style={{ position: 'absolute', left: 5, right: 5, bottom: 4, height: 4, background: '#0E9B97', borderRadius: 1, opacity: 0.85 }} />
-        {selected && <div style={{ position: 'absolute', top: 2, right: 2, width: 12, height: 12, background: '#0B5EA8', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Check size={7} color="white" /></div>}
-      </div>
-    );
-  }
-  const bgColor = isThaiExperience ? '#0A2240' : isLX ? '#1a1a2e' : isTA ? '#E7F5F3' : '#f8fafc';
-  const accentColor = primaryColor;
-  return (
-    <div style={{ height: 52, borderRadius: 5, border: selected ? '2px solid #0B5EA8' : '2px solid #e2e8f0', background: bgColor, overflow: 'hidden', position: 'relative', cursor: 'pointer', transition: 'border-color 0.15s' }}>
-      <div style={{ padding: '4px 4px 3px' }}>
-        <div style={{ height: 6, background: accentColor, borderRadius: 2, marginBottom: 2 }} />
-        {(id === 'premium' || isTA || isThaiExperience) && (
-          <div style={{ height: 16, background: isThaiExperience ? 'linear-gradient(135deg, #FF6B4A, #74d0cb)' : `linear-gradient(135deg, ${accentColor}cc, #1e3a8a)`, borderRadius: 2, marginBottom: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: isThaiExperience ? '#0A2240' : '#F59E0B', fontSize: 5, fontWeight: 900 }}>THAILAND</span>
-          </div>
-        )}
-        {[...Array(id === 'premium' || isTA || isThaiExperience ? 2 : 3)].map((_, i) => (
-          <div key={i} style={{ height: 4, background: i % 2 === 0 ? accentColor + '66' : (isThaiExperience ? '#E0F7FA88' : '#e2e8f0'), borderRadius: 1, marginBottom: 1.5, width: i === 2 ? '70%' : '100%' }} />
-        ))}
-      </div>
-      {selected && <div style={{ position: 'absolute', top: 2, right: 2, width: 12, height: 12, background: '#0B5EA8', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Check size={7} color="white" /></div>}
-    </div>
-  );
-}

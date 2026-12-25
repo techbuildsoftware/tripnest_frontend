@@ -1,290 +1,251 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import PageLoader from '../../components/ui/PageLoader';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
-  BarChart, Bar, AreaChart, Area, LineChart, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, PieChart, Pie, Cell
-} from 'recharts';
-import {
-  BarChart2, TrendingUp, Users, MapPin, Building2, BookOpen, CreditCard, Receipt, Layers, Activity,
-  ArrowRight, Sparkles, DollarSign, Target, Search, RefreshCw, SlidersHorizontal } from 'lucide-react';
-import { money, TravelDateRange, useBusinessReport } from './businessReportData';
-import StatTile from '../../components/ui/StatTile';
+  ArrowDown, ArrowRight, ArrowUp, BarChart3, BedDouble, BookOpen, Briefcase, Building2, CalendarDays, CalendarRange, Camera, Car, CircleSlash, ClipboardList, CreditCard, FileSpreadsheet, FileText,
+  HandCoins, Hourglass, Layers, LayoutGrid, MapPin, Megaphone, PlaneLanding, Receipt, Search, Target, TrendingUp, UserRound, UsersRound, Wallet, X, XCircle,
+} from 'lucide-react';
+import PageHero, { StatCard, heroButton } from '../../components/ui/PageHero';
+import StatusBadge from '../../components/ui/StatusBadge';
+import DateInput from '../../components/ui/DateInput';
+import { apiClient } from '../../lib/api';
+import { formatDate, todayIsoInTimeZone } from '../../lib/date';
+import { downloadExcelSections, downloadPdfTables } from '../../lib/exportTable';
+import { ALL_REPORTS, REPORT_GROUPS } from './reportCatalog';
 
-const fmt = (n) => `฿${(Number(n) / 1000).toFixed(0)}K`;
-const fmtFull = (n) => `฿${Number(n).toLocaleString()}`;
+const ICONS = {
+  'sales-monthly': CalendarRange, 'sales-daily': CalendarDays, 'profit-booking': TrendingUp, destination: MapPin, 'service-type': Layers, 'sales-person': Briefcase, agent: UsersRound, 'client-type': UserRound, guests: ClipboardList,
+  'lead-consultant': Target, 'lead-agent': UsersRound, 'lead-source': Megaphone, 'lead-lost': XCircle, quotations: FileText, bookings: BookOpen, arrivals: PlaneLanding, hotels: BedDouble, transfers: Car, sightseeing: Camera, cancelled: CircleSlash,
+  collection: HandCoins, 'receivable-age': Hourglass, supplier: Building2, 'supplier-due': CalendarDays, payments: CreditCard, expense: Receipt, methods: Wallet,
+};
+const TONES = { navy: '#24468f', violet: '#6a47c9', teal: '#0b7773', sky: '#1d7fc0', amber: '#c2600a' };
+const PALETTE = ['#0e8a85', '#f59e0b', '#6a47c9', '#1d7fc0', '#d63f5c', '#22a861', '#64748b', '#c2600a'];
+const EMPTY = { from: '', to: '', agent: 'All', destination: 'All', salesPerson: 'All', status: 'All', currency: 'All' };
+const PAGE = 25;
+const MONEY_KINDS = ['money', 'int'];
 
-const reportCards = [
-  { title: 'Sales Report', description: 'Revenue and bookings breakdown across channels', category: 'business', icon: BarChart2, iconBg: 'bg-blue-600 text-white shadow-md shadow-blue-500/25', iconColor: 'text-blue-600', badge: 'Revenue', badgeColor: 'bg-blue-50 text-blue-700 border-blue-200/80', glowBg: 'from-blue-500/10', hoverBorder: 'hover:border-blue-400', path: '/reports/sales' },
-  { title: 'Profit & Loss Report', description: 'Margin, net profit and loss, and financial health analysis', category: 'business', icon: TrendingUp, iconBg: 'bg-emerald-600 text-white shadow-md shadow-emerald-500/25', iconColor: 'text-emerald-600', badge: 'Margins', badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200/80', glowBg: 'from-emerald-500/10', hoverBorder: 'hover:border-emerald-400', path: '/reports/profit' },
-  { title: 'Agent Performance', description: 'Partner-wise sales volume, conversion and revenue', category: 'business', icon: Users, iconBg: 'bg-purple-600 text-white shadow-md shadow-purple-500/25', iconColor: 'text-purple-600', badge: 'Partners', badgeColor: 'bg-purple-50 text-purple-700 border-purple-200/80', glowBg: 'from-purple-500/10', hoverBorder: 'hover:border-purple-400', path: '/reports/agent-performance' },
-  { title: 'Destination Report', description: 'Regional demand, popular travel locations and yield', category: 'business', icon: MapPin, iconBg: 'bg-orange-600 text-white shadow-md shadow-orange-500/25', iconColor: 'text-orange-600', badge: 'Regional', badgeColor: 'bg-orange-50 text-orange-700 border-orange-200/80', glowBg: 'from-orange-500/10', hoverBorder: 'hover:border-orange-400', path: '/reports/destination' },
-  { title: 'Enquiry Performance', description: 'Conversion by consultant, agent and lead source', category: 'business', icon: Users, iconBg: 'bg-teal-600 text-white shadow-md shadow-teal-500/25', iconColor: 'text-teal-600', badge: 'Leads', badgeColor: 'bg-teal-50 text-teal-700 border-teal-200/80', glowBg: 'from-teal-500/10', hoverBorder: 'hover:border-teal-400', path: '/reports/leads' },
-  { title: 'Guest Report', description: 'Passenger demographics, group sizes and traveler flow', category: 'business', icon: Users, iconBg: 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25', iconColor: 'text-indigo-600', badge: 'Travellers', badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200/80', glowBg: 'from-indigo-500/10', hoverBorder: 'hover:border-indigo-400', path: '/reports/guests' },
-  { title: 'Supplier Report', description: 'Supplier payables, settlement status and balances', category: 'operational', icon: Building2, iconBg: 'bg-amber-600 text-white shadow-md shadow-amber-500/25', iconColor: 'text-amber-600', badge: 'Payables', badgeColor: 'bg-amber-50 text-amber-700 border-amber-200/80', glowBg: 'from-amber-500/10', hoverBorder: 'hover:border-amber-400', path: '/reports/supplier' },
-  { title: 'Booking Report', description: 'Operational booking pipeline, pax count and statuses', category: 'operational', icon: BookOpen, iconBg: 'bg-cyan-600 text-white shadow-md shadow-cyan-500/25', iconColor: 'text-cyan-600', badge: 'Pipeline', badgeColor: 'bg-cyan-50 text-cyan-700 border-cyan-200/80', glowBg: 'from-cyan-500/10', hoverBorder: 'hover:border-cyan-400', path: '/reports/booking' },
-  { title: 'Collection', description: 'Client invoicing, payments received and outstanding', category: 'operational', icon: CreditCard, iconBg: 'bg-teal-600 text-white shadow-md shadow-teal-500/25', iconColor: 'text-teal-600', badge: 'Receivables', badgeColor: 'bg-teal-50 text-teal-700 border-teal-200/80', glowBg: 'from-teal-500/10', hoverBorder: 'hover:border-teal-400', path: '/reports/collection' },
-  { title: 'Payment Report', description: 'Cash inflows & outflows recorded across all methods', category: 'operational', icon: CreditCard, iconBg: 'bg-rose-600 text-white shadow-md shadow-rose-500/25', iconColor: 'text-rose-600', badge: 'Cashflow', badgeColor: 'bg-rose-50 text-rose-700 border-rose-200/80', glowBg: 'from-rose-500/10', hoverBorder: 'hover:border-rose-400', path: '/reports/payment' },
-  { title: 'Expense Report', description: 'Operational supplier expenses and settled disbursements', category: 'operational', icon: Receipt, iconBg: 'bg-red-600 text-white shadow-md shadow-red-500/25', iconColor: 'text-red-600', badge: 'Expenses', badgeColor: 'bg-red-50 text-red-700 border-red-200/80', glowBg: 'from-red-500/10', hoverBorder: 'hover:border-red-400', path: '/reports/expense' },
-];
+const show = (value, kind, code) => {
+  if (value === null || value === undefined || value === '') return '—';
+  if (kind === 'money') return `${code === 'THB' ? '฿' : `${code} `}${Math.round(Number(value)).toLocaleString('en-US')}`;
+  if (kind === 'int') return Number(value).toLocaleString('en-US');
+  if (kind === 'pct') return `${value}%`;
+  if (kind === 'days') return `${value} day${Number(value) === 1 ? '' : 's'}`;
+  if (kind === 'date') return formatDate(value, '—');
+  return String(value);
+};
+const compact = (value) => { const n = Math.abs(value); return n >= 1e6 ? `${(value / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(value / 1e3)}K` : String(Math.round(value)); };
+const shift = (iso, days) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+const quickRanges = (today) => {
+  const [year, month] = today.split('-').map(Number);
+  const edge = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+  return [['All dates', '', ''], ['This month', edge(year, month - 1, 1), edge(year, month, 0)], ['Last month', edge(year, month - 2, 1), edge(year, month - 1, 0)], ['Next 30 days', today, shift(today, 30)], ['This year', `${year}-01-01`, `${year}-12-31`]];
+};
 
-const HEX = { blue: '#0ea5e9', emerald: '#10b981', purple: '#8b5cf6', orange: '#f97316', indigo: '#6366f1', amber: '#f59e0b', cyan: '#06b6d4', teal: '#0e8a85', rose: '#f43f5e', red: '#ef4444' };
-const hexOf = (card) => HEX[(card.iconColor.match(/text-(\w+)-/) || [])[1]] || '#0e8a85';
-const SERVICE_COLORS = ['#0EA5E9', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#6366F1'];
-const TIP = { borderRadius: '10px', fontSize: '11px', border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15,23,42,.10)' };
-
-function ChartCard({ icon: Icon, title, hint, tone = '#0e8a85', children }) {
-  return (
-    <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_3px_rgba(15,23,42,.05)]">
-      <header className="mb-2 flex items-center gap-2.5">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: `${tone}1c`, color: tone }}><Icon size={15} strokeWidth={2.2} /></span>
-        <div className="min-w-0 leading-tight">
-          <h3 className="truncate text-[13px] font-extrabold text-[#13234f]">{title}</h3>
-          <p className="truncate text-[10.5px] font-medium text-slate-400">{hint}</p>
-        </div>
-      </header>
-      {children}
-    </section>
-  );
+function ReportChart({ chart, code }) {
+  const { kind, series, unit } = chart;
+  const format = (value) => show(value, unit, code);
+  const data = chart.data.filter((row) => series.some(([key]) => Number(row[key]) !== 0));
+  if (!data.length) return <p className="grid h-full place-items-center text-xs text-slate-400">Nothing to draw for these filters.</p>;
+  const tip = { borderRadius: 10, fontSize: 12, border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15,23,42,.1)' };
+  const short = (name) => (String(name).length > 22 ? `${String(name).slice(0, 21)}…` : name);
+  if (kind === 'donut') {
+    const key = series[0][0]; const total = data.reduce((sum, row) => sum + Number(row[key]), 0);
+    return (
+      <div className="flex h-full flex-wrap items-center justify-center gap-x-10 gap-y-2">
+        <div className="h-[210px] w-[210px]"><ResponsiveContainer><PieChart><Pie data={data} dataKey={key} nameKey="name" innerRadius={62} outerRadius={98} paddingAngle={2} stroke="none" isAnimationActive={false}>{data.map((row, i) => <Cell key={row.name} fill={PALETTE[i % PALETTE.length]} />)}</Pie><Tooltip formatter={format} contentStyle={tip} /></PieChart></ResponsiveContainer></div>
+        <ul className="min-w-[220px] space-y-2">{data.slice(0, 8).map((row, i) => <li key={row.name} className="flex items-center gap-2.5 text-[12.5px]"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: PALETTE[i % PALETTE.length] }} /><span className="mr-auto font-semibold text-slate-600">{row.name}</span><b className="tabular-nums text-[#13234f]">{format(row[key])}</b><span className="w-10 text-right text-slate-400">{Math.round((Number(row[key]) / total) * 100)}%</span></li>)}</ul>
+      </div>
+    );
+  }
+  const legend = series.length > 1 && <div className="mb-1 flex gap-4 text-[11.5px] font-semibold text-slate-500">{series.map(([key, label], i) => <span key={key} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: PALETTE[i] }} />{label}</span>)}</div>;
+  if (kind === 'line' && data.length > 1) return <div className="flex h-full flex-col">{legend}<div className="min-h-0 flex-1"><ResponsiveContainer><LineChart data={data.map((row) => ({ ...row, name: /^\d{4}-\d{2}-\d{2}$/.test(row.name) ? formatDate(row.name) : row.name }))} margin={{ left: 0, right: 16, top: 6 }}><CartesianGrid stroke="#eef2f7" vertical={false} /><XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} minTickGap={28} /><YAxis tickFormatter={compact} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} width={44} /><Tooltip formatter={format} contentStyle={tip} />{series.map(([key, label], i) => <Line key={key} dataKey={key} name={label} stroke={PALETTE[i]} strokeWidth={2.5} dot={{ r: 3 }} type="monotone" isAnimationActive={false} />)}</LineChart></ResponsiveContainer></div></div>;
+  const top = chart.keepOrder ? data.slice(-12) : data.slice(0, 8);
+  return <div className="flex h-full flex-col">{legend}<div className="min-h-0 flex-1"><ResponsiveContainer><BarChart data={top.map((row) => ({ ...row, name: short(row.name) }))} layout="vertical" margin={{ left: 4, right: 24 }} barCategoryGap="24%"><CartesianGrid stroke="#eef2f7" horizontal={false} /><XAxis type="number" tickFormatter={compact} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 11.5, fill: '#334155' }} axisLine={false} tickLine={false} interval={0} /><Tooltip formatter={format} contentStyle={tip} cursor={{ fill: 'rgba(14,138,133,.06)' }} />{series.map(([key, label], i) => <Bar key={key} dataKey={key} name={label} fill={PALETTE[i]} radius={[0, 5, 5, 0]} maxBarSize={18} isAnimationActive={false} />)}</BarChart></ResponsiveContainer></div></div>;
 }
 
-function DonutWithLegend({ data, valueKey = 'value', centerLabel, centerSub, formatTip, rows }) {
+function ReportTable({ model, code, onOpen }) {
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState(null);
+  const [page, setPage] = useState(1);
+  const rows = useMemo(() => {
+    const text = search.trim().toLowerCase();
+    const found = text ? model.rows.filter((row) => model.columns.some(([, key]) => String(row[key] ?? '').toLowerCase().includes(text))) : model.rows;
+    if (!sort) return found;
+    const [key, direction] = sort;
+    return [...found].sort((a, b) => { const x = a[key] ?? ''; const y = b[key] ?? ''; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * direction; });
+  }, [model, search, sort]);
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE)); const current = Math.min(page, pages);
+  const right = (kind) => ['money', 'int', 'pct', 'plain'].includes(kind);
+  const cell = (row, key, kind) => {
+    const value = row[key];
+    if (kind === 'status') return value ? <StatusBadge status={value} /> : '—';
+    if (kind === 'booking' || kind === 'quotation') return value ? <button type="button" onClick={() => onOpen(kind, value)} className="whitespace-nowrap font-bold text-[#0e8a85] hover:underline">{value}</button> : '—';
+    if (kind === 'strong') return <b className="font-bold text-[#13234f]">{/^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value) : show(value)}</b>;
+    if (kind === 'pct') return <span className={Number(value) < 0 ? 'text-rose-600' : ''}>{show(value, kind)}</span>;
+    return show(value, kind, code);
+  };
   return (
-    <div>
-      <div className="relative">
-        <ResponsiveContainer width="100%" height={150}>
-          <PieChart>
-            <Pie data={data} cx="50%" cy="50%" innerRadius={46} outerRadius={68} dataKey={valueKey} paddingAngle={3} stroke="none" cornerRadius={4}>
-              {data.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-            </Pie>
-            <Tooltip formatter={formatTip} contentStyle={TIP} />
-          </PieChart>
-        </ResponsiveContainer>
-        <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
-          <div className="leading-tight">
-            <div className="text-[15px] font-extrabold text-[#13234f]">{centerLabel}</div>
-            <div className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">{centerSub}</div>
-          </div>
-        </div>
+    <section className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_10px_28px_-20px_rgba(19,35,79,.4)]">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-2.5">
+        <h3 className="mr-auto text-[13px] font-extrabold text-[#13234f]">Details <span className="ml-1 font-semibold text-slate-400">{rows.length} row{rows.length === 1 ? '' : 's'}</span></h3>
+        <label className="relative w-full sm:w-64"><Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Search in this report" className="form-input !pl-9" /></label>
       </div>
-      <ul className="mt-1.5 space-y-1">
-        {rows.map((r) => (
-          <li key={r.name} className="flex items-center justify-between gap-2 text-[11.5px]">
-            <span className="flex min-w-0 items-center gap-2"><i className="h-2 w-2 shrink-0 rounded-full" style={{ background: r.color }} /><span className="truncate text-slate-600">{r.name}</span></span>
-            <span className="shrink-0 font-bold text-slate-800">{r.pct}%{r.sub ? <em className="ml-1.5 not-italic font-medium text-slate-400">{r.sub}</em> : null}</span>
-          </li>
-        ))}
-        {!rows.length && <li className="py-3 text-center text-[11px] text-slate-400">No data for this range</li>}
-      </ul>
-    </div>
+      <div className="overflow-x-auto">
+        <table data-sortable="false" className="w-full min-w-[640px]">
+          <thead className="border-y border-slate-200 bg-[#eef3f9]"><tr>{model.columns.map(([label, key, kind]) => <th key={key} className={right(kind) ? '!text-right' : 'text-left'}><button type="button" onClick={() => setSort(sort?.[0] === key ? [key, -sort[1]] : [key, right(kind) ? -1 : 1])} className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-[#0e8a85]">{label}{sort?.[0] === key && (sort[1] > 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}</button></th>)}</tr></thead>
+          <tbody>
+            {rows.slice((current - 1) * PAGE, current * PAGE).map((row, i) => <tr key={i}>{model.columns.map(([, key, kind]) => <td key={key} className={right(kind) ? 'whitespace-nowrap text-right tabular-nums' : kind === 'date' ? 'whitespace-nowrap' : ''}>{cell(row, key, kind)}</td>)}</tr>)}
+            {!rows.length && <tr><td colSpan={model.columns.length} className="!py-10 text-center text-xs text-slate-400">No records match. Try a wider date range or reset the filters.</td></tr>}
+          </tbody>
+          {rows.length > 1 && model.columns.some(([, , kind]) => MONEY_KINDS.includes(kind)) && <tfoot><tr className="border-t-2 border-slate-200 bg-[#f5f8fc]">{model.columns.map(([, key, kind], i) => <td key={key} className={`px-3 py-2.5 text-[12.5px] font-extrabold text-[#13234f] ${right(kind) ? 'whitespace-nowrap text-right tabular-nums' : ''}`}>{i === 0 ? 'Total' : MONEY_KINDS.includes(kind) && key !== 'average' ? show(rows.reduce((sum, row) => sum + Number(row[key] || 0), 0), kind, code) : ''}</td>)}</tr></tfoot>}
+        </table>
+      </div>
+      {pages > 1 && <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-4 py-2 text-xs text-slate-500"><span>Page {current} of {pages}</span><button type="button" disabled={current === 1} onClick={() => setPage(current - 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 font-bold disabled:opacity-40">Previous</button><button type="button" disabled={current === pages} onClick={() => setPage(current + 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 font-bold disabled:opacity-40">Next</button></div>}
+    </section>
   );
 }
 
 export default function Reports() {
   const navigate = useNavigate();
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const { filters, updateFilter, generate, reset, loading, error, rows, summary } = useBusinessReport();
+  const [params, setParams] = useSearchParams();
+  const key = params.get('report') || '';
+  const report = ALL_REPORTS.find((item) => item.key === key);
+  const today = todayIsoInTimeZone();
+  const [filters, setFilters] = useState(() => ({ ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).filter((name) => params.get(name)).map((name) => [name, params.get(name)])) }));
+  const [data, setData] = useState(null);
+  const [leads, setLeads] = useState(null);
+  const [allQuotations, setAllQuotations] = useState(null);
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [find, setFind] = useState('');
+  const fail = (name, error) => setErrors((current) => ({ ...current, [name]: error?.message || '' }));
 
-  const filteredCards = selectedCategory === 'all'
-    ? reportCards
-    : reportCards.filter(c => c.category === selectedCategory);
-  const monthlyRevenue = Object.values(rows.reduce((months, row) => {
-    const key = row.date ? row.date.slice(0, 7) : 'Unknown';
-    months[key] ||= { key, month: row.date ? new Intl.DateTimeFormat('en-US', { month: 'short', year: '2-digit' }).format(new Date(`${row.date}T00:00:00`)) : 'Unknown', revenue: 0, profit: 0, bookings: 0 };
-    months[key].revenue += Number(row.revenue || 0); months[key].profit += Number(row.profit || 0); months[key].bookings += 1;
-    return months;
-  }, {})).sort((left, right) => left.key.localeCompare(right.key));
-  const agentPerformance = summary.agents;
-  const maxAgentRevenue = Math.max(1, ...agentPerformance.map((a) => Number(a.revenue) || 0));
-  const destinationColors = ['#0e8a85', '#16A34A', '#7C3AED', '#F59E0B', '#64748B', '#EC4899'];
-  const destData = summary.destinations.map((destination, index) => ({
-    ...destination,
-    value: summary.totals.revenue ? Math.round((destination.revenue / summary.totals.revenue) * 100) : 0,
-    color: destinationColors[index % destinationColors.length],
-  }));
-  const serviceData = (summary.serviceRows || []).slice(0, 6).map((srv, idx) => ({
-    name: srv.name,
-    revenue: srv.revenue,
-    pct: summary.totals.revenue ? Math.round((srv.revenue / summary.totals.revenue) * 100) : 0,
-    color: SERVICE_COLORS[idx % 6],
-  }));
-  const periodLabel = filters.from || filters.to ? `${filters.from || 'Start'} – ${filters.to || 'Today'}` : 'All dates';
-  const tabs = [['all', `All (${reportCards.length})`], ['business', `Performance (${reportCards.filter(c => c.category === 'business').length})`], ['operational', `Operations & Finance (${reportCards.filter(c => c.category === 'operational').length})`]];
+  useEffect(() => {
+    let active = true; setLoading(true);
+    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value && value !== 'All'));
+    apiClient.get(`/reports/business?${query}`, { cache: 'no-store' }).then((response) => { if (active) { setData(response.data); fail('business'); } }).catch((error) => active && fail('business', error)).finally(() => active && setLoading(false));
+    return () => { active = false; };
+  }, [filters]);
+  useEffect(() => {
+    let active = true;
+    apiClient.get(`/queries/performance?${new URLSearchParams({ from: filters.from, to: filters.to })}`, { cache: 'no-store' }).then((response) => { if (active) { setLeads(response.data); fail('leads'); } }).catch((error) => active && fail('leads', error));
+    return () => { active = false; };
+  }, [filters.from, filters.to]);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const all = [];
+        for (let page = 1; page <= 100; page += 1) {
+          const response = await apiClient.get(`/quotations?page=${page}&limit=100&summary=false`);
+          all.push(...(response.data || []));
+          if (!active || page >= (response.pagination?.totalPages || 1) || !response.data?.length) break;
+        }
+        if (active) { setAllQuotations(all); fail('quotations'); }
+      } catch (error) { if (active) fail('quotations', error); }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  const quotations = useMemo(() => allQuotations?.filter((q) => {
+    const date = String(q.travelDate || '').slice(0, 10);
+    return (!filters.from || date >= filters.from) && (!filters.to || date <= filters.to) && (filters.agent === 'All' || q.agentName === filters.agent) && (filters.destination === 'All' || q.destination === filters.destination);
+  }), [allQuotations, filters]);
+
+  // Staff without access to costs see only the reports their role can open.
+  const groups = useMemo(() => REPORT_GROUPS.map((group) => ({ ...group, reports: group.reports.filter((item) => !errors[item.needs || 'business']) })).filter((group) => group.reports.length), [errors]);
+  const available = groups.reduce((sum, group) => sum + group.reports.length, 0);
+  const limited = Boolean(errors.business) && available > 0;
+  const source = (item) => (item.needs === 'leads' ? leads : item.needs === 'quotations' ? quotations : data);
+  const models = useMemo(() => Object.fromEntries(ALL_REPORTS.map((item) => {
+    if (!source(item)) return [item.key, null];
+    return [item.key, item.build({ rows: data?.rows || [], ledger: data?.ledger || {}, leads, quotations, today })];
+  })), [data, leads, quotations, today]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const code = filters.currency !== 'All' ? filters.currency : 'THB';
+  const options = data?.filterOptions || {};
+  const change = (update) => setFilters((current) => ({ ...current, ...update }));
+  const open = (next) => { setParams(next ? { report: next } : {}); document.getElementById('main-scroll')?.scrollTo({ top: 0 }); };
+  const openRecord = (kind, id) => navigate(kind === 'booking' ? `/app/bookings/${id}` : `/app/quotations/${id}`);
+  const filtered = Object.entries(filters).some(([name, value]) => value !== EMPTY[name]);
+  const period = filters.from || filters.to ? `${filters.from ? formatDate(filters.from) : 'Start'} to ${filters.to ? formatDate(filters.to) : 'today'}` : 'All dates';
+  const scope = [period, ...['agent', 'destination', 'salesPerson', 'status'].filter((name) => filters[name] !== 'All').map((name) => filters[name])].join(' · ');
+  const model = report && models[report.key];
+  const plain = (row, name, kind) => (kind === 'date' || (kind === 'strong' && /^\d{4}-\d{2}-\d{2}$/.test(row[name])) ? formatDate(row[name], '') : row[name] ?? '');
+  const sectionOf = (item) => { const m = models[item.key]; return { title: item.title, head: m.columns.map(([label, , kind]) => (kind === 'pct' ? `${label} %` : label)), rows: m.rows.map((row) => m.columns.map(([, name, kind]) => plain(row, name, kind))) }; };
+  const exportAs = (type) => {
+    const items = report ? [report] : ALL_REPORTS.filter((item) => models[item.key]?.rows.length);
+    const payload = { filename: `${report ? report.key : 'all-reports'}-${today}`, title: report ? report.title : 'All reports', subtitle: scope, sections: items.map(sectionOf) };
+    return type === 'excel' ? downloadExcelSections(payload) : downloadPdfTables(payload);
+  };
+  const matches = (item) => `${item.title} ${item.about}`.toLowerCase().includes(find.trim().toLowerCase());
+  const overview = [
+    ['Revenue', models['sales-monthly']?.kpis[0], TrendingUp, 'sales-monthly', 'navy'], ['Profit', models['sales-monthly']?.kpis[1], BarChart3, 'profit-booking', 'green'], ['Bookings', models['sales-monthly']?.kpis[3], BookOpen, 'bookings', 'sky'],
+    ['Client money due', models.collection?.kpis[2], HandCoins, 'collection', 'rose'], ['Payable to suppliers', models.supplier?.kpis[3], Building2, 'supplier', 'amber'], ['Enquiry conversion', models['lead-consultant']?.kpis[2], Target, 'lead-consultant', 'teal'],
+  ];
+  const select = (name, label, values) => <label className="min-w-0"><select aria-label={label} value={filters[name]} onChange={(event) => change({ [name]: event.target.value })} className="form-select w-full"><option value="All">{label}: all</option>{(values || []).map((value) => <option key={value}>{value}</option>)}</select></label>;
+  const problem = report ? errors[report.needs || 'business'] : limited ? '' : errors.business;
 
   return (
-    <div className="space-y-3.5 p-3 sm:p-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex w-full items-start justify-between gap-2 sm:w-auto">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><BarChart2 size={21} /></span>
-            <div className="min-w-0">
-              <h1 className="page-title">Reports & Analytics</h1>
-              <p className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 sm:text-[13px]">
-                Business intelligence and performance insights
-                <span className="rounded-full border border-[#0e8a85]/25 bg-[#0e8a85]/10 px-2 py-px text-[10px] font-bold text-[#0b6f6b]">{periodLabel}</span>
-              </p>
-            </div>
-          </div>
-          <button type="button" title="Filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)} className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-lg border sm:hidden ${filtersOpen ? 'border-teal-300 bg-teal-50 text-teal-700' : 'border-slate-200 bg-white text-slate-600'}`}><SlidersHorizontal size={16} />{(filters.from || filters.to) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#0e8a85] ring-2 ring-white" />}</button>
+    <div className="min-h-full space-y-2.5 bg-gradient-to-b from-[#eaf3f8] to-[#f6f8fc] p-3 sm:px-4">
+      <PageHero icon={BarChart3} title={report ? report.title : 'Reports'} subtitle={report ? `${report.about} · ${scope}` : <><b>{available}</b> live reports · {scope}</>}>
+        {report && <button type="button" onClick={() => open('')} className={heroButton}><LayoutGrid className="h-3.5 w-3.5" /> All reports</button>}
+        {report?.detail && <button type="button" onClick={() => navigate(report.detail)} className={heroButton}>More analysis <ArrowRight className="h-3.5 w-3.5" /></button>}
+        <button type="button" disabled={report ? !model : loading} onClick={() => exportAs('excel')} className={heroButton}><FileSpreadsheet className="h-3.5 w-3.5" /> {report ? 'Excel' : 'All in Excel'}</button>
+        <button type="button" disabled={report ? !model : loading} onClick={() => exportAs('pdf')} className={heroButton}><FileText className="h-3.5 w-3.5" /> {report ? 'PDF' : 'All in PDF'}</button>
+      </PageHero>
+
+      <section className="rounded-xl border border-slate-200/70 bg-white p-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-[11.5px] font-bold text-slate-500">{report?.needs === 'leads' ? 'Enquiry date' : 'Travel date'}</span>
+          {quickRanges(today).map(([label, from, to]) => { const on = filters.from === from && filters.to === to; return <button key={label} type="button" aria-pressed={on} onClick={() => change({ from, to })} className={`h-8 rounded-lg px-3 text-xs font-bold ${on ? 'bg-[#13234f] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{label}</button>; })}
+          <div className="w-[150px]"><DateInput value={filters.from} max={filters.to || undefined} onChange={(from) => change({ from })} ariaLabel="From date" /></div><span className="text-xs text-slate-400">to</span><div className="w-[150px]"><DateInput value={filters.to} min={filters.from || undefined} onChange={(to) => change({ to })} ariaLabel="To date" /></div>
+          {filtered && <button type="button" onClick={() => setFilters(EMPTY)} className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50"><X className="h-3.5 w-3.5" /> Reset</button>}
         </div>
-        <div className={`${filtersOpen ? 'flex' : 'hidden'} w-full items-center gap-2 sm:flex sm:w-auto`}>
-          <div className="min-w-0 flex-1 sm:w-[260px] sm:flex-none"><TravelDateRange from={filters.from} to={filters.to} onChange={updateFilter} /></div>
-          <button onClick={generate} disabled={loading} className="btn-primary inline-flex h-9 items-center gap-1.5 whitespace-nowrap px-4 text-xs disabled:opacity-60">
-            <Search size={13} /><span>{loading ? 'Loading…' : 'Generate'}</span>
-          </button>
-          {(filters.from || filters.to) && (
-            <button onClick={reset} title="Reset date range" className="btn-secondary grid h-9 w-9 place-items-center p-0"><RefreshCw size={13} /></button>
-          )}
-        </div>
-      </div>
-
-      {/* KPI tiles */}
-      <div className="-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {[
-          ['Total Revenue', money(summary.totals.revenue), periodLabel, DollarSign, 'from-blue-500'],
-          ['Total Profit', money(summary.totals.profit), `${summary.totals.margin}% margin`, TrendingUp, 'from-emerald-400'],
-          ['Total Bookings', summary.totals.bookings, 'Matching live bookings', BookOpen, 'from-rose-400'],
-          ['Avg. Booking Value', money(summary.totals.averageBooking), 'Per live booking', Target, 'from-amber-400'],
-        ].map(([label, value, sub, Icon, grad]) => (
-          <StatTile key={label} label={label} value={value} sub={sub} icon={Icon} tone={grad} className="min-w-[200px] shrink-0 snap-start sm:min-w-0" />
-        ))}
-      </div>
-
-      {/* Four charts, one row */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <ChartCard icon={BarChart2} title="Monthly Revenue & Profit" hint="Financial performance" tone="#0e8a85">
-          <div className="mb-1 flex gap-3 text-[10.5px] font-semibold text-slate-500">
-            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm bg-[#0e8a85]" />Revenue</span>
-            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm bg-[#16A34A]" />Profit</span>
-          </div>
-          <ResponsiveContainer width="100%" height={236}>
-            <BarChart data={monthlyRevenue} margin={{ left: -14, right: 4, top: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eef2f7" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={fmt} tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} width={46} />
-              <Tooltip formatter={(v) => fmtFull(v)} contentStyle={TIP} cursor={{ fill: 'rgba(14,138,133,.06)' }} />
-              <Bar dataKey="revenue" fill="#0e8a85" name="Revenue" radius={[5, 5, 0, 0]} barSize={14} />
-              <Bar dataKey="profit" fill="#16A34A" name="Profit" radius={[5, 5, 0, 0]} barSize={14} />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        <ChartCard icon={MapPin} title="Destination Distribution" hint="Market share" tone="#7c3aed">
-          <DonutWithLegend
-            data={destData}
-            centerLabel={destData.length}
-            centerSub="Regions"
-            formatTip={(v) => `${v}%`}
-            rows={destData.slice(0, 5).map((d) => ({ name: d.name, pct: d.value, color: d.color }))}
-          />
-        </ChartCard>
-
-        <ChartCard icon={Activity} title="Sales & Revenue Velocity" hint="Daily trend" tone="#0ea5e9">
-          <div className="mb-1 flex gap-3 text-[10.5px] font-semibold text-slate-500">
-            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm bg-[#0e8a85]" />Sales</span>
-            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm bg-[#10B981]" />Profit</span>
-          </div>
-          <ResponsiveContainer width="100%" height={236}>
-            <AreaChart data={summary.trends} margin={{ left: -14, right: 6, top: 4 }}>
-              <defs>
-                <linearGradient id="reportsSalesGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#0e8a85" stopOpacity={0.28} /><stop offset="95%" stopColor="#0e8a85" stopOpacity={0} /></linearGradient>
-                <linearGradient id="reportsProfitGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#10B981" stopOpacity={0.25} /><stop offset="95%" stopColor="#10B981" stopOpacity={0} /></linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eef2f7" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={24} />
-              <YAxis tickFormatter={fmt} tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} width={46} />
-              <Tooltip formatter={(v) => fmtFull(v)} contentStyle={TIP} />
-              <Area type="monotone" dataKey="sales" stroke="#0e8a85" strokeWidth={2} fill="url(#reportsSalesGrad)" name="Sales Revenue" />
-              <Area type="monotone" dataKey="profit" stroke="#10B981" strokeWidth={2} fill="url(#reportsProfitGrad)" name="Net Profit" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        <ChartCard icon={Layers} title="Service Type Mix" hint="By product line" tone="#ec4899">
-          <DonutWithLegend
-            data={serviceData}
-            valueKey="revenue"
-            centerLabel={fmt(summary.totals.revenue)}
-            centerSub="Revenue"
-            formatTip={(v) => fmtFull(v)}
-            rows={serviceData.slice(0, 5).map((d) => ({ name: d.name, pct: d.pct, color: d.color, sub: fmt(d.revenue) }))}
-          />
-        </ChartCard>
-      </div>
-
-      {/* Report modules */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_3px_rgba(15,23,42,.05)]">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="text-[14px] font-extrabold text-[#13234f]">Available Reports</h2>
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-500">{filteredCards.length} modules</span>
-          </div>
-          <div className="flex w-full items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs sm:w-auto">
-            {tabs.map(([key, label]) => (
-              <button key={key} onClick={() => setSelectedCategory(key)} className={`flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-bold transition-all sm:flex-none ${selectedCategory === key ? 'bg-[#173567] text-white shadow-sm' : 'text-slate-500 hover:bg-white hover:text-[#13234f]'}`}>{label}</button>
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {filteredCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <button type="button" key={card.title} onClick={() => card.path && navigate(card.path)}
-                className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-slate-200 bg-white py-2.5 pl-4 pr-3 text-left transition hover:border-[#0e8a85]/50 hover:bg-[#f2f9f9] hover:shadow-sm">
-                <span className="absolute inset-y-0 left-0 w-1 bg-[#173567] transition-colors group-hover:bg-[#0e8a85]" />
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#eef3f9] text-[#173567] transition group-hover:bg-[#0e8a85] group-hover:text-white"><Icon size={16} strokeWidth={2.2} /></span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-[12.5px] font-extrabold text-[#13234f]">{card.title}</h3>
-                  <p className="line-clamp-2 text-[10.5px] leading-snug text-slate-500">{card.description}</p>
-                </div>
-                <ArrowRight size={13} className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#0e8a85]" />
-              </button>
-            );
-          })}
-        </div>
+        {report?.needs !== 'leads' && !limited && <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {select('agent', 'Agent', options.agents)}{select('destination', 'Destination', options.destinations)}{!report?.needs && select('salesPerson', 'Sales person', options.salesPeople)}{!report?.needs && select('status', 'Booking status', options.statuses)}
+          {(options.currencies || []).length > 1 && select('currency', 'Currency', options.currencies)}
+        </div>}
       </section>
 
-      {/* Agent performance */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,.05)]">
-        <header className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#0e8a85]/10 text-[#0e8a85]"><Users size={15} strokeWidth={2.2} /></span>
-            <h3 className="text-[13px] font-extrabold text-[#13234f]">Agent Performance Breakdown</h3>
+      {problem && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">{problem}</p>}
+
+      <div className="grid items-start gap-2.5 lg:grid-cols-[236px_minmax(0,1fr)]">
+        <nav aria-label="Reports" className="rounded-2xl border border-slate-200/70 bg-white p-2 lg:sticky lg:top-2 lg:max-h-[calc(100vh-90px)] lg:overflow-y-auto">
+          <select aria-label="Choose a report" value={key} onChange={(event) => open(event.target.value)} className="form-select w-full lg:hidden"><option value="">All reports</option>{groups.map((group) => <optgroup key={group.name} label={group.name}>{group.reports.map((item) => <option key={item.key} value={item.key}>{item.title}</option>)}</optgroup>)}</select>
+          <div className="hidden lg:block">
+            <label className="relative block"><Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" /><input value={find} onChange={(event) => setFind(event.target.value)} placeholder="Find a report" className="form-input !pl-9" /></label>
+            <button type="button" onClick={() => open('')} className={`mt-2 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-bold ${report ? 'text-slate-600 hover:bg-slate-100' : 'bg-[#13234f] text-white'}`}><LayoutGrid className="h-4 w-4" /> All reports</button>
+            {groups.map((group) => { const items = group.reports.filter(matches); return items.length > 0 && <div key={group.name} className="mt-3"><p className="px-2.5 pb-1 text-[11px] font-extrabold" style={{ color: TONES[group.tone] }}>{group.name}</p>{items.map((item) => { const Icon = ICONS[item.key]; const on = item.key === key; return <button key={item.key} type="button" aria-current={on ? 'page' : undefined} onClick={() => open(item.key)} className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-left text-[12.5px] font-semibold ${on ? 'text-white' : 'text-slate-600 hover:bg-slate-100'}`} style={on ? { background: TONES[group.tone] } : undefined}><Icon className="h-[15px] w-[15px] shrink-0" style={{ color: on ? '#fff' : TONES[group.tone] }} />{item.title}</button>; })}</div>; })}
           </div>
-          <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">{agentPerformance.length} active partners</span>
-        </header>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-[#eef3f9] text-[#475b7a]">
-              <tr>
-                {['#', 'Agent', 'Bookings', 'Revenue', 'Profit', 'Margin %'].map(h => (
-                  <th key={h} className={`whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wider ${h === 'Bookings' ? 'text-center' : ['Revenue', 'Profit', 'Margin %'].includes(h) ? 'text-right' : 'text-left'} ${h === '#' ? 'w-12' : ''}`}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {agentPerformance.map((agent, i) => (
-                <tr key={agent.name} className="table-row transition-colors hover:bg-[#0e8a85]/[0.04]">
-                  <td className="table-cell text-[11px] font-bold text-slate-400">{String(i + 1).padStart(2, '0')}</td>
-                  <td className="table-cell font-semibold text-slate-800">{agent.name}</td>
-                  <td className="table-cell text-center text-slate-600">{agent.bookings}</td>
-                  <td className="table-cell text-right">
-                    <div className="ml-auto flex w-44 flex-col items-end gap-1">
-                      <span className="font-semibold text-slate-700">{fmtFull(agent.revenue)}</span>
-                      <span className="h-1 w-full overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-gradient-to-r from-[#0e8a85] to-[#22c3a6]" style={{ width: `${Math.round(((Number(agent.revenue) || 0) / maxAgentRevenue) * 100)}%` }} /></span>
-                    </div>
-                  </td>
-                  <td className="table-cell text-right font-semibold text-emerald-600">{fmtFull(agent.profit)}</td>
-                  <td className="table-cell text-right"><span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">{agent.margin}%</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {!loading && !agentPerformance.length && <div className="p-8 text-center text-sm text-slate-400">No live bookings match the selected date range.</div>}
-      </section>
-      {error && <div className="text-xs text-red-600">{error}</div>}
+        </nav>
+
+        {report ? (
+          <div className="min-w-0 space-y-2.5" key={report.key}>
+            {!model && !problem && <div className="rounded-2xl border border-slate-200/70 bg-white"><PageLoader label="Loading report…" minHeight="min-h-[420px]" /></div>}
+            {model && <>
+              <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">{model.kpis.map(([label, value, kind, tone]) => <StatCard key={label} label={label} value={show(value, kind, code)} tone={tone} icon={ICONS[report.key]} />)}</div>
+              <section className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_10px_28px_-20px_rgba(19,35,79,.4)]"><div className="h-[270px]"><ReportChart chart={model.chart} code={code} /></div></section>
+              <ReportTable model={model} code={code} onOpen={openRecord} />
+            </>}
+          </div>
+        ) : (
+          <div className="min-w-0 space-y-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">{overview.filter(([, kpi]) => kpi || !limited).map(([label, kpi, Icon, target, tone]) => <StatCard key={label} label={label} value={kpi ? show(kpi[1], kpi[2], code) : '…'} icon={Icon} tone={tone} onClick={() => open(target)} />)}</div>
+            {!limited && <section className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-[0_10px_28px_-20px_rgba(19,35,79,.4)]"><h2 className="text-[14px] font-extrabold text-[#13234f]">Sales and profit by month</h2><div className="mt-2 h-[220px]">{models['sales-monthly'] ? <ReportChart chart={models['sales-monthly'].chart} code={code} /> : <PageLoader label="Loading sales…" minHeight="h-full" />}</div></section>}
+            {groups.map((group) => { const items = group.reports.filter(matches); return items.length > 0 && <section key={group.name}>
+              <h2 className="mb-1.5 text-[14px] font-extrabold" style={{ color: TONES[group.tone] }}>{group.name}</h2>
+              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{items.map((item) => { const Icon = ICONS[item.key]; const head = models[item.key]?.kpis.slice(0, 2); return (
+                <button key={item.key} type="button" onClick={() => open(item.key)} className="group flex gap-3 rounded-2xl border border-slate-200/70 bg-white p-3.5 text-left shadow-[0_8px_20px_-16px_rgba(19,35,79,.4)] transition hover:border-[#0e8a85]">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: TONES[group.tone] }}><Icon className="h-[18px] w-[18px]" /></span>
+                  <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2 text-[13.5px] font-extrabold text-[#13234f]">{item.title}<ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-[#0e8a85]" /></span><span className="block text-[11.5px] text-slate-500">{item.about}</span>
+                    <span className="mt-2 flex gap-5">{(head || []).map(([label, value, kind]) => <span key={label}><b className="block text-[15px] font-extrabold leading-tight tabular-nums text-[#13234f]">{show(value, kind, code)}</b><span className="text-[11px] text-slate-400">{label}</span></span>)}</span></span>
+                </button>); })}</div>
+            </section>; })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

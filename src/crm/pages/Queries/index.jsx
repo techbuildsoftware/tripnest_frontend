@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import PageHeader from '../../components/ui/PageHeader';
+import heroImg from '../../assets/thailand_phiphi.jpg';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -11,6 +11,8 @@ import {
 import { useApp } from '../../context/AppContext';
 import usePaginatedRecords from '../../hooks/usePaginatedRecords';
 import TablePagination from '../../components/ui/TablePagination';
+import useRowSelection from '../../hooks/useRowSelection';
+import { BulkDeleteBar, SelectAllCell, SelectCell } from '../../components/ui/BulkSelect';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { formatDate, formatDateTime, isTodayDate, todayIsoInTimeZone } from '../../lib/date';
 import toast from 'react-hot-toast';
@@ -51,15 +53,16 @@ export default function Queries() {
   const { records: queries, pagination, summary, loading, setPage, reload } = usePaginatedRecords('/queries', {
     search, filters: { status: statusFilter, priority: priorityFilter, ...lead }, sortBy, sortDir,
   });
+  const selection = useRowSelection(queries);
   const statusCount = (status) => status === 'All' ? summary.total : (summary.statusCounts?.[status] || 0);
 
   const statCards = [
-    { label: 'Total', count: statusCount('All'), icon: Layers, gradient: 'from-blue-500 to-indigo-600', shadow: 'shadow-blue-500/20', textColor: 'text-blue-500' },
-    { label: 'New', count: statusCount('New'), icon: Sparkles, gradient: 'from-purple-500 to-pink-600', shadow: 'shadow-purple-500/20', textColor: 'text-purple-500' },
-    { label: 'Working', count: statusCount('Working'), icon: Activity, gradient: 'from-amber-400 to-orange-500', shadow: 'shadow-orange-500/20', textColor: 'text-orange-500' },
-    { label: 'Quoted', count: statusCount('Quoted'), icon: FileText, gradient: 'from-sky-400 to-blue-500', shadow: 'shadow-sky-500/20', textColor: 'text-sky-500' },
-    { label: 'Confirmed', count: statusCount('Confirmed'), icon: CheckCircle2, gradient: 'from-emerald-400 to-green-600', shadow: 'shadow-emerald-500/20', textColor: 'text-emerald-500' },
-    { label: 'Lost', count: statusCount('Lost'), icon: XCircle, gradient: 'from-slate-400 to-slate-600', shadow: 'shadow-slate-500/20', textColor: 'text-slate-500' },
+    { key: 'All', label: 'All enquiries', icon: Layers, colors: ['#3157a8', '#13234f'] },
+    { key: 'New', label: 'New', icon: Sparkles, colors: ['#45b6ee', '#1d7fc0'] },
+    { key: 'Working', label: 'Working', icon: Activity, colors: ['#f9a83c', '#e8740c'] },
+    { key: 'Quoted', label: 'Quoted', icon: FileText, colors: ['#9b7bf0', '#6a47c9'] },
+    { key: 'Confirmed', label: 'Confirmed', icon: CheckCircle2, colors: ['#19b3a6', '#0b7773'] },
+    { key: 'Lost', label: 'Lost', icon: XCircle, colors: ['#f47c8f', '#d63f5c'] },
   ];
 
   const [exporting, setExporting] = useState(false);
@@ -143,7 +146,7 @@ export default function Queries() {
       <th
         onClick={() => handleSort(column)}
         aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
-        className={`group cursor-pointer select-none whitespace-nowrap px-2 py-2.5 text-left text-[10px] font-extrabold uppercase tracking-[0.09em] ${active ? 'text-[#0e8a85]' : 'text-slate-500 hover:text-[#13234f]'} ${className}`}
+        className={`group cursor-pointer select-none ${active ? '!text-[#0e8a85]' : ''} ${className}`}
       >
         <span className="inline-flex items-center gap-1">
           {children}
@@ -154,7 +157,7 @@ export default function Queries() {
   };
   const totalCount = statusCount('All');
   const activeFilters = Object.values(lead).filter((value) => value && value !== 'All').length;
-  const selectClass = 'h-8 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-600 outline-none focus:border-[#0e8a85]';
+  const selectClass = 'h-7 max-w-[150px] cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-1.5 text-xs font-semibold text-slate-600 outline-none focus:border-[#0e8a85]';
   const picker = (key, title, options) => (
     <select aria-label={title} value={lead[key]} onChange={(e) => setLeadFilter(key, e.target.value)} className={selectClass}>
       <option value="All">{title}</option>
@@ -171,110 +174,117 @@ export default function Queries() {
   };
 
   return (
-    <div className="qlist space-y-3 p-3 sm:p-5">
-      {/* Top bar */}
-      <PageHeader icon={MessageSquare} title="Queries" sub={<><b className="text-[#0e8a85]">{totalCount}</b> enquiries in pipeline</>}>
+    <div className="qlist min-h-full space-y-2.5 bg-gradient-to-b from-[#eaf3f8] to-[#f6f8fc] p-3 sm:px-4">
+      <style>{`
+        #main-scroll .q-hero h1 { color: #fff !important; font-size: 20px !important }
+        #main-scroll .q-hero h1 + p { color: rgba(255,255,255,.88) !important }
+      `}</style>
+
+      <div className="q-hero flex flex-wrap items-center gap-3 rounded-2xl bg-cover bg-center px-4 py-3 shadow-[0_16px_32px_-20px_rgba(19,35,79,.7)]" style={{ backgroundImage: `linear-gradient(100deg, rgba(15,28,66,.96) 0%, rgba(19,35,79,.88) 45%, rgba(14,138,133,.72) 100%), url(${heroImg})` }}>
+        <div className="mr-auto flex items-center gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15 text-white ring-1 ring-white/25"><MessageSquare className="h-5 w-5" /></span>
+          <div>
+            <h1>Queries</h1>
+            <p><b>{totalCount}</b> enquiries · <b>{totalCount ? Math.round((statusCount('Confirmed') / totalCount) * 100) : 0}%</b> confirmed · <b>{statusCount('New') + statusCount('Working')}</b> waiting for a quote</p>
+          </div>
+        </div>
         <div className="relative min-w-[190px] flex-1 sm:w-72 sm:flex-none">
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search ID, agent, destination…" className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#0e8a85] focus:ring-2 focus:ring-[#0e8a85]/20" />
-          {search && <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search ID, agent, destination…" className="h-9 w-full rounded-xl border-0 bg-white pl-9 pr-8 text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-teal-300" />
+          {search && <button aria-label="Clear search" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
         </div>
-        <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)} aria-label="Priority filter" className="h-9 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 outline-none focus:border-[#0e8a85]">
-          {PRIORITIES.map(p => <option key={p} value={p}>{p === 'All' ? 'All priority' : p}</option>)}
-        </select>
-        <button type="button" onClick={exportQueries} disabled={exporting} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85] disabled:opacity-60"><Download className="h-3.5 w-3.5" />{exporting ? 'Exporting…' : 'Export'}</button>
-        <button onClick={() => navigate('/app/queries/new')} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0e8a85] hover:bg-[#0b7773] px-4 text-xs font-extrabold text-white shadow-sm "><Plus className="h-4 w-4" /> New query</button>
-      </PageHeader>
+        <button type="button" onClick={() => navigate('/app/reports/leads')} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20"><Activity className="h-3.5 w-3.5" /> Performance report</button>
+        <button type="button" onClick={exportQueries} disabled={exporting} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-60"><Download className="h-3.5 w-3.5" />{exporting ? 'Exporting…' : 'Export'}</button>
+        <button onClick={() => navigate('/app/queries/new')} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f9a83c] to-[#ef6c0c] px-4 text-xs font-extrabold text-white shadow-lg hover:brightness-110"><Plus className="h-4 w-4" /> New query</button>
+      </div>
 
-      {/* Pipeline tabs */}
-      <div className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 [scrollbar-width:none]">
-        {statCards.map((c) => {
-          const key = c.label === 'Total' ? 'All' : c.label;
-          const on = (statusFilter === 'All' ? 'All' : statusFilter) === key;
-          const bar = (STATUS_UI[key] || {}).bar || '#13234f';
+      {/* Pipeline cards */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        {statCards.map(({ key, label, icon: Icon, colors: [light, dark] }) => {
+          const on = statusFilter === key;
+          const count = statusCount(key);
+          const share = totalCount ? Math.round((count / totalCount) * 100) : 0;
           return (
-            <button key={c.label} type="button" onClick={() => setStatusFilter(key)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${on ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-500 hover:bg-slate-100'}`}>
-              {key !== 'All' && <i className="h-2 w-2 rounded-full" style={{ background: bar }} />}
-              {c.label === 'Total' ? 'All' : c.label}
-              <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${on ? 'bg-white text-[#0b6f6b]' : 'bg-slate-100 text-slate-500'}`}>{c.count}</span>
+            <button key={key} type="button" aria-pressed={on} onClick={() => setStatusFilter(key)} className="relative flex items-center gap-2.5 overflow-hidden rounded-xl border px-2.5 py-2 text-left shadow-[0_8px_20px_-16px_rgba(19,35,79,.4)] transition hover:brightness-[1.03]" style={on ? { background: `linear-gradient(135deg, ${light}, ${dark})`, borderColor: dark, color: '#fff' } : { background: `linear-gradient(135deg, #fff 45%, ${light}22)`, borderColor: '#e2e8f0' }}>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white" style={{ background: on ? 'rgba(255,255,255,.22)' : `linear-gradient(135deg, ${light}, ${dark})` }}><Icon className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className={`block truncate text-[10px] font-bold uppercase tracking-wide ${on ? 'text-white/85' : 'text-slate-500'}`}>{label}</span>
+                <span className={`block text-lg font-extrabold ${on ? 'text-white' : 'text-[#13234f]'}`}>{count}</span>
+              </span>
+              <span className={`text-[10px] font-bold ${on ? 'text-white/85' : 'text-slate-400'}`}>{share}%</span>
+              <span className="absolute bottom-0 left-0 h-[3px]" style={{ width: `${share}%`, background: on ? 'rgba(255,255,255,.7)' : dark }} />
             </button>
           );
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2" data-testid="lead-filters">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200/70 bg-white px-2 py-1.5" data-testid="lead-filters">
+        <SlidersHorizontal className="mx-1 h-3.5 w-3.5 text-[#0e8a85]" />
+        <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)} aria-label="Priority filter" className={selectClass}>
+          {PRIORITIES.map(p => <option key={p} value={p}>{p === 'All' ? 'All priority' : p}</option>)}
+        </select>
         {picker('destination', 'All destinations', meta.destinations.map((v) => [v, v]))}
         {picker('source', 'All sources', meta.sources.map((v) => [v, v]))}
         {picker('temperature', 'All ratings', meta.temperatures.map((v) => [v, v]))}
         {meta.agents.length > 0 && picker('agentId', 'All agents', meta.agents.map((a) => [a.id, a.name]))}
         {meta.consultants.length > 0 && picker('assignee', 'All consultants', [['none', 'Unassigned'], ...meta.consultants.map((c) => [c.id, c.name])])}
-        <label className="flex items-center gap-1 text-[11px] font-bold text-slate-500">Travel from <input type="date" value={lead.travelFrom} onChange={(e) => setLeadFilter('travelFrom', e.target.value)} className={selectClass} /></label>
-        <label className="flex items-center gap-1 text-[11px] font-bold text-slate-500">to <input type="date" value={lead.travelTo} onChange={(e) => setLeadFilter('travelTo', e.target.value)} className={selectClass} /></label>
-        <button type="button" onClick={() => setLeadFilter('overdue', lead.overdue ? '' : '1')} aria-pressed={Boolean(lead.overdue)} className={`h-8 rounded-lg border px-3 text-xs font-extrabold ${lead.overdue ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-slate-200 text-slate-600'}`}>Overdue follow-ups</button>
+        <label className="flex items-center gap-1 text-[11px] font-bold text-slate-500">Travel <input type="date" aria-label="Travel from" value={lead.travelFrom} onChange={(e) => setLeadFilter('travelFrom', e.target.value)} className={selectClass} /></label>
+        <label className="flex items-center gap-1 text-[11px] font-bold text-slate-500">to <input type="date" aria-label="Travel to" value={lead.travelTo} onChange={(e) => setLeadFilter('travelTo', e.target.value)} className={selectClass} /></label>
+        <button type="button" onClick={() => setLeadFilter('overdue', lead.overdue ? '' : '1')} aria-pressed={Boolean(lead.overdue)} className={`h-7 rounded-lg border px-2.5 text-[11.5px] font-extrabold ${lead.overdue ? 'border-rose-600 bg-rose-600 text-white' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>Overdue follow-ups</button>
         {activeFilters > 0 && <button type="button" onClick={() => setLead({ ...emptyFilters, overdue: '' })} className="text-xs font-bold text-[#0e8a85] underline">Clear</button>}
-        <span className="ml-auto flex items-center gap-3">
-          {user?.role === 'Administrator' && <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500"><input type="checkbox" checked={meta.autoAssign} onChange={toggleAuto} /> Auto-assign new enquiries</label>}
-          <button type="button" onClick={() => navigate('/app/reports/leads')} className="text-xs font-extrabold text-[#0e8a85] underline">Performance report</button>
-        </span>
+        {user?.role === 'Administrator' && <label className="ml-auto flex items-center gap-1.5 text-[11px] font-bold text-slate-500"><input type="checkbox" checked={meta.autoAssign} onChange={toggleAuto} /> Auto-assign new enquiries</label>}
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_10px_28px_-20px_rgba(19,35,79,.4)]">
         <div className="overflow-x-auto">
-          <table data-sortable="false" className="w-full min-w-[980px]">
-            <thead className="border-b border-slate-200 bg-[#eef3f9]">
+          <table data-sortable="false" className="tn-grid w-full min-w-[1400px]">
+            <thead>
               <tr>
-                <SortTh column="id" className="pl-4">Query</SortTh>
-                <SortTh column="contactPerson">Client · Agent</SortTh>
+                <SelectAllCell selection={selection} disabled={!queries.length} label="queries" />
+                <SortTh column="id">Query</SortTh>
+                <SortTh column="queryDate">Created</SortTh>
+                <SortTh column="contactPerson">Client</SortTh>
+                <SortTh column="agentName">Agent</SortTh>
+                <th>Source</th>
+                <SortTh column="assignedTo">Assigned</SortTh>
                 <SortTh column="destination">Destination</SortTh>
-                <SortTh column="travelDate">Travel</SortTh>
+                <SortTh column="travelDate">Travel date</SortTh>
                 <SortTh column="adults">Pax</SortTh>
                 <SortTh column="priority">Priority</SortTh>
                 <SortTh column="status">Status</SortTh>
                 <SortTh column="followUpDate">Follow-up</SortTh>
-                <th className="whitespace-nowrap px-2 py-2.5 text-right text-[10px] font-extrabold uppercase tracking-[0.09em] text-[#475b7a]"> </th>
+                <th className="!text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {queries.map((q) => {
                 const st = STATUS_UI[q.status] || STATUS_UI.Lost;
                 const pr = PRIORITY_UI[q.priority] || PRIORITY_UI.Normal;
                 const fu = followUpState(q);
                 return (
-                  <tr key={q.id} className="hv-row group cursor-pointer bg-white hover:bg-slate-50" onClick={() => setViewQuery(q)}>
-                    <td className="whitespace-nowrap py-1.5 pl-4 pr-2">
-                      <div className="flex items-center gap-1.5">
-                        <div>
-                          <button onClick={(e) => { e.stopPropagation(); navigate(`/app/queries/${q.id}`); }} className="font-mono text-[11.5px] font-bold text-[#0e8a85] hover:underline">{q.id}</button>
-                          <div className="text-[10px] text-slate-400">{formatDate(q.queryDate)}{isRecordNew(q.createdAt || q.queryDate) && <span className="ml-1 rounded bg-emerald-100 px-1 text-[8.5px] font-extrabold uppercase text-emerald-700">New</span>}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-2 py-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-extrabold text-white" style={{ background: toneOf(q.agentName) }}>{initialsOf(q.agentName)}</span>
-                        <div className="min-w-[140px] max-w-[260px]"><div className="truncate text-[12.5px] font-extrabold text-[#13234f]">{q.contactPerson || '—'}{q.duplicateOf?.length > 0 && <span title={`Matches ${q.duplicateOf.join(', ')}`} className="ml-1 rounded bg-amber-100 px-1 text-[8.5px] font-extrabold uppercase text-amber-800">Duplicate?</span>}</div><div className="truncate text-[10.5px] text-slate-500">{[q.agentName, q.leadSource, q.assignedTo && `→ ${q.assignedTo}`].filter(Boolean).join(' · ') || '—'}</div></div>
-                        <span className="ml-auto pl-1"><ContactButtons query={q} onContact={(type) => logContact(q, type)} /></span>
-                      </div>
-                    </td>
-                    <td className="max-w-[200px] truncate px-2 py-1.5 text-xs font-semibold text-slate-600" title={q.destination}>{q.destination || '—'}</td>
-                    <td className="whitespace-nowrap px-2 py-1.5 text-xs font-semibold text-[#13234f]">{formatDate(q.travelDate)}</td>
-                    <td className="whitespace-nowrap px-2 py-1.5 text-xs font-semibold text-slate-600"><b className="text-[#13234f]">{q.adults || 0}</b>A <b className="text-[#13234f]">{q.children || 0}</b>C</td>
-                    <td className="whitespace-nowrap px-2 py-1.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${pr.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${pr.dot}`} />{q.priority || 'Normal'}</span>{q.leadTemperature && <span className={`ml-1 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ring-1 ${TEMPERATURE_TONE[q.leadTemperature]}`}>{q.leadTemperature}</span>}</td>
-                    <td className="whitespace-nowrap px-2 py-1.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${st.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />{q.status}</span></td>
-                    <td className="whitespace-nowrap px-2 py-1.5">
-                      <span className={`inline-flex items-center gap-1 text-xs font-semibold ${fu === 'overdue' ? 'text-rose-600' : fu === 'today' ? 'text-amber-600' : 'text-slate-500'}`}>
-                        {formatDate(q.followUpDate)}
-                        {fu === 'overdue' && <span className="rounded bg-rose-50 px-1 text-[9px] font-extrabold uppercase">Due</span>}
-                        {fu === 'today' && <span className="rounded bg-amber-50 px-1 text-[9px] font-extrabold uppercase">Today</span>}
-                      </span>
-                    </td>
-                    <td className="px-2 py-1.5">
-                      <div className="relative flex items-center justify-end gap-0.5">
-                        <button onClick={(e) => { e.stopPropagation(); setViewQuery(q); }} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-[#0e8a85]/10 hover:text-[#0e8a85]" title="View">
+                  <tr key={q.id} aria-selected={selection.isSelected(q.id)} className={`hv-row group cursor-pointer ${selection.isSelected(q.id) ? 'bg-teal-50' : 'bg-white hover:bg-slate-50'}`} onClick={() => setViewQuery(q)}>
+                    <SelectCell selection={selection} id={q.id} />
+                    <td><button onClick={(e) => { e.stopPropagation(); navigate(`/app/queries/${q.id}`); }} className="font-mono text-[11.5px] font-bold text-[#0e8a85] hover:underline">{q.id}</button>{isRecordNew(q.createdAt || q.queryDate) && <span className="ml-1.5 rounded bg-emerald-100 px-1 text-[8.5px] font-extrabold uppercase text-emerald-700">New</span>}</td>
+                    <td className="text-slate-500">{formatDate(q.queryDate)}</td>
+                    <td><div className="flex items-center gap-2"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[9px] font-extrabold text-white" style={{ background: toneOf(q.agentName) }}>{initialsOf(q.contactPerson || q.agentName)}</span><span className="inline-block max-w-[170px] overflow-hidden text-ellipsis !whitespace-nowrap font-extrabold text-[#13234f]" title={q.contactPerson}>{q.contactPerson || '—'}</span>{q.duplicateOf?.length > 0 && <span title={`Matches ${q.duplicateOf.join(', ')}`} className="rounded bg-amber-100 px-1 text-[8.5px] font-extrabold uppercase text-amber-800">Duplicate?</span>}</div></td>
+                    <td className="max-w-[160px] truncate text-slate-600" title={q.agentName}>{q.agentName || '—'}</td>
+                    <td className="text-slate-500">{q.leadSource || '—'}</td>
+                    <td className="max-w-[130px] truncate text-slate-600" title={q.assignedTo}>{q.assignedTo || <span className="text-slate-300">—</span>}</td>
+                    <td className="max-w-[170px] truncate font-semibold text-slate-700" title={q.destination}>{q.destination || '—'}</td>
+                    <td className="font-semibold text-[#13234f]">{formatDate(q.travelDate)}</td>
+                    <td className="font-semibold text-slate-600"><b className="text-[#13234f]">{q.adults || 0}</b>A <b className="text-[#13234f]">{q.children || 0}</b>C</td>
+                    <td><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${pr.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${pr.dot}`} />{q.priority || 'Normal'}</span>{q.leadTemperature && <span className={`ml-1 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ring-1 ${TEMPERATURE_TONE[q.leadTemperature]}`}>{q.leadTemperature}</span>}</td>
+                    <td><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${st.chip}`}><i className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />{q.status}</span></td>
+                    <td><span className={`inline-flex items-center gap-1 font-semibold ${fu === 'overdue' ? 'text-rose-600' : fu === 'today' ? 'text-amber-600' : 'text-slate-500'}`}>{formatDate(q.followUpDate)}{fu === 'overdue' && <span className="rounded bg-rose-50 px-1 text-[9px] font-extrabold uppercase">Due</span>}{fu === 'today' && <span className="rounded bg-amber-50 px-1 text-[9px] font-extrabold uppercase">Today</span>}</span></td>
+                    <td>
+                      <div className="relative flex items-center justify-end gap-1">
+                        <ContactButtons query={q} onContact={(type) => logContact(q, type)} />
+                        <span className="mx-1 h-5 w-px bg-slate-200" />
+                        <button onClick={(e) => { e.stopPropagation(); setViewQuery(q); }} className="grid h-7 w-7 place-items-center rounded-full bg-violet-50 text-violet-600 transition hover:bg-violet-600 hover:text-white" title="View">
                           <Eye className="h-3.5 w-3.5" />
                         </button>
-                        <button onClick={(e) => { e.stopPropagation(); navigate(`/app/queries/${q.id}`); }} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-[#0e8a85]/10 hover:text-[#0e8a85]" title="Edit">
+                        <button onClick={(e) => { e.stopPropagation(); navigate(`/app/queries/${q.id}`); }} className="grid h-7 w-7 place-items-center rounded-full bg-amber-50 text-amber-600 transition hover:bg-amber-500 hover:text-white" title="Edit">
                           <Edit className="h-3.5 w-3.5" />
                         </button>
                         <div className="relative">
@@ -295,7 +305,8 @@ export default function Queries() {
                                 setOpenMenuId(q.id);
                               }
                             }}
-                            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                            aria-label="More actions"
+                            className="grid h-7 w-7 place-items-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-[#13234f] hover:text-white"
                           >
                             <MoreVertical className="h-3.5 w-3.5" />
                           </button>
@@ -334,7 +345,7 @@ export default function Queries() {
                 );
               })}
               {!loading && queries.length === 0 && (
-                <tr><td colSpan="9" className="py-12 text-center">
+                <tr><td colSpan="14" className="py-12 text-center">
                   <div className="text-sm font-extrabold text-[#13234f]">No queries found</div>
                   <p className="mt-0.5 text-xs text-slate-400">Try changing the filters, or start a new enquiry.</p>
                 </td></tr>
@@ -344,6 +355,10 @@ export default function Queries() {
         </div>
         <TablePagination pagination={pagination} loading={loading} onPageChange={setPage} label="queries" />
       </div>
+
+      <BulkDeleteBar selection={selection} one="query" many="queries" deleteOne={deleteQuery}
+        note={() => 'The selected enquiries and their history will be permanently deleted. To keep one for reports, use Mark as lost instead.'}
+        onDone={({ failed }) => { if (!failed && selection.allSelected && pagination.page > 1 && pagination.page >= pagination.totalPages) setPage(pagination.page - 1); reload(); }} />
 
       <ConfirmDialog
         isOpen={!!deleteId}

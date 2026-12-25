@@ -1,10 +1,12 @@
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import PageLoader from '../../components/ui/PageLoader';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, Save, Eye, Copy, Download, Send, BookOpen,
   Plus, ChevronDown, Hotel, Car, Compass, Utensils,
   FileText, DollarSign, Settings, List, RefreshCw,
-  X, CheckSquare, CheckCircle2, XCircle, Info, Palette, Mail, MessageCircle, History, Loader2, Sparkles, RotateCcw
+  X, CheckSquare, CheckCircle2, XCircle, Info, Palette, Mail, MessageCircle, History, Loader2, Sparkles, RotateCcw,
+  CalendarDays, Users, BedDouble, Clock, MoreHorizontal
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
@@ -20,7 +22,10 @@ import ItineraryBuilder from './ItineraryBuilder';
 // import ItineraryAiAssistant from './ItineraryAiAssistant';
 import QuotationDesk from './QuotationDesk';
 import { finalisePricing } from '../../lib/quotationPricing';
+import heroImg from '../../assets/thailand_phiphi.jpg';
+import { StatCard } from '../../components/ui/PageHero';
 import PricingPanel from './PricingPanel';
+import PricingView from './PricingView';
 import QuotationPreview from './QuotationPreview';
 import { formatDate, formatDateTime, todayIsoInTimeZone } from '../../lib/date';
 import RichTextEditor from '../../components/ui/RichTextEditor';
@@ -264,6 +269,7 @@ export default function QuotationBuilder() {
   // output only and must never make the quotation dirty or be saved remotely.
   const [clientPdfSettings, setClientPdfSettings] = useState(DEFAULT_CLIENT_PDF_SETTINGS);
   const [showVersions, setShowVersions] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false); // phones: quotation details are collapsed by default
   const [isDirty, setIsDirty] = useState(false);
   // A quotation is saved automatically after editing pauses briefly.  The
@@ -1022,138 +1028,73 @@ export default function QuotationBuilder() {
       {emailLogsOpen && <QuotationEmailHistory logs={quotationEmailLogs} onClose={() => setEmailLogsOpen(false)} />}
       {historyPreview && <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-900">Previewing historical V{historyPreview.version}. This is read-only until restored. <button type="button" onClick={returnToCurrentQuotation} className="ml-2 underline">Return to current V{liveQuotationBeforePreview?.version}</button></div>}
       {/* Header & Actions */}
-      <div className="qb-header bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex-shrink-0 flex items-center justify-between gap-x-4 gap-y-2 flex-wrap lg:flex-nowrap no-print lg:overflow-x-auto z-20">
-        <div className="flex items-center gap-3 min-w-0 lg:shrink-0">
-          <button onClick={() => navigate('/app/quotations')} title="Back to quotations" className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-[#0e8a85] hover:text-[#0e8a85]">
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white shadow-md shadow-[#0e8a85]/25" style={{ background: 'linear-gradient(135deg,#13234f,#0e8a85)' }}>
-            <FileText className="h-[18px] w-[18px]" />
-          </div>
+      <div className="qb-header no-print relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-cover bg-center px-3 py-2.5 sm:px-4" style={{ backgroundImage: `linear-gradient(100deg, rgba(15,28,66,.97) 0%, rgba(19,35,79,.92) 45%, rgba(14,138,133,.8) 100%), url(${heroImg})` }}>
+        <div className="flex min-w-0 items-center gap-3">
+          <button onClick={() => navigate('/app/quotations')} title="Back to quotations" aria-label="Back to quotations" className="qb-btn !w-[34px] justify-center !p-0"><ArrowLeft /></button>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Quotation</span>
-              <span className="font-mono text-[15px] font-extrabold leading-none text-[#13234f]">{quotation.id || 'NEW'}</span>
-              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">V{quotation.version}</span>
-              <span className={`badge ${statusColors[quotation.status] || 'badge-gray'} py-0.5 px-2 text-[10px]`}>{quotation.status}</span>
+              <span className="font-mono text-[17px] font-extrabold leading-none text-white">{quotation.id || 'New quotation'}</span>
+              <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-white">V{quotation.version}</span>
+              <span className={`badge ${statusColors[quotation.status] || 'badge-gray'} px-2 py-0.5 text-[10px]`}>{quotation.status}</span>
+              <span role="status" aria-live="polite" title={autoSaveState === 'error' ? 'The latest edit could not be saved. Change a field again to retry automatically.' : 'Changes are saved automatically'} className={`inline-flex items-center gap-1 text-[11px] font-bold ${autoSaveState === 'error' ? 'text-rose-300' : autoSaveState === 'saving' || isDirty ? 'text-amber-200' : 'text-emerald-300'}`}>
+                {autoSaveState === 'saving' ? <Loader2 className="h-3 w-3 animate-spin" /> : autoSaveState === 'error' ? <XCircle className="h-3 w-3" /> : <CheckCircle2 className="h-3 w-3" />}
+                {autoSaveState === 'saving' ? 'Saving…' : autoSaveState === 'error' ? 'Save failed' : isDirty ? 'Changes queued' : 'Saved'}
+              </span>
             </div>
-            <div className="mt-1 flex items-center gap-2 text-[11.5px] font-medium text-slate-500">
-              <span className="truncate max-w-[340px]">{[quotation.guestName, quotation.destination].filter(Boolean).join(' · ') || 'Untitled quotation'}</span>
-              {quotation.queryId && (
-                <button onClick={() => navigate(`/app/queries/${quotation.queryId}`)} className="shrink-0 font-semibold text-[#0e8a85] hover:underline" title="Open source query">
-                  ↗ {quotation.queryId}
-                </button>
-              )}
+            <div className="mt-1 flex items-center gap-2 text-[12px] font-medium text-white/85">
+              <span className="max-w-[340px] truncate">{[quotation.guestName, quotation.destination].filter(Boolean).join(' · ') || 'Untitled quotation'}</span>
+              {quotation.queryId && <button onClick={() => navigate(`/app/queries/${quotation.queryId}`)} className="shrink-0 font-bold text-teal-200 hover:underline" title="Open source query">↗ {quotation.queryId}</button>}
             </div>
           </div>
         </div>
 
-        <div className="qb-toolbar flex items-center gap-1.5 flex-wrap lg:flex-nowrap lg:shrink-0 w-full lg:w-auto">
-          {/* View toggle */}
-          {!agentPortal && <div className="flex items-center rounded-md border border-slate-200 p-0.5 bg-slate-50 shadow-sm">
-            <button
-              onClick={() => setViewMode('internal')}
-              className={`px-2 py-1 text-[10px] font-bold rounded-[4px] transition-all ${viewMode === 'internal' ? 'bg-white text-slate-900 shadow-sm border border-slate-200/60' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'}`}
-            >
-              Internal
-            </button>
-            <button
-              onClick={() => setViewMode('client')}
-              className={`px-2 py-1 text-[10px] font-bold rounded-[4px] transition-all ${viewMode === 'client' ? 'bg-[#0e8a85] text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'}`}
-            >
-              <span className="sm:hidden">Client</span><span className="hidden sm:inline">Client Preview</span>
-            </button>
+        <div className="flex w-full flex-wrap items-center gap-1.5 lg:w-auto lg:justify-end">
+          {!agentPortal && <div className="qb-seg">
+            <button type="button" onClick={() => setViewMode('internal')} className={viewMode === 'internal' ? 'on' : ''}>Internal</button>
+            <button type="button" onClick={() => setViewMode('client')} className={viewMode === 'client' ? 'on' : ''}>Client view</button>
           </div>}
-
-          {viewMode === 'client' && (
-            <button
-              type="button"
-              onClick={() => updateClientPdfSettings({ showPrice: !clientPdfSettings.showPrice })}
-              className={`px-2 py-1 text-[10px] font-bold rounded border shadow-sm transition-all ${clientPdfSettings.showPrice ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}
-              title="Show or hide the package price in Client Preview, client PDFs, and client email attachments"
-            >
-              Price: {clientPdfSettings.showPrice ? 'On' : 'Off'}
-            </button>
-          )}
-
-          <div className="hidden sm:block w-px h-5 bg-slate-200 mx-0.5" />
-
-          <div
-            role="status"
-            aria-live="polite"
-            title={autoSaveState === 'error' ? 'The latest edit could not be saved. Change a field again to retry automatically.' : autoSaveState === 'saving' ? 'Saving quotation changes automatically' : isDirty ? 'Changes are queued to save automatically' : 'All quotation changes are saved automatically'}
-            className={`flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold shadow-sm ${autoSaveState === 'error' ? 'border-red-200 bg-red-50 text-red-700' : autoSaveState === 'saving' ? 'border-blue-200 bg-blue-50 text-blue-700' : isDirty ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700'}`}
-          >
-            {autoSaveState === 'saving' ? <Loader2 className="w-3 h-3 animate-spin" /> : autoSaveState === 'error' ? <XCircle className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3" />}
-            {autoSaveState === 'saving' ? 'Saving…' : autoSaveState === 'error' ? 'Save failed' : isDirty ? 'Changes queued' : 'Saved'}
+          {viewMode === 'client' && <button type="button" onClick={() => updateClientPdfSettings({ showPrice: !clientPdfSettings.showPrice })} className="qb-btn" title="Show or hide the package price in Client Preview, client PDFs, and client email attachments">Price: {clientPdfSettings.showPrice ? 'On' : 'Off'}</button>}
+          <button type="button" title={quotation.hasUnrevisedChanges ? 'Saved changes require a revision before they affect Booking' : 'Create and save a new quotation revision'} onClick={handleCreateRevision} className={`qb-btn ${quotation.hasUnrevisedChanges ? 'qb-btn-warn' : ''}`}><RefreshCw /> {quotation.hasUnrevisedChanges ? 'Revision*' : 'Revision'}</button>
+          <button type="button" onClick={() => setSendPickerOpen(true)} className="qb-btn"><Send /> Send</button>
+          <button type="button" onClick={requestConfiguredPdfDownload} className="qb-btn"><Download /> PDF</button>
+          <button type="button" onClick={async () => { const saved = isDirty || !quotation.id || autoSavePromiseRef.current ? await flushQuotationAutosave() : quotation; if (saved?.id) setDeskOpen(true); else toast.error('Save the quotation first.'); }} title="Branded PDF, customer link, terms and history" className="qb-btn"><Sparkles /> Customer quote</button>
+          <div className="relative">
+            <button type="button" aria-haspopup="menu" aria-expanded={moreOpen} aria-label="More options" onClick={() => setMoreOpen((open) => !open)} className="qb-btn"><MoreHorizontal /> More</button>
+            {moreOpen && <>
+              <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
+              <div role="menu" className="qb-menu absolute left-0 top-10 z-50 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl sm:left-auto sm:right-0" onClick={() => setMoreOpen(false)}>
+                {quotation.id && <button type="button" role="menuitem" onClick={() => setEmailLogsOpen(true)}><History /> Mail history ({quotationEmailLogs.length})</button>}
+                <button type="button" role="menuitem" onClick={() => { setViewMode('client'); setActiveTab('preview'); setPdfSettingsOpen(true); }}><Settings /> PDF settings</button>
+                {quotation.id && <button type="button" role="menuitem" onClick={() => navigate('/app/documents/pdf-template-settings')}><Palette /> PDF templates</button>}
+                {quotation.versions?.length > 0 && <button type="button" role="menuitem" onClick={() => setShowVersions(true)}><RotateCcw /> Restore a version</button>}
+              </div>
+            </>}
           </div>
-          
-          <button title={quotation.hasUnrevisedChanges ? 'Saved changes require a revision before they affect Booking' : 'Create and save a new quotation revision'} onClick={handleCreateRevision} className={`flex items-center gap-1 px-2 py-1 bg-white border border-slate-200 rounded text-[10px] font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-50 hover:border-slate-300 shadow-sm transition-all ${quotation.hasUnrevisedChanges ? 'border-yellow-400 text-yellow-700 bg-yellow-50 hover:bg-yellow-100' : ''}`}>
-            <RefreshCw className="w-3 h-3 text-slate-400" /> <span className="hidden sm:inline">{quotation.hasUnrevisedChanges ? 'Revision*' : 'Revision'}</span>{quotation.hasUnrevisedChanges && <span className="sm:hidden">*</span>}
-          </button>
-
-          {quotation.versions?.length > 0 && <button type="button" onClick={() => setShowVersions(true)} title="Preview or restore a previous quotation version" className="flex items-center gap-1 px-2 py-1 bg-amber-50 border border-amber-300 rounded text-[10px] font-bold text-amber-800 hover:bg-amber-100 shadow-sm transition-all">
-            <RotateCcw className="w-3 h-3" /> <span className="hidden sm:inline">Restore</span>
-          </button>}
-
-          <button type="button" onClick={async () => { const saved = isDirty || !quotation.id || autoSavePromiseRef.current ? await flushQuotationAutosave() : quotation; if (saved?.id) setDeskOpen(true); else toast.error('Save the quotation first.'); }} title="Branded PDF, customer link, terms and history" className="flex items-center gap-1 px-2 py-1 bg-[#0e8a85] rounded text-[10px] font-bold text-white hover:bg-[#0b7773] shadow-sm">
-            <Sparkles className="w-3 h-3" /> Customer quote
-          </button>
-          {deskOpen && <QuotationDesk quotationId={quotation.id} onClose={() => setDeskOpen(false)} onChanged={async () => { const fresh = await fetchRecord('quotations', quotation.id); if (fresh) { setQuotation(fresh); dirtyRef.current = false; setIsDirty(false); setAutoSaveState('saved'); } }} />}
-
-          <button onClick={() => setSendPickerOpen(true)} className="flex items-center gap-1 px-2 py-1 bg-white border border-slate-200 rounded text-[10px] font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-50 hover:border-slate-300 shadow-sm transition-all">
-            <Send className="w-3 h-3 text-slate-400" /> Send
-          </button>
-          
-          {quotation.id && <button onClick={() => setEmailLogsOpen(true)} className="flex items-center gap-1 px-2 py-1 bg-emerald-50 border border-emerald-200 rounded text-[10px] font-bold text-emerald-700 hover:bg-emerald-100 shadow-sm transition-all">
-            <History className="w-3 h-3" /> <span className="hidden sm:inline">Mail </span>({quotationEmailLogs.length})
-          </button>}
-          
-          <button onClick={() => { setViewMode('client'); setActiveTab('preview'); setPdfSettingsOpen(true); }} title="Configure this quotation's client PDF" className="flex items-center gap-1 px-2 py-1 bg-purple-50 border border-purple-200 rounded text-[10px] font-bold text-purple-700 hover:bg-purple-100 shadow-sm transition-all">
-            <Settings className="w-3 h-3" /> <span className="hidden sm:inline">PDF Settings</span>
-          </button>
-          {quotation.id && (
-            <button onClick={() => navigate('/app/documents/pdf-template-settings')} title="Manage shared PDF templates" className="flex items-center gap-1 px-2 py-1 bg-violet-50 border border-violet-200 rounded text-[10px] font-bold text-violet-700 hover:bg-violet-100 shadow-sm transition-all">
-              <Palette className="w-3 h-3" /> <span className="hidden sm:inline">Template</span>
-            </button>
-          )}
-          
-          <button onClick={requestConfiguredPdfDownload} className="flex items-center gap-1 px-2 py-1 bg-blue-50 border border-blue-200 rounded text-[10px] font-bold text-blue-700 hover:bg-blue-100 shadow-sm transition-all">
-            <Download className="w-3 h-3" /> PDF
-          </button>
-
-          {(quotation.status === 'Accepted' || quotation.status === 'Confirmed') && (
-            <button onClick={() => linkedBooking ? toast.error(`This quotation is already booked as ${linkedBooking.id}.`) : handleConvertToBooking()} className="ml-auto lg:ml-0 flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-[#10b981] to-[#059669] text-white rounded text-[10px] font-bold hover:from-[#059669] hover:to-[#047857] shadow-sm shadow-emerald-500/25 transition-all">
-              <BookOpen className="w-3 h-3" /> {linkedBooking ? 'Already Booked' : 'Book'}
-            </button>
-          )}
-          {quotation.status !== 'Accepted' && quotation.status !== 'Confirmed' && (
-            <button
-              onClick={handleAcceptRevision}
-              disabled={pendingHotelAvailability}
-              title={pendingHotelAvailability ? 'Mark Every Selected Hotel Stay Available In Hotel Availability Before Accepting.' : 'Accept Quotation'}
-              className="ml-auto lg:ml-0 flex items-center gap-1.5 px-3 py-1 bg-[#1e293b] text-white rounded text-[10px] font-bold hover:bg-black shadow-sm shadow-slate-900/10 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <BookOpen className="w-3 h-3" /> Accept
-            </button>
-          )}
+          {quotation.status === 'Accepted' || quotation.status === 'Confirmed'
+            ? <button type="button" onClick={() => linkedBooking ? toast.error(`This quotation is already booked as ${linkedBooking.id}.`) : handleConvertToBooking()} className="qb-btn qb-btn-primary"><BookOpen /> {linkedBooking ? 'Already booked' : 'Book'}</button>
+            : <button type="button" onClick={handleAcceptRevision} disabled={pendingHotelAvailability} title={pendingHotelAvailability ? 'Mark every selected hotel stay available in Hotel Availability before accepting.' : 'Accept quotation'} className="qb-btn qb-btn-primary"><CheckCircle2 /> Accept</button>}
         </div>
       </div>
+      {deskOpen && <QuotationDesk quotationId={quotation.id} onClose={() => setDeskOpen(false)} onChanged={async () => { const fresh = await fetchRecord('quotations', quotation.id); if (fresh) { setQuotation(fresh); dirtyRef.current = false; setIsDirty(false); setAutoSaveState('saved'); } }} />}
 
       {/* Editable Quotation Info Bar */}
       {viewMode === 'internal' && (
-        <div className="qb-info bg-[#f8fafc] border-b border-slate-200 px-3 sm:px-5 py-2.5 flex-shrink-0 no-print max-h-[60vh] overflow-y-auto md:max-h-none md:overflow-visible">
-          <button type="button" onClick={() => setInfoOpen((open) => !open)} className="md:hidden w-full flex items-center justify-between gap-2 text-left py-0.5" aria-expanded={infoOpen}>
-            <div className="min-w-0">
-              <div className="text-[11px] font-bold text-slate-800 truncate">{quotation.guestName || 'Guest not set'} · {quotation.destination || 'Destination'}</div>
-              <div className="text-[10px] font-medium text-slate-500 truncate">{formatDate(quotation.travelDate) || '—'} → {formatDate(quotation.endDate) || '—'} · {quotation.adults || 0}A {quotation.children || 0}C · {quotation.rooms || 0} rm</div>
-            </div>
-            <span className="flex items-center gap-1 text-[10px] font-bold text-primary-600 shrink-0">{infoOpen ? 'Hide' : 'Edit details'}<ChevronDown className={`w-3.5 h-3.5 transition-transform ${infoOpen ? 'rotate-180' : ''}`} /></span>
+        <div className="qb-info bg-[#f4f7fb] border-b border-slate-200 px-3 py-2 sm:px-4 flex-shrink-0 no-print max-h-[60vh] overflow-y-auto md:max-h-none md:overflow-visible">
+          <button type="button" onClick={() => setInfoOpen((open) => !open)} className={`${activeTab === 'itinerary' ? 'md:hidden' : ''} w-full flex items-center justify-between gap-2 text-left py-0.5`} aria-expanded={infoOpen}>
+            <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+              {[
+                [CalendarDays, `${formatDate(quotation.travelDate) || '—'} → ${formatDate(quotation.endDate) || '—'}`, '#1d7fc0'],
+                [Users, `${quotation.adults || 0} adults${Number(quotation.children) ? `, ${quotation.children} children` : ''}`, '#7c5bd6'],
+                [BedDouble, `${quotation.rooms || 0} room${Number(quotation.rooms) === 1 ? '' : 's'}`, '#0b9c8f'],
+                [Clock, `Valid until ${formatDate(quotation.validUntil) || '—'}`, '#e8740c'],
+              ].map(([Icon, text, color]) => <span key={text} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#13234f]"><Icon className="h-3.5 w-3.5" style={{ color }} />{text}</span>)}
+            </span>
+            <span className="flex items-center gap-1 text-[12px] font-bold text-[#0e8a85] shrink-0">{infoOpen ? 'Hide' : 'Edit details'}<ChevronDown className={`w-3.5 h-3.5 transition-transform ${infoOpen ? 'rotate-180' : ''}`} /></span>
           </button>
-          <div className={`${infoOpen ? 'grid' : 'hidden'} md:!grid grid-cols-6 md:grid-cols-12 gap-x-2.5 gap-y-2 mt-1.5 md:mt-0`}>
+          <div className={`${infoOpen ? 'grid md:!flex' : activeTab === 'itinerary' ? 'hidden md:!flex' : 'hidden'} qb-strip grid-cols-6 gap-x-2 gap-y-1.5 mt-1.5 md:mt-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2`}>
 
             {/* Agent */}
-            <div className="col-span-3 md:col-span-2">
+            <div className="qb-wide col-span-3 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Agent</label>
               <select value={b2cMode ? quotation.salesAgentId || '' : quotation.agentId || ''} onChange={e => {
                 const agent = availableAgents.find(a => a.id === e.target.value);
@@ -1166,7 +1107,7 @@ export default function QuotationBuilder() {
               </select>
             </div>
 
-            {b2cMode && <div className="col-span-3 md:col-span-2">
+            {b2cMode && <div className="qb-wide col-span-3 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">B2C Client</label>
               <select value={selectedB2cId || ''} onChange={e => {
                 const client = b2cClients.find((item) => item.id === e.target.value);
@@ -1178,7 +1119,7 @@ export default function QuotationBuilder() {
             </div>}
 
             {/* Guest */}
-            <div className="col-span-3 md:col-span-2">
+            <div className="qb-wide col-span-3 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Guest</label>
               <input type="text" value={quotation.guestName || ''} onChange={e => {
                 const name = e.target.value;
@@ -1188,25 +1129,31 @@ export default function QuotationBuilder() {
             </div>
 
             {/* Destination */}
-            <div className={`${b2cMode ? 'col-span-3' : 'col-span-6'} md:col-span-2`}>
+            <div className={`qb-wide ${b2cMode ? 'col-span-3' : 'col-span-6'} md:col-span-2`}>
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Destination</label>
               <input type="text" value={quotation.destination || ''} onChange={e => updateQuot({ destination: e.target.value })} className="w-full text-[11px] h-7 md:h-6 px-1.5 rounded border border-slate-200 bg-white focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" placeholder="Destination" />
             </div>
 
             {/* Travel */}
-            <div className="col-span-2 md:col-span-2">
+            <div className="qb-date col-span-2 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Travel</label>
               <DateInput compact value={quotation.travelDate || ''} onChange={(travelDate) => updateQuot({ travelDate, duration: durationFromTravelDates(travelDate, quotation.endDate) })} className="w-full text-[11px] h-7 md:h-6 px-1 rounded border border-slate-200 bg-white focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" ariaLabel="Travel date in DD-MM-YYYY format" />
             </div>
 
             {/* End */}
-            <div className="col-span-2 md:col-span-2">
+            <div className="qb-date col-span-2 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">End</label>
               <DateInput compact value={quotation.endDate || ''} min={quotation.travelDate || undefined} onChange={(endDate) => updateQuot({ endDate, duration: durationFromTravelDates(quotation.travelDate, endDate) })} className="w-full text-[11px] h-7 md:h-6 px-1 rounded border border-slate-200 bg-white focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" ariaLabel="End date in DD-MM-YYYY format" />
             </div>
 
+            {/* Valid Until */}
+            <div className="qb-date col-span-2 md:col-span-2">
+              <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Valid Until</label>
+              <DateInput compact value={quotation.validUntil || ''} onChange={(validUntil) => updateQuot({ validUntil })} className="w-full text-[11px] h-7 md:h-6 px-1 rounded border border-slate-200 bg-white focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" ariaLabel="Valid-until date in DD-MM-YYYY format" />
+            </div>
+
             {/* Pax */}
-            <div className="col-span-3 md:col-span-2">
+            <div className="qb-pax col-span-3 md:col-span-2">
               <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Adults / Children</label>
               <div className="flex gap-0.5">
                 <input type="number" value={quotation.adults ?? ''} onChange={e => updateQuot({ adults: e.target.value === '' ? '' : Number(e.target.value) })} className="w-full text-[11px] h-7 md:h-6 px-0.5 rounded border border-slate-200 bg-white text-center focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" min="1" title="Adults" />
@@ -1215,15 +1162,9 @@ export default function QuotationBuilder() {
             </div>
 
             {/* Rooms */}
-            <div className="col-span-3 md:col-span-1">
-              <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Rms</label>
+            <div className="qb-num col-span-3 md:col-span-1">
+              <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Rooms</label>
               <input type="number" value={quotation.rooms ?? ''} onChange={e => updateQuot({ rooms: e.target.value === '' ? '' : Number(e.target.value) })} className="w-full text-[11px] h-7 md:h-6 px-0.5 rounded border border-slate-200 bg-white text-center focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" min="1" />
-            </div>
-
-            {/* Valid Until */}
-            <div className="col-span-2 md:col-span-2">
-              <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Valid Until</label>
-              <DateInput compact value={quotation.validUntil || ''} onChange={(validUntil) => updateQuot({ validUntil })} className="w-full text-[11px] h-7 md:h-6 px-1 rounded border border-slate-200 bg-white focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" ariaLabel="Valid-until date in DD-MM-YYYY format" />
             </div>
 
             {/* Divider */}
@@ -1232,7 +1173,7 @@ export default function QuotationBuilder() {
             {/* Room Allocation */}
             <div className="col-span-6 md:hidden text-[8px] font-bold text-slate-400 uppercase tracking-widest -mb-0.5 mt-0.5">Room allocation</div>
             {[['sgl', 'SGL'], ['dbl', 'DBL'], ['adultExtraBed', 'EXB'], ['cwb', 'CWB'], ['cnb', 'CNB'], ['inf', 'INF']].map(([key, label]) => (
-              <div key={key} className="col-span-1">
+              <div key={key} className="qb-num col-span-1">
                 <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5 text-center">{label}</label>
                 <input type="number" min="0" value={quotation.roomAllocation?.[key] || ''} onChange={e => updateRoomAllocation(key, e.target.value)} className="w-full text-[11px] h-7 md:h-6 px-0.5 rounded border border-slate-200 bg-white text-center focus:border-primary-400 focus:ring-1 focus:ring-primary-400 outline-none transition-colors" title={label} />
               </div>
@@ -1240,13 +1181,13 @@ export default function QuotationBuilder() {
 
             {/* Child age badges */}
             {quotation.children > 0 && (
-              <div className="col-span-6 md:col-span-12 flex flex-wrap items-end gap-1 pb-0.5">
+              <div className="qb-ages col-span-6 flex flex-wrap items-center gap-1">
                 {Array.from({ length: Math.max(0, Number(quotation.children || 0)) }, (_, index) => {
                   const age = quotation.childAges?.[index];
                   const hasAge = age !== '' && age !== null && age !== undefined && Number.isFinite(Number(age));
                   return (
                     <span key={`child-detail-${index}`} className="rounded bg-blue-50 border border-blue-100 px-1 py-0.5 text-[9px] font-semibold text-blue-600 whitespace-nowrap" title={hasAge ? `Child ${index + 1}: ${age} years` : `Child ${index + 1}: age not entered`}>
-                      C{index + 1}:{hasAge ? `${age}y` : '—'}
+                      Child {index + 1}: {hasAge ? `${age}y` : '—'}
                     </span>
                   );
                 })}
@@ -1258,7 +1199,7 @@ export default function QuotationBuilder() {
       )}
 
       {/* Tabs */}
-        <div className="qb-tabs flex items-center gap-1 overflow-x-auto bg-white border-b border-slate-200 px-3 sm:px-5 py-2 no-print [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="qb-tabs flex shrink-0 items-center gap-1 overflow-x-auto bg-white border-b border-slate-200 px-3 sm:px-4 py-1.5 no-print [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {visibleTabs.map(tab => (
             <button
               key={tab.id}
@@ -1351,7 +1292,7 @@ export default function QuotationBuilder() {
 
         {activeTab === 'pricing' && (
           <div className="flex-1 overflow-y-auto">
-            <PricingFullView 
+            <PricingView 
               pricing={recalcPricing} 
               quotation={quotation} 
               onUpdate={updatePricing} 
@@ -1361,7 +1302,7 @@ export default function QuotationBuilder() {
         )}
 
         {activeTab === 'terms' && (
-          <div className="flex-1 overflow-y-auto p-2 sm:p-6">
+          <div className="flex-1 overflow-y-auto p-2 sm:p-4">
             <TermsEditor quotation={quotation} onChange={updateQuot} />
           </div>
         )}
@@ -1622,6 +1563,7 @@ function HotelAvailabilityTab({ quotation, onSelectedHotelStatus }) {
   }, [bodyHtml, composerOpen, quotation?.id, selected]);
   const rows = data?.rows || [];
   const selectedStays = rows.filter((row) => row.selected);
+  const stayCount = (status) => selectedStays.filter((row) => row.status === status).length;
   const canAccept = selectedStays.length > 0 && selectedStays.every((row) => row.status === 'Available');
   const recipientRows = (row) => rows.filter((item) => item.emailGroupKey === row.emailGroupKey);
   const selectedRecipientCount = new Set(rows.filter((row) => selected.includes(row.key)).map((row) => row.emailGroupKey)).size;
@@ -1658,12 +1600,18 @@ function HotelAvailabilityTab({ quotation, onSelectedHotelStatus }) {
     } catch (error) { toast.error(error.message); } finally { setSending(false); }
   };
   if (!quotation?.id) return <div className="mx-auto max-w-3xl rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Save the quotation first, then send hotel availability requests.</div>;
-  if (loading && !data) return <div className="py-12 text-center text-sm text-slate-500">Loading hotel availability…</div>;
+  if (loading && !data) return <PageLoader label="Loading hotel availability…" />;
   return <div className="mx-auto max-w-7xl space-y-3 sm:space-y-4">
-    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-3"><div><h2 className="text-base font-extrabold text-slate-800 sm:text-lg">Hotel Supplier Availability</h2><p className="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">Suppliers Are Identified By Their Unique Email Address And Active Hotel Master Rate Contracts. Selecting An Email Selects Every Hotel That Supplier Handles In That Destination, Then Sends One Combined Rate And Availability Request. Every Selected Hotel Stay Must Be Marked Available Before Quotation Acceptance.</p></div><div className="grid grid-cols-2 gap-2 sm:flex"><button onClick={() => setLogsOpen(true)} className="btn-secondary h-8 justify-center text-xs"><History className="h-3.5 w-3.5" /> Mail Logs ({data?.logs?.length || 0})</button><button onClick={() => setComposerOpen(true)} disabled={!selected.length} className="btn-primary h-8 justify-center text-xs disabled:opacity-50"><Mail className="h-3.5 w-3.5" /> Email Selected ({selectedRecipientCount})<span className="hidden sm:inline">&nbsp;Supplier{selectedRecipientCount === 1 ? '' : 's'}</span></button></div></div>
-    <div className={`rounded-xl border px-3 py-2 text-[11px] font-semibold sm:p-3 sm:text-xs ${canAccept ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>{canAccept ? 'All Selected Hotel Stays Are Available. This Quotation Can Now Be Accepted.' : `${selectedStays.filter((row) => row.status !== 'Available').length} Selected Hotel Stay(s) Still Require Availability Confirmation.`}</div>
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3"><div><h2 className="text-[15px] font-extrabold text-[#13234f]">Hotel availability</h2><p className="mt-0.5 text-[12px] text-slate-500">Tick a hotel to email its supplier. Every stay must be marked Available before the quotation can be accepted.</p></div><div className="grid grid-cols-2 gap-2 sm:flex"><button onClick={() => setLogsOpen(true)} className="btn-secondary h-8 justify-center text-xs"><History className="h-3.5 w-3.5" /> Mail log ({data?.logs?.length || 0})</button><button onClick={() => setComposerOpen(true)} disabled={!selected.length} className="btn-primary h-8 justify-center text-xs disabled:opacity-50"><Mail className="h-3.5 w-3.5" /> Email suppliers ({selectedRecipientCount})</button></div></div>
+    {rows.length > 0 && <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <StatCard label="Hotel stays" value={selectedStays.length} icon={Hotel} tone="navy" />
+      <StatCard label="Available" value={stayCount('Available')} share={selectedStays.length ? (stayCount('Available') / selectedStays.length) * 100 : 0} icon={CheckCircle2} tone="green" />
+      <StatCard label="Waiting" value={stayCount('Pending') + stayCount('Requested')} icon={Clock} tone="amber" />
+      <StatCard label="Unavailable" value={stayCount('Unavailable')} icon={XCircle} tone="rose" />
+    </div>}
+    <div className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-[12px] font-bold ${canAccept ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>{canAccept ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <Info className="h-4 w-4 shrink-0" />}{canAccept ? 'All hotel stays are available. This quotation can be accepted.' : `${selectedStays.filter((row) => row.status !== 'Available').length} hotel stay(s) still need confirmation.`}</div>
     {selected.length > 0 && <label className="block rounded-xl border border-slate-200 bg-slate-50 p-3"><span className="form-label">Additional CC emails</span><input value={ccMails} onChange={(event) => setCcMails(event.target.value)} className="form-input" placeholder="reservations@hotel.com, manager@hotel.com" /><span className="mt-1 block text-[10px] text-slate-500">Other saved supplier or hotel contacts are CC’ed automatically. Add more addresses here, separated by commas.</span></label>}
-    {!rows.length ? <div className="rounded-xl border border-dashed border-slate-200 py-12 text-center text-sm text-slate-400">No hotel stays are included in this quotation.</div> : <><div className="space-y-2 md:hidden">{rows.map((row) => { const sameRecipient = recipientRows(row); const recipientSelected = sameRecipient.every((item) => selected.includes(item.key)); return <div key={`m-${row.key}`} className="rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm"><div className="flex items-start gap-2"><input type="checkbox" className="mt-1 shrink-0" checked={recipientSelected} disabled={!row.recipientEmail} onChange={(event) => toggleRecipient(row, event.target.checked)} title="Select this supplier email and every hotel it handles in this destination" /><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><div className="min-w-0 text-[13px] font-bold leading-tight text-slate-800">{row.hotelName}</div><span className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold ${row.status === 'Available' ? 'bg-emerald-100 text-emerald-700' : row.status === 'Unavailable' ? 'bg-red-100 text-red-700' : row.status === 'Requested' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}`}>{row.status}</span></div><div className="mt-0.5 text-[10px] text-slate-500">{[row.roomType, row.mealPlan, row.rooms ? `${row.rooms} room(s)` : ''].filter(Boolean).join(' · ')}</div></div></div><div className="mt-2 grid grid-cols-2 gap-1.5 text-[11px]"><div className="rounded-lg bg-slate-50 px-2 py-1"><div className="text-[9px] font-bold uppercase text-slate-400">Destination</div><div className="font-semibold text-slate-700">{row.destination || '—'}</div></div><div className="rounded-lg bg-slate-50 px-2 py-1"><div className="text-[9px] font-bold uppercase text-slate-400">Dates</div><div className="font-semibold text-slate-700">{formatDate(row.checkIn)} → {formatDate(row.checkOut)}</div></div></div><div className="mt-1.5 rounded-lg bg-slate-50 px-2 py-1 text-[11px]"><div className="text-[9px] font-bold uppercase text-slate-400">Supplier</div><div className="truncate font-semibold text-slate-700">{row.supplierName || row.hotelName}</div><div className={row.recipientEmail ? 'truncate text-[10px] text-slate-500' : 'text-[10px] text-red-600'}>{row.recipientEmail || 'No supplier email'}</div>{row.recipientEmail && <div className="text-[9px] font-semibold text-blue-700">Handles {row.supplierHotelCount} hotel{row.supplierHotelCount === 1 ? '' : 's'} in {row.destination || 'this destination'}</div>}</div><div className="mt-2 flex items-center justify-between gap-2"><div className="text-[9px] text-slate-400">{row.lastSentAt ? `Sent ${mailDateTime(row.lastSentAt)}` : 'Not requested yet'}</div><select value={row.status} onChange={(event) => updateStatus(row, event.target.value)} className="h-7 rounded border border-slate-200 bg-white px-2 text-[10px]"><option>Pending</option><option>Requested</option><option>Available</option><option>Unavailable</option></select></div></div>; })}</div><div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white md:block"><table className="w-full text-xs"><thead className="bg-slate-800 text-white"><tr><th className="w-10 p-3"></th><th className="p-3 text-left">Hotel / stay</th><th className="p-3 text-left">Destination & dates</th><th className="p-3 text-left">Supplier email</th><th className="p-3 text-left">Status</th><th className="p-3 text-right">Action</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map((row) => { const sameRecipient = recipientRows(row); const recipientSelected = sameRecipient.every((item) => selected.includes(item.key)); return <tr key={row.key} className="bg-blue-50/30"><td className="p-3 text-center"><input type="checkbox" checked={recipientSelected} disabled={!row.recipientEmail} onChange={(event) => toggleRecipient(row, event.target.checked)} title="Select this supplier email and every hotel it handles in this destination" /></td><td className="p-3"><div className="font-bold text-slate-800">{row.hotelName}</div><div className="mt-1 inline-block rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold text-blue-700">SELECTED IN QUOTATION</div><div className="mt-1 text-[10px] text-slate-500">{[row.roomType, row.mealPlan, row.rooms ? `${row.rooms} room(s)` : ''].filter(Boolean).join(' · ')}</div></td><td className="p-3 text-slate-600"><div>{row.destination || '—'}</div><div className="mt-1 text-[10px]">{formatDate(row.checkIn)} to {formatDate(row.checkOut)}</div></td><td className="p-3"><div className="font-semibold text-slate-700">{row.supplierName || row.hotelName}</div><div className={row.recipientEmail ? 'mt-1 text-[10px] text-slate-500' : 'mt-1 text-[10px] text-red-600'}>{row.recipientEmail || 'No supplier email'}</div>{row.recipientEmail && <div className="mt-1 text-[9px] font-semibold text-blue-700">Handles {row.supplierHotelCount} hotel{row.supplierHotelCount === 1 ? '' : 's'} in {row.destination || 'this destination'}</div>}</td><td className="p-3"><span className={`rounded px-2 py-1 text-[10px] font-bold ${row.status === 'Available' ? 'bg-emerald-100 text-emerald-700' : row.status === 'Unavailable' ? 'bg-red-100 text-red-700' : row.status === 'Requested' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}`}>{row.status}</span>{row.lastSentAt && <div className="mt-1 text-[9px] text-slate-400">Sent {mailDateTime(row.lastSentAt)}</div>}</td><td className="p-3 text-right"><select value={row.status} onChange={(event) => updateStatus(row, event.target.value)} className="h-7 rounded border border-slate-200 bg-white px-2 text-[10px]"><option>Pending</option><option>Requested</option><option>Available</option><option>Unavailable</option></select></td></tr>; })}</tbody></table></div></>}
+    {!rows.length ? <div className="rounded-xl border border-dashed border-slate-200 py-12 text-center text-sm text-slate-400">No hotel stays are included in this quotation.</div> : <><div className="space-y-2 md:hidden">{rows.map((row) => { const sameRecipient = recipientRows(row); const recipientSelected = sameRecipient.every((item) => selected.includes(item.key)); return <div key={`m-${row.key}`} className="rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm"><div className="flex items-start gap-2"><input type="checkbox" className="mt-1 shrink-0" checked={recipientSelected} disabled={!row.recipientEmail} onChange={(event) => toggleRecipient(row, event.target.checked)} title="Select this supplier email and every hotel it handles in this destination" /><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><div className="min-w-0 text-[13px] font-bold leading-tight text-slate-800">{row.hotelName}</div><span className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold ${row.status === 'Available' ? 'bg-emerald-100 text-emerald-700' : row.status === 'Unavailable' ? 'bg-red-100 text-red-700' : row.status === 'Requested' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}`}>{row.status}</span></div><div className="mt-0.5 text-[10px] text-slate-500">{[row.roomType, row.mealPlan, row.rooms ? `${row.rooms} room(s)` : ''].filter(Boolean).join(' · ')}</div></div></div><div className="mt-2 grid grid-cols-2 gap-1.5 text-[11px]"><div className="rounded-lg bg-slate-50 px-2 py-1"><div className="text-[9px] font-bold uppercase text-slate-400">Destination</div><div className="font-semibold text-slate-700">{row.destination || '—'}</div></div><div className="rounded-lg bg-slate-50 px-2 py-1"><div className="text-[9px] font-bold uppercase text-slate-400">Dates</div><div className="font-semibold text-slate-700">{formatDate(row.checkIn)} → {formatDate(row.checkOut)}</div></div></div><div className="mt-1.5 rounded-lg bg-slate-50 px-2 py-1 text-[11px]"><div className="text-[9px] font-bold uppercase text-slate-400">Supplier</div><div className="truncate font-semibold text-slate-700">{row.supplierName || row.hotelName}</div><div className={row.recipientEmail ? 'truncate text-[10px] text-slate-500' : 'text-[10px] text-red-600'}>{row.recipientEmail || 'No supplier email'}</div>{row.recipientEmail && <div className="text-[9px] font-semibold text-blue-700">Handles {row.supplierHotelCount} hotel{row.supplierHotelCount === 1 ? '' : 's'} in {row.destination || 'this destination'}</div>}</div><div className="mt-2 flex items-center justify-between gap-2"><div className="text-[9px] text-slate-400">{row.lastSentAt ? `Sent ${mailDateTime(row.lastSentAt)}` : 'Not requested yet'}</div><select value={row.status} onChange={(event) => updateStatus(row, event.target.value)} className="h-7 rounded border border-slate-200 bg-white px-2 text-[10px]"><option>Pending</option><option>Requested</option><option>Available</option><option>Unavailable</option></select></div></div>; })}</div><div className="hidden overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_10px_28px_-20px_rgba(19,35,79,.4)] md:block"><table data-sortable="false" className="w-full text-xs"><thead className="border-b border-slate-200 bg-[#eef3f9]"><tr><th className="w-10 p-3"></th><th className="p-3 text-left">Hotel / stay</th><th className="p-3 text-left">Destination & dates</th><th className="p-3 text-left">Supplier email</th><th className="p-3 text-left">Status</th><th className="p-3 text-right">Update status</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map((row) => { const sameRecipient = recipientRows(row); const recipientSelected = sameRecipient.every((item) => selected.includes(item.key)); return <tr key={row.key}><td className="p-3 text-center"><input type="checkbox" checked={recipientSelected} disabled={!row.recipientEmail} onChange={(event) => toggleRecipient(row, event.target.checked)} title="Select this supplier email and every hotel it handles in this destination" /></td><td className="p-3"><div className="font-bold text-slate-800">{row.hotelName}</div><div className="mt-1 text-[10px] text-slate-500">{[row.roomType, row.mealPlan, row.rooms ? `${row.rooms} room(s)` : ''].filter(Boolean).join(' · ')}</div></td><td className="p-3 text-slate-600"><div>{row.destination || '—'}</div><div className="mt-1 text-[10px]">{formatDate(row.checkIn)} to {formatDate(row.checkOut)}</div></td><td className="p-3"><div className="font-semibold text-slate-700">{row.supplierName || row.hotelName}</div><div className={row.recipientEmail ? 'mt-1 text-[10px] text-slate-500' : 'mt-1 text-[10px] text-red-600'}>{row.recipientEmail || 'No supplier email'}</div>{row.recipientEmail && <div className="mt-1 text-[9px] font-semibold text-blue-700">Handles {row.supplierHotelCount} hotel{row.supplierHotelCount === 1 ? '' : 's'} in {row.destination || 'this destination'}</div>}</td><td className="p-3"><span className={`rounded px-2 py-1 text-[10px] font-bold ${row.status === 'Available' ? 'bg-emerald-100 text-emerald-700' : row.status === 'Unavailable' ? 'bg-red-100 text-red-700' : row.status === 'Requested' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}`}>{row.status}</span>{row.lastSentAt && <div className="mt-1 text-[9px] text-slate-400">Sent {mailDateTime(row.lastSentAt)}</div>}</td><td className="p-3 text-right"><select value={row.status} onChange={(event) => updateStatus(row, event.target.value)} className="h-7 rounded border border-slate-200 bg-white px-2 text-[10px]"><option>Pending</option><option>Requested</option><option>Available</option><option>Unavailable</option></select></td></tr>; })}</tbody></table></div></>}
     {composerOpen && <div className="modal-overlay as-drawer as-drawer-wide z-50 !p-2 sm:!p-4" onMouseDown={() => setComposerOpen(false)}><div className="modal-content flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-5xl flex-col overflow-hidden p-0 sm:w-full" onMouseDown={(event) => event.stopPropagation()}><div className="flex shrink-0 items-center gap-2 border-b border-slate-200 bg-slate-100 p-3 sm:gap-3 sm:p-4"><div className="hidden h-10 w-10 place-items-center sm:grid rounded-xl bg-emerald-50 text-emerald-700"><Hotel className="h-5 w-5" /></div><div className="flex-1"><h3 className="text-sm font-extrabold text-slate-800">Request Hotel Availability</h3><p className="text-[11px] text-slate-500">{selectedRecipientCount} Unique Hotel Supplier{selectedRecipientCount === 1 ? '' : 's'} Will Receive This Request.</p></div><button onClick={() => setComposerOpen(false)} className="p-1 text-slate-400"><X className="h-4 w-4" /></button></div><div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3 sm:space-y-4 sm:p-4"><div className="rounded-lg border border-blue-200 bg-blue-50 p-2 text-[11px] text-blue-800 sm:p-3 sm:text-xs">The enquiry details, every hotel stay and night, sightseeing and transfer requirements are generated from this quotation when sent. Only the message below can be edited.</div><label><span className="form-label">Email Subject</span><input value={subject} onChange={(event) => setSubject(event.target.value)} className="form-input" /></label><div><div className="mb-1 flex items-center justify-between"><span className="form-label mb-0">Message</span><button type="button" onClick={improveWithAi} disabled={improving} className="inline-flex items-center gap-1 rounded border border-violet-200 bg-violet-50 px-2 py-1 text-[10px] font-bold text-violet-700"><Sparkles className="h-3 w-3" /> {improving ? 'Improving…' : 'Improve with AI'}</button></div><RichTextEditor value={bodyHtml} onChange={setBodyHtml} /></div><div><div className="mb-1 flex items-center justify-between"><span className="form-label mb-0">Email Preview</span><span className="text-[10px] font-semibold text-slate-400">{previewRecipient?.recipientCount > 1 ? `Previewing ${previewRecipient.supplierEmail || 'the first supplier'} · each supplier receives only its own hotels` : previewRecipient?.supplierEmail ? `To: ${previewRecipient.supplierEmail}` : 'Automatic quotation details'}</span></div><div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">{previewLoading && !previewHtml ? <div className="grid h-28 place-items-center text-xs text-slate-500">Generating Email Preview…</div> : <iframe title="Hotel Availability Email Preview" sandbox="" srcDoc={previewHtml} className="h-[360px] w-full border-0 bg-white sm:h-[520px]" />}</div></div></div><div className="grid shrink-0 grid-cols-[auto_1fr] gap-2 border-t border-slate-200 bg-white p-2.5 sm:flex sm:justify-end sm:p-3"><button onClick={() => setComposerOpen(false)} className="btn-secondary justify-center">Cancel</button><button onClick={send} disabled={sending} className="btn-primary justify-center"><Mail className="h-4 w-4" /> {sending ? 'Sending…' : 'Send Availability Emails'}</button></div></div></div>}
     {logsOpen && <HotelAvailabilityLogModal logs={data?.logs || []} onClose={() => setLogsOpen(false)} />}
   </div>;
@@ -1839,158 +1787,6 @@ function RoomAllocationInputs({ value = {}, onChange, compact = false }) {
   </div>;
 }
 
-function PricingFullView({ pricing, quotation, onUpdate, onGeneratePDF }) {
-  const items = [
-    { label: 'Hotels', costKey: 'hotelCost', sellKey: 'hotelSelling' },
-    { label: 'Transfers', costKey: 'transferCost', sellKey: 'transferSelling' },
-    { label: 'Sightseeing', costKey: 'sightseeingCost', sellKey: 'sightseeingSelling' },
-    { label: 'Yachts', costKey: 'yachtCost', sellKey: 'yachtSelling' },
-    { label: 'Meals', costKey: 'mealCost', sellKey: 'mealSelling' },
-    { label: 'Guides', costKey: 'guideCost', sellKey: 'guideSelling' },
-    { label: 'Other Services', costKey: 'otherCost', sellKey: 'otherSelling' },
-    ...(pricing.globalMarkupAmount ? [{ label: 'Quotation markup', costKey: 'globalMarkupCost', sellKey: 'globalMarkupAmount' }] : []),
-  ];
-
-  const fmt = (n) => `฿${(n || 0).toLocaleString()}`;
-  const profit = (pricing.totalSelling || 0) - (pricing.totalCost || 0);
-  const margin = pricing.totalSelling > 0 ? ((profit / pricing.totalSelling) * 100).toFixed(2) : 0;
-  const quotationMarkup = profit;
-
-  return (
-    <div className="p-2 sm:p-6 max-w-5xl mx-auto">
-      <div className="flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-6">
-        <div className="p-2 bg-primary-50 rounded-lg">
-          <DollarSign className="w-5 h-5 text-primary-600" />
-        </div>
-        <h2 className="text-base sm:text-xl font-bold text-slate-900">Pricing & Profit Analysis</h2>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
-        {/* Cost table */}
-        <div className="lg:col-span-6">
-          <div className="card overflow-hidden shadow-sm h-full">
-            <div className="px-3 py-2 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
-              <h3 className="text-xs font-bold text-slate-800">Cost Breakdown</h3>
-              <div className="badge badge-blue text-[9px] py-0.5">Margin: {margin}%</div>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200">
-                  <tr>
-                    <th className="py-2 px-2 sm:px-3 text-left font-bold text-slate-500 uppercase tracking-wider text-[9px]">Category</th>
-                    <th className="py-2 px-2 sm:px-3 text-right font-bold text-slate-500 uppercase tracking-wider text-[9px]">Cost</th>
-                    <th className="hidden sm:table-cell py-2 px-3 text-right font-bold text-slate-500 uppercase tracking-wider text-[9px]">Markup</th>
-                    <th className="py-2 px-2 sm:px-3 text-right font-bold text-slate-500 uppercase tracking-wider text-[9px]">Selling</th>
-                    <th className="py-2 px-2 sm:px-3 text-right font-bold text-slate-500 uppercase tracking-wider text-[9px]">Profit</th>
-                    <th className="hidden sm:table-cell py-2 px-3 text-right font-bold text-slate-500 uppercase tracking-wider text-[9px]">Margin %</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {items.map(item => {
-                    const cost = pricing[item.costKey] || 0;
-                    const sell = pricing[item.sellKey] || 0;
-                    const itemProfit = sell - cost;
-                    const m = sell > 0 ? ((itemProfit / sell) * 100).toFixed(1) : 0;
-                    return (
-                      <tr key={item.label} className="hover:bg-slate-50/50 transition-colors">
-                        <td className="py-2 px-2 sm:px-3 font-semibold text-slate-700">{item.label}</td>
-                        <td className="py-2 px-2 sm:px-3 text-right text-slate-500">{fmt(cost)}</td>
-                        <td className="hidden sm:table-cell py-2 px-3 text-right text-blue-600 font-semibold">{fmt(itemProfit)}</td>
-                        <td className="py-2 px-2 sm:px-3 text-right font-bold text-slate-900">{fmt(sell)}</td>
-                        <td className="py-2 px-2 sm:px-3 text-right text-green-600 font-semibold">{fmt(itemProfit)}</td>
-                        <td className="hidden sm:table-cell py-2 px-3 text-right text-slate-500 text-[10px]">{m}%</td>
-                      </tr>
-                    );
-                  })}
-                  <tr className="bg-slate-50 border-t-2 border-slate-200">
-                    <td className="py-2 px-2 sm:px-3 font-black text-slate-900 uppercase text-[10px] tracking-wider">Total</td>
-                    <td className="py-2 px-2 sm:px-3 text-right font-bold text-slate-900">{fmt(pricing.totalCost)}</td>
-                    <td className="hidden sm:table-cell py-2 px-3 text-right font-bold text-blue-700">{fmt(quotationMarkup)}</td>
-                    <td className="py-2 px-2 sm:px-3 text-right font-black text-primary-700 text-xs sm:text-sm">{fmt(pricing.totalSelling)}</td>
-                    <td className="py-2 px-2 sm:px-3 text-right font-bold text-green-600">{fmt(profit)}</td>
-                    <td className="hidden sm:table-cell py-2 px-3 text-right font-bold text-slate-700">{margin}%</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        {/* Markup settings */}
-        <div className="lg:col-span-3">
-          <div className="card shadow-sm border-t-[3px] border-t-primary-500 overflow-hidden h-full">
-            <div className="px-3 py-2 border-b border-slate-100 bg-slate-50/50">
-              <h3 className="text-xs font-bold text-slate-800">Markup Settings</h3>
-            </div>
-            <div className="p-3 flex flex-col gap-3">
-              <div>
-                <label className="form-label text-[9px] uppercase tracking-wider text-slate-500 mb-1">Global Mode</label>
-                <select
-                  value={pricing.globalMarkupType || 'percentage'}
-                  onChange={e => onUpdate({ ...pricing, globalMarkupType: e.target.value })}
-                  className="w-full text-xs h-7 px-2 rounded border border-slate-200 bg-slate-50 hover:border-primary-300 focus:bg-white transition-colors"
-                >
-                  <option value="percentage">Percentage (%)</option>
-                  <option value="fixed">Fixed Amount (฿)</option>
-                  <option value="per_person">Per Person</option>
-                  <option value="per_booking">Per Booking</option>
-                </select>
-              </div>
-              <div>
-                <label className="form-label text-[9px] uppercase tracking-wider text-slate-500 mb-1">{pricing.globalMarkupType === 'percentage' ? 'Value' : pricing.globalMarkupType === 'per_person' ? 'Markup / traveller' : pricing.globalMarkupType === 'per_booking' ? 'Markup / booking' : 'Markup amount'}</label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    value={pricing.globalMarkupValue ?? 0}
-                    onChange={e => onUpdate({ ...pricing, globalMarkupValue: e.target.value === '' ? '' : Number(e.target.value) })}
-                    className="w-full text-sm font-bold text-primary-700 h-7 pl-2 pr-7 rounded border border-slate-200 bg-slate-50 hover:border-primary-300 focus:bg-white transition-colors"
-                  />
-                  <div className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">
-                    {pricing.globalMarkupType === 'percentage' ? '%' : '฿'}
-                  </div>
-                </div>
-              </div>
-              
-              {onGeneratePDF && (
-                <button 
-                  onClick={onGeneratePDF} 
-                  className="mt-2 w-full btn-primary h-8 text-xs flex justify-center items-center gap-2"
-                >
-                  <Download className="w-3.5 h-3.5" /> Generate PDF
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Summary */}
-        <div className="lg:col-span-3">
-          <div className="card shadow-sm overflow-hidden h-full">
-            <div className="px-3 py-2 border-b border-slate-100 bg-slate-50/50">
-              <h3 className="text-xs font-bold text-slate-800">Quick Summary</h3>
-            </div>
-            <div className="p-3 space-y-0.5 divide-y divide-slate-100">
-              {[
-                { label: 'Total Cost', value: fmt(pricing.totalCost), bold: false },
-                { label: 'Total Selling', value: fmt(pricing.totalSelling), bold: true },
-                { label: 'Quotation Markup', value: fmt(quotationMarkup), color: 'text-blue-600', bold: true },
-                { label: 'Gross Profit', value: fmt(profit), color: 'text-green-600', bold: true },
-                { label: 'Margin', value: `${margin}%`, color: 'text-green-600', bold: false },
-                { label: 'Selling/Pax', value: fmt(pricing.totalSelling / (quotation.adults || 1)), bold: false },
-              ].map(row => (
-                <div key={row.label} className={`flex items-center justify-between py-1.5`}>
-                  <span className="text-xs text-slate-500">{row.label}</span>
-                  <span className={`text-xs ${row.bold ? 'font-bold text-slate-900 text-sm' : 'font-semibold'} ${row.color || ''}`}>{row.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function TermsEditor({ quotation, onChange }) {
   const defaultInclusions = quotation.inclusions?.length ? quotation.inclusions : [
     'Accommodation as per itinerary with daily breakfast',
@@ -2041,56 +1837,40 @@ function TermsEditor({ quotation, onChange }) {
     if (selected) setTermsHtml(selected.content || '');
   };
 
-  const Section = ({ title, list, setList, colorClass, icon: Icon }) => (
-    <div className={`card flex flex-col h-full overflow-hidden shadow-sm border-t-[3px] ${colorClass}`}>
-      <div className="bg-slate-50 border-b border-slate-100 px-3 py-2 flex items-center justify-between">
-        <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-          {Icon && <Icon className="w-3.5 h-3.5" />} {title}
-        </h3>
-        <button onClick={() => addItem(list, setList)} className="btn-secondary bg-white text-[10px] py-1 px-2 h-auto shadow-sm hover:shadow">
-          <Plus className="w-3 h-3" /> Add
-        </button>
-      </div>
-      <div className="p-2 sm:p-3 space-y-0.5 flex-1 bg-white">
+  const cardCls = 'overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_10px_28px_-20px_rgba(19,35,79,.4)]';
+  // Called as a function, not rendered as a component, so the box keeps focus while typing.
+  const listCard = ({ title, hint, list, setList, tone, icon: Icon }) => (
+    <section className={cardCls}>
+      <header className="flex items-center gap-2.5 border-b border-slate-100 px-3.5 py-2.5" style={{ background: `linear-gradient(90deg, ${tone}1c, #fff 70%)` }}>
+        <span className="grid h-8 w-8 place-items-center rounded-lg text-white" style={{ background: tone }}><Icon className="h-4 w-4" /></span>
+        <div className="mr-auto"><h3 className="text-[13px] font-extrabold text-[#13234f]">{title} <span className="ml-1 rounded-full bg-white px-1.5 text-[10px] text-slate-500 ring-1 ring-slate-200">{list.length}</span></h3><p className="text-[11px] text-slate-500">{hint}</p></div>
+        <button type="button" onClick={() => addItem(list, setList)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Plus className="h-3.5 w-3.5" /> Add</button>
+      </header>
+      <div className="space-y-1.5 p-3">
         {list.map((item, i) => (
-          <div key={i} className="flex items-start gap-2 group relative rounded p-1 sm:p-1.5 hover:bg-slate-50 transition-colors">
-            <div className="mt-2 w-1 h-1 rounded-full bg-slate-300 group-hover:bg-primary-500 transition-colors flex-shrink-0" />
-            <input
-              type="text"
-              value={item}
-              onChange={e => updateItem(list, setList, i, e.target.value)}
-              className="w-full text-xs py-1 bg-transparent border-transparent border-b hover:border-slate-300 focus:border-primary-500 focus:bg-white transition-colors outline-none"
-              placeholder="Item description..."
-            />
-            <button onClick={() => removeItem(list, setList, i)} className="p-1 sm:p-1.5 text-slate-400 sm:text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors sm:opacity-0 sm:group-hover:opacity-100 sm:absolute sm:right-2 sm:top-2 shrink-0">
-              <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </button>
+          <div key={i} className="flex items-center gap-2">
+            <Icon className="h-4 w-4 shrink-0" style={{ color: tone }} />
+            <input type="text" value={item} onChange={(e) => updateItem(list, setList, i, e.target.value)} className="form-input" placeholder="Describe the item" aria-label={`${title} ${i + 1}`} />
+            <button type="button" onClick={() => removeItem(list, setList, i)} aria-label={`Remove item ${i + 1}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"><X className="h-4 w-4" /></button>
           </div>
         ))}
-        {list.length === 0 && <div className="text-sm text-slate-400 text-center py-6 border-2 border-dashed border-slate-200 rounded-lg">No items added yet. Click "Add Item" to start.</div>}
+        {!list.length && <p className="py-5 text-center text-xs text-slate-400">Nothing added yet. Press Add to start.</p>}
       </div>
-    </div>
+    </section>
   );
 
   return (
-    <div className="p-1 sm:p-6 max-w-6xl mx-auto space-y-3 sm:space-y-6">
-      <div className="flex items-center justify-between gap-2 mb-1 sm:mb-2">
-        <div className="flex items-center gap-3">
-          <div className="p-1.5 bg-emerald-50 rounded-lg">
-            <CheckSquare className="w-4 h-4 text-emerald-600" />
-          </div>
-          <h2 className="text-lg font-bold text-slate-900">Terms & Conditions</h2>
-        </div>
-        <button onClick={handleSave} className="btn-primary text-xs py-1.5 px-3 h-auto shadow-sm hover:shadow">
-          <Save className="w-3.5 h-3.5" /> Save Terms
-        </button>
+    <div className="mx-auto max-w-[1400px] space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <div><h2 className="text-[15px] font-extrabold text-[#13234f]">Terms &amp; inclusions</h2><p className="text-[12px] text-slate-500">What the price covers, and the conditions your client sees.</p></div>
+        <button type="button" onClick={handleSave} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#0e8a85] px-4 text-xs font-extrabold text-white shadow-md hover:bg-[#0b7773]"><Save className="h-3.5 w-3.5" /> Save terms</button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-stretch">
-        <Section title="Inclusions" list={inclusions} setList={setInclusions} colorClass="border-t-emerald-500" icon={CheckCircle2} />
-        <Section title="Exclusions" list={exclusions} setList={setExclusions} colorClass="border-t-rose-500" icon={XCircle} />
+      <div className="grid grid-cols-1 items-start gap-2.5 md:grid-cols-2">
+        {listCard({ title: 'Inclusions', hint: 'Covered by the package price', list: inclusions, setList: setInclusions, tone: '#128a4c', icon: CheckCircle2 })}
+        {listCard({ title: 'Exclusions', hint: 'Paid separately by the client', list: exclusions, setList: setExclusions, tone: '#d63f5c', icon: XCircle })}
       </div>
-      <section className="card overflow-hidden shadow-sm border-t-[3px] border-t-indigo-500"><div className="bg-slate-50 border-b border-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-bold text-slate-800 flex items-center gap-1.5"><Info className="w-4 h-4" /> Terms & Conditions</h3><p className="text-[10px] text-slate-500 mt-0.5">Select a master template, then review or customise this quotation snapshot.</p></div><a href="/masters/terms-conditions" className="text-xs font-semibold text-indigo-600 hover:underline">Manage terms master</a></div><div className="p-3 sm:p-4 space-y-3"><label className="block"><span className="form-label">Current terms template</span><select value={termsTemplateId} disabled={templatesLoading} onChange={(event) => chooseTemplate(event.target.value)} className="form-select"><option value="">Custom terms (not linked to a master)</option>{templates.map((item) => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? ' · Default' : ''}</option>)}</select></label>{!templatesLoading && templates.length === 0 && <div className="rounded-lg border border-dashed border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-700">No active quotation terms template exists yet. Create one in the Terms & Conditions Master.</div>}<div><span className="form-label">Current terms content</span><RichTextEditor value={termsHtml} onChange={(value) => { setTermsHtml(value); setTermsTemplateId(''); }} placeholder="Add terms for this quotation…" /></div></div></section>
+      <section className={cardCls}><div className="bg-gradient-to-r from-[#e6f6f4] to-white border-b border-slate-100 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-[13px] font-extrabold text-[#13234f] flex items-center gap-1.5"><FileText className="w-4 h-4 text-[#0e8a85]" /> Terms & Conditions</h3><p className="text-[10px] text-slate-500 mt-0.5">Select a master template, then review or customise this quotation snapshot.</p></div><Link to="/app/masters/terms-conditions" className="text-xs font-bold text-[#0e8a85] hover:underline">Manage terms master</Link></div><div className="p-3 sm:p-4 space-y-3"><label className="block"><span className="form-label">Current terms template</span><select value={termsTemplateId} disabled={templatesLoading} onChange={(event) => chooseTemplate(event.target.value)} className="form-select"><option value="">Custom terms (not linked to a master)</option>{templates.map((item) => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? ' · Default' : ''}</option>)}</select></label>{!templatesLoading && templates.length === 0 && <div className="rounded-lg border border-dashed border-amber-200 bg-amber-50 p-2.5 text-xs font-semibold text-amber-800">No active quotation terms template exists yet. Create one in the Terms & Conditions Master.</div>}<div><span className="form-label">Current terms content</span><RichTextEditor value={termsHtml} onChange={(value) => { setTermsHtml(value); setTermsTemplateId(''); }} placeholder="Add terms for this quotation…" /></div></div></section>
     </div>
   );
 }

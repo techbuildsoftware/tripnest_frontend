@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import PageHeader from '../../components/ui/PageHeader';
+import PageHero, { StatCard, heroButton, heroPrimary } from '../../components/ui/PageHero';
+import useRowSelection from '../../hooks/useRowSelection';
+import { BulkDeleteBar, SelectAllCell, SelectCell } from '../../components/ui/BulkSelect';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -37,6 +39,10 @@ function tripState(b, today) {
 }
 
 const isRecordNew = (date) => isTodayDate(date);
+const NONE = [];
+const initialsOf = (name = '') => String(name).replace(/\b(mr|mrs|ms|miss|dr)\b\.?|&/gi, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+const TRIP_CHIP = { upcoming: 'bg-amber-50 text-amber-700', traveling: 'bg-sky-50 text-sky-700', completed: 'bg-emerald-50 text-emerald-700', cancelled: 'bg-slate-100 text-slate-500', unknown: 'bg-slate-100 text-slate-500' };
+const PAY_CHIP = { Paid: 'bg-emerald-50 text-emerald-700', Overdue: 'bg-rose-50 text-rose-700' };
 
 export default function Bookings() {
   const navigate = useNavigate();
@@ -80,6 +86,8 @@ export default function Bookings() {
   const [view, setView] = useState(() => { try { return window.localStorage.getItem('bookings-view') || 'list'; } catch { return 'list'; } });
   const changeView = (v) => { setView(v); try { window.localStorage.setItem('bookings-view', v); } catch { /* ignore */ } };
   const today = todayIsoInTimeZone();
+  // Tick boxes exist only in the list view, so the card view selects nothing.
+  const selection = useRowSelection(view === 'list' ? bookings : NONE);
   const statusCount = (status) => status === 'All' ? summary.total : (summary.statusCounts?.[status] || 0);
   const updateBookingFilter = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -98,6 +106,8 @@ export default function Bookings() {
     else { setSortBy(column); setSortDir('asc'); }
   };
 
+  const SortTh = ({ column, children }) => <RemoteSortHeader column={column} sortBy={sortBy} sortDir={sortDir} onSort={handleSort} className="">{children}</RemoteSortHeader>;
+
   const createFromQuotation = async (quotation) => {
     setCreatingId(quotation.id);
     try {
@@ -109,17 +119,6 @@ export default function Bookings() {
     } catch (error) { toast.error(error.message); } finally { setCreatingId(null); }
   };
   const statuses = ['All', 'Confirmed', 'Upcoming', 'Traveling', 'Completed', 'Cancelled', 'Today'];
-  const statCards = [
-    { label: 'Total', count: statusCount('All'), icon: Layers, gradient: 'from-blue-500 to-indigo-600', shadow: 'shadow-blue-500/20' },
-    { label: 'Upcoming', count: statusCount('Upcoming'), icon: Calendar, gradient: 'from-amber-400 to-orange-500', shadow: 'shadow-orange-500/20' },
-    { label: 'Traveling', count: statusCount('Traveling'), icon: Plane, gradient: 'from-sky-400 to-blue-500', shadow: 'shadow-sky-500/20' },
-    { label: 'Completed', count: statusCount('Completed'), icon: CheckSquare, gradient: 'from-teal-400 to-emerald-500', shadow: 'shadow-emerald-500/20' },
-    // Keep cancelled bookings available from the status filter, but do not
-    // promote cancellation as a dashboard card in the active booking view.
-    { label: 'Today', count: statusCount('Today'), icon: Clock, gradient: 'from-purple-500 to-pink-600', shadow: 'shadow-purple-500/20', hint: 'Arrivals scheduled for today' },
-  ];
-
-  const stateTabs = [['All', 'All trips'], ['Upcoming', 'Upcoming'], ['Traveling', 'Traveling'], ['Completed', 'Completed'], ['Today', 'Arriving today'], ['Confirmed', 'Confirmed'], ['Cancelled', 'Cancelled']];
   const openTrip = (id) => navigate(`/app/bookings/${id}`);
 
   const Card = ({ b }) => {
@@ -180,26 +179,30 @@ export default function Bookings() {
   };
 
   return (
-    <div className="space-y-4 p-3 sm:p-5">
-      {/* top bar */}
-      <PageHeader icon={CheckSquare} title="Bookings" sub={<>{summary.total ?? 0} confirmed trips · {statusCount('Traveling')} travelling now</>}>
-        <div className="ml-auto flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <div className="relative min-w-[200px] flex-1 sm:w-64 sm:flex-none">
-            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search guest, ID, agent…" className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-700 focus:border-[#0e8a85] focus:outline-none focus:ring-2 focus:ring-[#0e8a85]/20" />
-            {search && <button type="button" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
-          </div>
-          <button type="button" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen} className={`relative inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${filtersOpen ? 'border-[#0e8a85] bg-[#0e8a85]/10 text-[#0e8a85]' : 'border-slate-200 bg-white text-slate-700 hover:border-[#0e8a85]'}`}>
-            <SlidersHorizontal className="h-3.5 w-3.5" /> Dates
-            {hasActiveFilters && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#0e8a85] ring-2 ring-white" />}
-          </button>
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5">
-            <button type="button" onClick={() => changeView('grid')} title="Card view" className={`grid h-8 w-8 place-items-center rounded-lg ${view === 'grid' ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-400 hover:text-slate-700'}`}><LayoutGrid className="h-3.5 w-3.5" /></button>
-            <button type="button" onClick={() => changeView('list')} title="List view" className={`grid h-8 w-8 place-items-center rounded-lg ${view === 'list' ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-400 hover:text-slate-700'}`}><ListIcon className="h-3.5 w-3.5" /></button>
-          </div>
-          <button onClick={() => setShowCreate(true)} className="inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-bold text-white transition bg-[#0e8a85] hover:bg-[#0b7773]"><Plus className="h-3.5 w-3.5" /> New booking</button>
+    <div className="min-h-full space-y-2.5 bg-gradient-to-b from-[#eaf3f8] to-[#f6f8fc] p-3 sm:px-4">
+      <PageHero icon={CheckSquare} title="Bookings" subtitle={<><b>{statusCount('All')}</b> confirmed trips · <b>{statusCount('Traveling')}</b> travelling now · <b>{statusCount('Upcoming')}</b> upcoming</>}>
+        <div className="relative min-w-[190px] flex-1 sm:w-64 sm:flex-none">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search guest, ID, agent…" className="h-9 w-full rounded-xl border-0 bg-white pl-9 pr-8 text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-teal-300" />
+          {search && <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
         </div>
-      </PageHeader>
+        <button type="button" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen} className={`relative ${heroButton}`}>
+          <SlidersHorizontal className="h-3.5 w-3.5" /> Dates
+          {hasActiveFilters && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#2dd4bf]" />}
+        </button>
+        <div className="inline-flex h-9 items-center rounded-xl border border-white/25 bg-white/10 p-0.5">
+          {[['grid', LayoutGrid, 'Card view'], ['list', ListIcon, 'List view']].map(([key, Icon, label]) => (
+            <button key={key} type="button" onClick={() => changeView(key)} title={label} aria-label={label} aria-pressed={view === key} className={`grid h-8 w-8 place-items-center rounded-lg ${view === key ? 'bg-white text-[#0b6f6b]' : 'text-white/70 hover:text-white'}`}><Icon className="h-3.5 w-3.5" /></button>
+          ))}
+        </div>
+        <button type="button" onClick={() => setShowCreate(true)} className={heroPrimary}><Plus className="h-4 w-4" /> New booking</button>
+      </PageHero>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+        {[['All', 'All trips', Layers, 'navy'], ['Upcoming', 'Upcoming', Calendar, 'amber'], ['Traveling', 'Traveling', Plane, 'sky'], ['Completed', 'Completed', CheckSquare, 'teal'], ['Today', 'Arriving today', Clock, 'violet'], ['Confirmed', 'Confirmed', CheckSquare, 'green'], ['Cancelled', 'Cancelled', X, 'rose']].map(([key, label, icon, tone]) => (
+          <StatCard key={key} label={label} value={statusCount(key)} icon={icon} tone={tone} share={statusCount('All') ? Math.min(100, Math.round((statusCount(key) / statusCount('All')) * 100)) : 0} active={statusFilter === key} onClick={() => setStatusFilter(key)} />
+        ))}
+      </div>
 
       <div className={`rounded-2xl border border-slate-200 bg-white p-3 shadow-sm ${filtersOpen ? 'block' : 'hidden'}`}>
         <div className="grid grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] gap-1.5 sm:gap-2 items-center">
@@ -230,62 +233,67 @@ export default function Bookings() {
         </div>
       </div>
 
-      {/* state tabs + sort */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1">
-          {stateTabs.map(([key, label]) => {
-            const on = statusFilter === key;
-            return (
-              <button key={key} type="button" onClick={() => setStatusFilter(key)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${on ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-500 hover:bg-slate-100 hover:text-[#13234f]'}`}>
-                {label}<span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${on ? 'bg-white text-[#0b6f6b]' : 'bg-slate-100 text-slate-500'}`}>{statusCount(key)}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex items-center gap-1.5 text-xs">
+      {view === 'grid' && (
+        <div className="flex items-center justify-end gap-1.5 text-xs">
           <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
-          <select value={sortBy} onChange={(e) => { setSortBy(e.target.value); setSortDir(e.target.value === 'guestName' ? 'asc' : 'desc'); }} className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:border-[#0e8a85] focus:outline-none">
+          <select aria-label="Sort by" value={sortBy} onChange={(e) => { setSortBy(e.target.value); setSortDir(e.target.value === 'guestName' ? 'asc' : 'desc'); }} className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:border-[#0e8a85] focus:outline-none">
             {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
-          <button type="button" onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))} className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 hover:border-[#0e8a85]">{sortDir === 'asc' ? 'A → Z' : 'Newest first'}</button>
+          <button type="button" onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))} className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 hover:border-[#0e8a85]">{sortDir === 'asc' ? 'Ascending' : 'Descending'}</button>
         </div>
-      </div>
+      )}
 
       {/* results */}
       {view === 'grid' ? (
         <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">{bookings.map((b) => <Card key={b.id} b={b} />)}</div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_10px_28px_-20px_rgba(19,35,79,.4)]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1080px] text-left text-xs">
+            <table data-sortable="false" className="tn-grid w-full min-w-[1180px]">
               <thead>
-                <tr className="bg-[#eef3f9] text-[10px] font-extrabold uppercase tracking-wider text-[#475b7a]">
-                  {['Booking', 'Guest', 'Destination', 'Agent', 'Arrival', 'Departure', 'N', 'Pax', 'Sales', 'Profit', 'Payment', 'Trip', 'Status', ''].map((h, i) => (
-                    <th key={`${h}-${i}`} className={`whitespace-nowrap px-2.5 py-2 ${['Sales', 'Profit', 'N'].includes(h) ? 'text-right' : ''}`}>{h}</th>
-                  ))}
+                <tr>
+                  <SelectAllCell selection={selection} disabled={!bookings.length} label="bookings" />
+                  <SortTh column="id">Booking</SortTh>
+                  <SortTh column="guestName">Guest</SortTh>
+                  <SortTh column="destination">Destination</SortTh>
+                  <SortTh column="agentName">Agent</SortTh>
+                  <SortTh column="arrivalDate">Arrival</SortTh>
+                  <SortTh column="departureDate">Departure</SortTh>
+                  <th>Nights</th>
+                  <SortTh column="adults">Pax</SortTh>
+                  <SortTh column="totalSelling">Sales</SortTh>
+                  <SortTh column="profit">Profit</SortTh>
+                  <SortTh column="paymentStatus">Payment</SortTh>
+                  <th>Trip</th>
+                  <SortTh column="status">Status</SortTh>
+                  <th className="!text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {bookings.map((b) => {
                   const st = tripState(b, today);
                   const nights = isoDay(b.arrivalDate) && isoDay(b.departureDate) ? Math.max(0, dayDiff(isoDay(b.arrivalDate), isoDay(b.departureDate))) : '—';
                   return (
-                    <tr key={b.id} onClick={() => openTrip(b.id)} className="hv-row group cursor-pointer bg-white hover:bg-slate-50">
-                      <td className="whitespace-nowrap px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#0e8a85]">{b.id}</td>
-                      <td className="max-w-[170px] truncate px-2.5 py-1.5 font-extrabold text-[#13234f]" title={b.guestName}>{b.guestName}</td>
-                      <td className="max-w-[150px] truncate px-2.5 py-1.5 text-slate-600" title={b.destination}>{b.destination}</td>
-                      <td className="max-w-[130px] truncate px-2.5 py-1.5 text-slate-500" title={b.agentName}>{b.agentName || '—'}</td>
-                      <td className="whitespace-nowrap px-2.5 py-1.5 font-semibold text-slate-700">{formatDate(b.arrivalDate)}</td>
-                      <td className="whitespace-nowrap px-2.5 py-1.5 font-semibold text-slate-700">{formatDate(b.departureDate)}</td>
-                      <td className="px-2.5 py-1.5 text-right font-semibold text-slate-500">{nights}</td>
-                      <td className="whitespace-nowrap px-2.5 py-1.5 font-semibold text-slate-600">{b.adults}A {b.children}C</td>
-                      <td className="whitespace-nowrap px-2.5 py-1.5 text-right font-extrabold tabular-nums text-[#13234f]">{fmt(b.totalSelling)}</td>
-                      <td className="whitespace-nowrap px-2.5 py-1.5 text-right font-extrabold tabular-nums text-emerald-600">{fmt(b.profit)}</td>
-                      <td className={`whitespace-nowrap px-2.5 py-1.5 font-bold ${PAY_TONE[b.paymentStatus] || 'text-amber-600'}`}>{b.paymentStatus}</td>
-                      <td className="whitespace-nowrap px-2.5 py-1.5 text-[11px] font-medium text-slate-400">{st.label}</td>
-                      <td className="px-2.5 py-1.5"><StatusBadge status={b.status} /></td>
-                      <td className="px-1.5 py-1.5" onClick={(e) => e.stopPropagation()}>
-                        <button type="button" onClick={() => setDeleteId(b.id)} title="Delete booking" className="grid h-6 w-6 place-items-center rounded-md text-slate-300 hover:bg-rose-50 hover:text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button>
+                    <tr key={b.id} onClick={() => openTrip(b.id)} aria-selected={selection.isSelected(b.id)} className={`hv-row cursor-pointer ${selection.isSelected(b.id) ? 'bg-teal-50' : 'bg-white hover:bg-slate-50'}`}>
+                      <SelectCell selection={selection} id={b.id} />
+                      <td><span className="font-mono text-[11.5px] font-bold text-[#0e8a85]">{b.id}</span>{isRecordNew(b.bookingDate || b.createdAt || b.date) && <span className="ml-1.5 rounded bg-emerald-100 px-1 text-[8.5px] font-extrabold uppercase text-emerald-700">New</span>}</td>
+                      <td><div className="flex items-center gap-2"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#13234f] text-[9px] font-extrabold text-white">{initialsOf(b.guestName)}</span><span className="inline-block max-w-[170px] overflow-hidden text-ellipsis font-extrabold text-[#13234f]" title={b.guestName}>{b.guestName || '—'}</span></div></td>
+                      <td className="max-w-[140px] truncate font-semibold text-slate-700" title={b.destination}>{b.destination || '—'}</td>
+                      <td className="max-w-[130px] truncate text-slate-600" title={b.agentName}>{b.agentName || '—'}</td>
+                      <td className="font-semibold text-[#13234f]">{formatDate(b.arrivalDate)}</td>
+                      <td className="font-semibold text-[#13234f]">{formatDate(b.departureDate)}</td>
+                      <td className="!text-center text-slate-600">{nights}</td>
+                      <td className="font-semibold text-slate-600"><b className="text-[#13234f]">{b.adults || 0}</b>A <b className="text-[#13234f]">{b.children || 0}</b>C</td>
+                      <td className="!text-right font-extrabold tabular-nums text-[#13234f]">{fmt(b.totalSelling)}</td>
+                      <td className="!text-right font-extrabold tabular-nums text-emerald-600">{fmt(b.profit)}</td>
+                      <td><span className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold ${PAY_CHIP[b.paymentStatus] || 'bg-amber-50 text-amber-700'}`}>{b.paymentStatus || '—'}</span></td>
+                      <td><span className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-bold ${TRIP_CHIP[st.key]}`}>{st.label}</span></td>
+                      <td><StatusBadge status={b.status} /></td>
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-1">
+                          <button type="button" onClick={() => openTrip(b.id)} title="Open booking" className="grid h-7 w-7 place-items-center rounded-full bg-violet-50 text-violet-600 hover:bg-violet-600 hover:text-white"><Eye className="h-3.5 w-3.5" /></button>
+                          <button type="button" onClick={() => setDeleteId(b.id)} title="Delete booking" className="grid h-7 w-7 place-items-center rounded-full bg-rose-50 text-rose-500 hover:bg-rose-600 hover:text-white"><Trash2 className="h-3.5 w-3.5" /></button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -293,6 +301,7 @@ export default function Bookings() {
               </tbody>
             </table>
           </div>
+          <TablePagination pagination={pagination} loading={loading} onPageChange={setPage} label="bookings" />
         </div>
       )}
       {!loading && bookings.length === 0 && (
@@ -303,7 +312,11 @@ export default function Bookings() {
           {hasActiveFilters && <button type="button" onClick={clearBookingFilters} className="mt-3 rounded-xl border border-slate-200 px-4 py-1.5 text-xs font-bold text-slate-600 hover:border-[#0e8a85]">Clear filters</button>}
         </div>
       )}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><TablePagination pagination={pagination} loading={loading} onPageChange={setPage} label="bookings" /></div>
+      {view === 'grid' && <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><TablePagination pagination={pagination} loading={loading} onPageChange={setPage} label="bookings" /></div>}
+
+      <BulkDeleteBar selection={selection} one="booking" many="bookings" deleteOne={deleteBooking}
+        note={(rows) => { const paid = rows.filter((row) => Number(row.paidAmount) > 0 || row.paymentStatus === 'Paid').map((row) => row.id); return paid.length ? `Money is recorded on ${paid.slice(0, 4).join(', ')}${paid.length > 4 ? ` and ${paid.length - 4} more` : ''}. Those payment records go with the booking.` : 'The selected bookings, their services and vouchers will be permanently deleted.'; }}
+        onDone={({ failed }) => { if (!failed && selection.allSelected && pagination.page > 1 && pagination.page >= pagination.totalPages) setPage(pagination.page - 1); reload(); }} />
 
       <ConfirmDialog isOpen={!!deleteId} onClose={() => setDeleteId(null)}
         onConfirm={async () => { try { await deleteBooking(deleteId); reload(); toast.success('Booking deleted'); } catch (error) { toast.error(error.message); } }}

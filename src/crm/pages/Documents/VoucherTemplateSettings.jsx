@@ -12,6 +12,7 @@ import { pdfLayoutOptionsFromConfig, printPdfDocument } from '../../lib/directPd
 import ModernJourneyVoucher, { ModernJourneyThumbnail, MODERN_JOURNEY_DUMMY } from './ModernJourneyVoucher';
 import TravelItineraryVoucher from './TravelItineraryVoucher';
 import ConfirmationItineraryVoucher, { CONFIRMATION_ITINERARY_DEFAULTS } from './ConfirmationItineraryVoucher';
+import { DesignVoucher, DesignVoucherPreview, VOUCHER_DESIGNS, VOUCHER_DESIGN_DEFAULTS, voucherDesign } from './vouchers';
 import LogoImg from '../../assets/logo-white.png';
 import LogoColor from '../../assets/logo-color.png';
 
@@ -40,7 +41,7 @@ const VOUCHER_LAYOUT_PREVIEW_CSS = `
   .voucher-page .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(1rem * var(--voucher-card-spacing-scale)) !important; }
   .voucher-page .itinerary-day > .flex, .voucher-page .itinerary-day article { padding: calc(.75rem * var(--voucher-card-padding-scale)) !important; }
   .civ-timeline-wrapper { padding-top: calc(5mm * var(--voucher-card-spacing-scale)) !important; padding-bottom: calc(5mm * var(--voucher-card-spacing-scale)) !important; }
-  .civ-timeline-item { margin-bottom: calc(6mm * var(--voucher-card-spacing-scale)) !important; }
+  .civ-timeline-item { margin-bottom: calc(2mm * var(--voucher-card-spacing-scale)) !important; }
   .civ-day-service { padding: calc(5px * var(--voucher-card-padding-scale)) calc(6px * var(--voucher-card-padding-scale)) !important; }
   .tiv-body { padding: calc(16px * var(--voucher-card-padding-scale)) !important; }
   .tiv-card { padding: calc(12px * var(--voucher-card-padding-scale)) !important; }
@@ -53,30 +54,6 @@ const MJ_SECTION_TOGGLE_FIELDS = [
   ['importantNotes', 'Important Notes'], ['itinerary', 'Day-wise Itinerary'],
 ];
 
-const SIMPLE_VOUCHER_CONFIG = {
-  ...mergeVoucherSettings(),
-  templateName: 'Simple Voucher Template', companyName: 'BUILDSOFTWARE',
-  tagline: 'Your Thailand travel partner', welcomeTitle: 'Travel Voucher',
-  primaryColor: '#0f3c77', secondaryColor: '#08264c', accentColor: '#e5a11a',
-  showHotelImages: false, showActivityImages: false, theme: 'simple'
-};
-const LUXURY_VOUCHER_CONFIG = {
-  ...mergeVoucherSettings(),
-  templateName: 'Luxury Voucher', companyName: 'BUILDSOFTWARE',
-  tagline: 'Your Thailand travel partner', welcomeTitle: 'Travel Voucher',
-  primaryColor: '#1a1a1a', secondaryColor: '#000000', accentColor: '#d4af37',
-  showHotelImages: false, showActivityImages: false, theme: 'luxury'
-};
-const VIBRANT_VOUCHER_CONFIG = {
-  ...mergeVoucherSettings(),
-  templateName: 'Vibrant Voucher', companyName: 'BUILDSOFTWARE',
-  tagline: 'Your Thailand travel partner', welcomeTitle: 'Travel Voucher',
-  primaryColor: '#ec4899', secondaryColor: '#8b5cf6', accentColor: '#14a09a',
-  showHotelImages: false, showActivityImages: false, theme: 'vibrant'
-};
-const emptyTemplate = () => ({ id: '', name: 'Simple Voucher Template', description: 'Clean, compact travel voucher', isDefault: false, config: { ...SIMPLE_VOUCHER_CONFIG } });
-const emptyLuxuryTemplate = () => ({ id: '', name: 'Luxury Voucher Template', description: 'Premium gold and dark theme', isDefault: false, config: { ...LUXURY_VOUCHER_CONFIG } });
-const emptyVibrantTemplate = () => ({ id: '', name: 'Vibrant Voucher Template', description: 'Colorful modern gradients', isDefault: false, config: { ...VIBRANT_VOUCHER_CONFIG } });
 const MJ_DEFAULT_CONFIG = {
   primaryColor: '#173B8F', secondaryColor: '#0F2348', accentColor: '#F4B942',
   backgroundColor: '#F6F8FC', companyName: 'BUILDSOFTWARE',
@@ -87,21 +64,14 @@ const MJ_DEFAULT_CONFIG = {
   sectionOrder: ['cover', 'flights', 'guestDetails', 'hotels', 'tours', 'transfers', 'importantNotes', 'itinerary'],
   sections: { cover: true, flights: true, guestDetails: true, hotels: true, tours: true, transfers: true, importantNotes: true, itinerary: true },
 };
-const emptyModernTemplate = () => ({
-  id: '', name: 'Modern Journey Voucher', description: 'Premium travel editorial template',
-  isDefault: false, config: { ...MJ_DEFAULT_CONFIG }, _templateType: 'modern-journey',
-});
 const TI_DEFAULT_CONFIG = { ...MJ_DEFAULT_CONFIG, welcomeTitle: 'Travel Itinerary' };
-const emptyTravelItineraryTemplate = () => ({
-  id: '', name: 'Travel Itinerary Voucher', description: 'Editorial itinerary and trip-summary template',
-  isDefault: false, config: { ...TI_DEFAULT_CONFIG }, _templateType: 'travel-itinerary',
-});
 const emptyConfirmationItineraryTemplate = () => ({
   id: '', name: 'Confirmation Itinerary Voucher', description: 'Confirmation details and day-wise itinerary layout',
   isDefault: false, config: { ...CONFIRMATION_ITINERARY_DEFAULTS }, _templateType: 'confirmation-itinerary',
 });
+const emptyDesignTemplate = (design) => ({ id: '', name: design.name, description: design.about, isDefault: false, config: { ...VOUCHER_DESIGN_DEFAULTS }, _templateType: design.type });
 const editorialType = (template) => template?._templateType || template?.config?._templateType || '';
-const editorialConfig = (type, config) => ({ ...(type === 'confirmation-itinerary' ? CONFIRMATION_ITINERARY_DEFAULTS : type === 'travel-itinerary' ? TI_DEFAULT_CONFIG : MJ_DEFAULT_CONFIG), ...(config || {}) });
+const editorialConfig = (type, config) => ({ ...(voucherDesign(type) ? VOUCHER_DESIGN_DEFAULTS : type === 'confirmation-itinerary' ? CONFIRMATION_ITINERARY_DEFAULTS : type === 'travel-itinerary' ? TI_DEFAULT_CONFIG : MJ_DEFAULT_CONFIG), ...(config || {}) });
 
 /* ═════════════════════════════════════════════════════════════════════════════ */
 export default function VoucherTemplateSettings() {
@@ -109,7 +79,7 @@ export default function VoucherTemplateSettings() {
   const [mobilePane, setMobilePane]         = useState('templates');
   const [templates, setTemplates]           = useState([]);
   const [selectedId, setSelectedId]         = useState('');
-  const [draft, setDraft]                   = useState(emptyTemplate);
+  const [draft, setDraft]                   = useState(emptyConfirmationItineraryTemplate);
   const [bookings, setBookings]             = useState([]);
   const [destinationMasters, setDestinationMasters] = useState([]);
   const [previewBookingId, setPreviewBookingId] = useState('');
@@ -146,12 +116,21 @@ export default function VoucherTemplateSettings() {
     return () => { active = false; };
   }, []);
 
+  // Open at the largest size at which the whole sheet is visible.
+  useEffect(() => {
+    if (loading) return;
+    const width = document.getElementById('voucher-preview-canvas')?.parentElement?.clientWidth || 0;
+    if (width) setZoom(Math.max(0.4, Math.min(1.02, +((width - 28) / 794).toFixed(2))));
+  }, [loading]);
+
   /* ── Derived state ────────────────────────────────────────────────────── */
   const selectedBooking = useMemo(() => bookings.find((b) => b.id === previewBookingId), [bookings, previewBookingId]);
   const isModernJourney = draft._templateType === 'modern-journey';
   const isEditorialTemplate = Boolean(draft._templateType);
   const isTravelItinerary = draft._templateType === 'travel-itinerary';
   const isConfirmationItinerary = draft._templateType === 'confirmation-itinerary';
+  const design = voucherDesign(draft._templateType);
+  const hasSections = isConfirmationItinerary || Boolean(design);
   const settings = isEditorialTemplate ? editorialConfig(draft._templateType, draft.config) : mergeVoucherSettings(draft.config);
 
   /* Visible pages for the current template */
@@ -159,7 +138,7 @@ export default function VoucherTemplateSettings() {
   const pageList = useMemo(() => {
     if (isEditorialTemplate) {
       const sec = settings.sections || {};
-      if (isConfirmationItinerary) {
+      if (hasSections) {
         const confirmationPages = [
           { key: 'cover', label: 'Guest Details', icon: '👤' }, { key: 'flights', label: 'Flights Details', icon: '✈️' },
           { key: 'hotels', label: 'Hotel Details', icon: '🏨' }, { key: 'transfers', label: 'Transfer Details', icon: '🚗' },
@@ -186,12 +165,12 @@ export default function VoucherTemplateSettings() {
     const availablePages = CLASSIC_SECTIONS.filter((section) => sec[section.key] !== false && (section.key !== 'itinerary' || sec.itinerary !== false));
     const savedOrder = Array.isArray(settings.sectionOrder) ? settings.sectionOrder : [];
     return [...savedOrder.map((key) => availablePages.find((page) => page.key === key)).filter(Boolean), ...availablePages.filter((page) => !savedOrder.includes(page.key))];
-  }, [isEditorialTemplate, isConfirmationItinerary, settings.sections, mjBookingData]);
+  }, [isEditorialTemplate, hasSections, settings.sections, settings.sectionOrder, mjBookingData]);
 
   const totalPages = pageList.length;
   const safePage = Math.min(Math.max(previewPage, 1), totalPages);
   const sectionToggleFields = isEditorialTemplate
-    ? (isConfirmationItinerary
+    ? (hasSections
       ? [['cover', 'Guest Details'], ['flights', 'Flights Details'], ['hotels', 'Hotel Details'], ['transfers', 'Transfer Details'], ['tours', 'Sight Seeing Details'], ['importantNotes', 'Important Notes'], ['itinerary', 'Day Wise Itinerary']]
       : MJ_SECTION_TOGGLE_FIELDS)
     : SECTION_TOGGLE_FIELDS;
@@ -218,7 +197,7 @@ export default function VoucherTemplateSettings() {
     if (!fromKey || fromKey === toKey) return;
     setDraft((current) => {
       const config = isEditorialTemplate ? editorialConfig(current._templateType, current.config) : mergeVoucherSettings(current.config);
-      const supportedKeys = (isEditorialTemplate ? MJ_SECTION_TOGGLE_FIELDS : SECTION_TOGGLE_FIELDS).map(([key]) => key);
+      const supportedKeys = sectionToggleFields.map(([key]) => key);
       const currentOrder = Array.isArray(config.sectionOrder) ? config.sectionOrder.filter((key) => supportedKeys.includes(key)) : [];
       const ordered = [...currentOrder, ...supportedKeys.filter((key) => !currentOrder.includes(key))];
       const from = ordered.indexOf(fromKey);
@@ -227,7 +206,7 @@ export default function VoucherTemplateSettings() {
       ordered.splice(to, 0, ordered.splice(from, 1)[0]);
       return { ...current, config: { ...config, sectionOrder: ordered } };
     });
-  }, [isEditorialTemplate]);
+  }, [isEditorialTemplate, sectionToggleFields]);
 
   const choose = (tpl) => {
     const type = editorialType(tpl);
@@ -236,9 +215,7 @@ export default function VoucherTemplateSettings() {
     setPreviewPage(1);
   };
 
-  const newClassicTemplate = () => { setSelectedId(''); setDraft(emptyTemplate()); setPreviewPage(1); };
-  const newLuxuryTemplate = () => { setSelectedId(''); setDraft(emptyLuxuryTemplate()); setPreviewPage(1); };
-  const newVibrantTemplate = () => { setSelectedId(''); setDraft(emptyVibrantTemplate()); setPreviewPage(1); };
+  const newDesignTemplate = (item) => { setSelectedId(''); setDraft(emptyDesignTemplate(item)); setPreviewPage(1); };
   const newConfirmationItineraryTemplate = () => { setSelectedId(''); setDraft(emptyConfirmationItineraryTemplate()); setPreviewPage(1); };
 
   const save = async (makeDefault = draft.isDefault) => {
@@ -260,7 +237,7 @@ export default function VoucherTemplateSettings() {
   };
 
   const remove = async () => {
-    if (!draft.id) return newClassicTemplate();
+    if (!draft.id) return newConfirmationItineraryTemplate();
     if (!window.confirm(`Delete "${draft.name}"?`)) return;
     setSaving(true);
     try {
@@ -268,7 +245,7 @@ export default function VoucherTemplateSettings() {
       const remaining = templates.filter((t) => t.id !== draft.id);
       setTemplates(remaining);
       const next = remaining.find((t) => t.isDefault) || remaining[0];
-      if (next) choose(next); else newClassicTemplate();
+      if (next) choose(next); else newConfirmationItineraryTemplate();
       toast.success('Template deleted.');
     } catch (err) { toast.error(err.message || 'Unable to delete template.'); }
     finally { setSaving(false); }
@@ -332,17 +309,12 @@ export default function VoucherTemplateSettings() {
               const isSel = selectedId === tpl.id;
               return (
                 <button key={tpl.id} onClick={() => choose(tpl)} style={{ width: '100%', textAlign: 'left', background: isSel ? '#f0faf9' : 'white', border: `1px solid ${isSel ? '#0e8a85' : '#e2e8f0'}`, borderRadius: 8, padding: '8px 9px', cursor: 'pointer', transition: 'all 0.15s', marginBottom: 5, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {/* Mini colour swatch */}
-                  <div style={{ width: 32, height: 32, borderRadius: 7, flexShrink: 0, background: type ? `linear-gradient(135deg, ${tpl.config?.secondaryColor || '#0F2348'}, ${tpl.config?.primaryColor || '#173B8F'})` : `linear-gradient(135deg, ${tpl.config?.secondaryColor || '#172554'}, ${tpl.config?.primaryColor || '#0b6f6b'})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>
-                    {type ? <span style={{ color: tpl.config?.accentColor || '#F4B942' }}>{isConfirmation ? '✓' : isTravel ? '✧' : '✦'}</span> : <span style={{ color: 'rgba(255,255,255,0.7)' }}>⬜</span>}
-                  </div>
+                  <VoucherSwatch type={type} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tpl.name}</div>
-                    <div style={{ display: 'flex', gap: 3, marginTop: 2 }}>
-                      {tpl.isDefault && <span style={{ fontSize: 8, fontWeight: 700, color: '#059669', background: '#d1fae5', borderRadius: 3, padding: '1px 4px' }}>DEFAULT</span>}
-                      {isMod && <span style={{ fontSize: 8, fontWeight: 700, color: '#173B8F', background: '#dbeafe', borderRadius: 3, padding: '1px 4px' }}>MODERN</span>}
-                      {isTravel && <span style={{ fontSize: 8, fontWeight: 700, color: '#6d28d9', background: '#ede9fe', borderRadius: 3, padding: '1px 4px' }}>ITINERARY</span>}
-                      {isConfirmation && <span style={{ fontSize: 8, fontWeight: 700, color: '#0b6f6b', background: '#dbeafe', borderRadius: 3, padding: '1px 4px' }}>CONFIRMATION</span>}
+                    <div style={{ fontSize: 12.5, fontWeight: 700, color: '#13234f', lineHeight: 1.25 }}>{tpl.name}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 3 }}>
+                      <span style={{ fontSize: 11, color: '#64748b' }}>{voucherDesign(type)?.about || (isConfirmation ? 'Photo header with full tables' : isTravel ? 'Itinerary layout' : isMod ? 'Editorial layout' : 'Older layout')}</span>
+                      {tpl.isDefault && <span style={{ fontSize: 10, fontWeight: 700, color: '#047857', background: '#d1fae5', borderRadius: 4, padding: '1px 6px' }}>Default</span>}
                     </div>
                   </div>
                   {tpl.isFavorite && <Star size={11} className="fill-amber-400 text-amber-400" />}
@@ -354,19 +326,12 @@ export default function VoucherTemplateSettings() {
 
           {/* New Template Buttons in Sidebar */}
           <div style={{ padding: '12px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span style={{ fontSize: 9, fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2 }}>Create New Template</span>
-            <button onClick={newClassicTemplate} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 10px', background: 'white', border: '1px solid #e2e8f0', borderRadius: 6, fontSize: 11, fontWeight: 600, color: '#475569', cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 1px 2px rgba(0,0,0,0.02)' }} onMouseOver={(e) => e.currentTarget.style.borderColor = '#94a3b8'} onMouseOut={(e) => e.currentTarget.style.borderColor = '#e2e8f0'}>
-              <FileText size={14} color="#475569" /> Simple Theme
-            </button>
-            <button onClick={newLuxuryTemplate} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 10px', background: 'white', border: '1px solid #e2e8f0', borderRadius: 6, fontSize: 11, fontWeight: 600, color: '#475569', cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 1px 2px rgba(0,0,0,0.02)' }} onMouseOver={(e) => e.currentTarget.style.borderColor = '#d4af37'} onMouseOut={(e) => e.currentTarget.style.borderColor = '#e2e8f0'}>
-              <Star size={14} color="#d4af37" /> Luxury Theme
-            </button>
-            <button onClick={newVibrantTemplate} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 10px', background: 'white', border: '1px solid #e2e8f0', borderRadius: 6, fontSize: 11, fontWeight: 600, color: '#475569', cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 1px 2px rgba(0,0,0,0.02)' }} onMouseOver={(e) => e.currentTarget.style.borderColor = '#ec4899'} onMouseOut={(e) => e.currentTarget.style.borderColor = '#e2e8f0'}>
-              <Palette size={14} color="#ec4899" /> Vibrant Theme
-            </button>
-            <button onClick={newConfirmationItineraryTemplate} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 10px', background: 'white', border: '1px solid #bfdbfe', borderRadius: 6, fontSize: 11, fontWeight: 700, color: '#0b6f6b', cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 1px 2px rgba(0,0,0,0.02)' }}>
-              <Layout size={14} color="#0e8a85" /> Confirmation Itinerary
-            </button>
+            <span style={{ fontSize: 11.5, fontWeight: 700, color: '#475b7a', marginBottom: 2 }}>Add another template</span>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+              {[{ type: 'confirmation-itinerary', label: 'Confirmation' }, ...VOUCHER_DESIGNS].map((item) => (
+                <button key={item.type} type="button" onClick={() => (item.component ? newDesignTemplate(item) : newConfirmationItineraryTemplate())} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', background: 'white', border: '1px solid #e2e8f0', borderRadius: 8, fontSize: 11.5, fontWeight: 600, color: '#334155', cursor: 'pointer' }}><PlusIcon size={12} color="#0e8a85" />{item.label}</button>
+              ))}
+            </div>
           </div>
 
 
@@ -378,9 +343,7 @@ export default function VoucherTemplateSettings() {
           {/* Template info bar */}
           <div style={{ padding: '10px 14px', background: 'white', borderBottom: '1px solid #f1f5f9', flexShrink: 0 }}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
-              <div style={{ width: 28, height: 28, borderRadius: 7, background: `linear-gradient(135deg, ${settings.secondaryColor || '#0F2348'}, ${settings.primaryColor || '#173B8F'})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, flexShrink: 0 }}>
-                {isEditorialTemplate ? <span style={{ color: settings.accentColor || '#F4B942' }}>{isConfirmationItinerary ? '✓' : isTravelItinerary ? '✧' : '✦'}</span> : <span style={{ color: 'rgba(255,255,255,0.7)' }}>⬜</span>}
-              </div>
+              <VoucherSwatch type={draft._templateType} size={28} />
               <input value={draft.name || ''} onChange={(e) => setDraft((c) => ({ ...c, name: e.target.value }))} placeholder="Template name…" style={{ flex: 1, height: 30, border: '1px solid #e2e8f0', borderRadius: 7, padding: '0 8px', fontSize: 12, fontWeight: 700, color: '#0f172a', outline: 'none', background: '#fafafa' }} />
             </div>
             <select value={previewBookingId} onChange={(e) => setPreviewBookingId(e.target.value)} style={{ width: '100%', height: 28, border: '1px solid #e2e8f0', borderRadius: 6, padding: '0 8px', fontSize: 11, color: '#64748b', background: 'white', outline: 'none' }}>
@@ -397,7 +360,7 @@ export default function VoucherTemplateSettings() {
               { id: 'sections', label: 'Sections',  Icon: Layout    },
               { id: 'privacy',  label: 'Privacy',   Icon: Settings2 },
                { id: 'print',    label: 'Print layout', Icon: Settings2 },
-            ].map(({ id, label, Icon }) => (
+            ].filter(({ id }) => !(design && id === 'colors')).map(({ id, label, Icon }) => (
               <button key={id} onClick={() => setActiveTab(id)} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 10px', fontSize: 10.5, fontWeight: activeTab === id ? 700 : 600, color: activeTab === id ? '#0e8a85' : '#64748b', border: 'none', background: 'none', cursor: 'pointer', borderBottom: `2px solid ${activeTab === id ? '#0e8a85' : 'transparent'}`, transition: 'all 0.15s' }}>
                 <Icon size={12} />{label}
               </button>
@@ -412,9 +375,15 @@ export default function VoucherTemplateSettings() {
                 <Field label="Tagline"         value={settings.tagline}       onChange={(v) => change('tagline', v)} />
                 <Field label="Welcome heading" value={settings.welcomeTitle || settings.welcomeHeading || ''} onChange={(v) => change('welcomeTitle', v)} />
                 <Field label="Prepared-for label" value={settings.preparedForLabel} onChange={(v) => change('preparedForLabel', v)} />
+                {design && <>
+                  <Field label="Contact phone" value={settings.contactPhone} onChange={(v) => change('contactPhone', v)} />
+                  <Field label="Contact email" value={settings.contactEmail} onChange={(v) => change('contactEmail', v)} />
+                  <Field label="Website" value={settings.contactWebsite} onChange={(v) => change('contactWebsite', v)} />
+                  <div style={{ fontSize: 11.5, color: '#64748b', lineHeight: 1.45 }}>On an agent's booking the voucher shows the agent's own name, logo and contact details instead.</div>
+                </>}
               </div>
             )}
-            {activeTab === 'colors' && (
+            {activeTab === 'colors' && !design && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <ColorField label={isEditorialTemplate ? 'Primary — Navy'     : 'Header colour'}    value={settings.primaryColor}   onChange={(v) => change('primaryColor', v)} />
                 <ColorField label={isEditorialTemplate ? 'Secondary — Dark Navy' : 'Header gradient'} value={settings.secondaryColor} onChange={(v) => change('secondaryColor', v)} />
@@ -454,6 +423,7 @@ export default function VoucherTemplateSettings() {
              {activeTab === 'print' && (
                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                  <div style={{ fontSize: 10, color: '#64748b', lineHeight: 1.45 }}>These controls are saved on this template and apply to both Download PDF and Print / Save PDF.</div>
+                 {design ? <div style={{ fontSize: 12, color: '#475569', background: '#f0faf9', border: '1px solid #cfe9e6', borderRadius: 8, padding: '10px 12px', lineHeight: 1.5 }}>This design sets its own margins and page breaks. Cards stay whole and spare space is shared out automatically, so there is nothing to adjust here.</div> : <>
                  <RangeField label="Side margin" value={settings.pdfSideMarginMm} min={0} max={20} step={0.5} suffix=" mm" onChange={(value) => change('pdfSideMarginMm', value)} />
                  <RangeField label="Top margin" value={settings.pdfTopMarginMm} min={0} max={20} step={0.5} suffix=" mm" onChange={(value) => change('pdfTopMarginMm', value)} />
                  <RangeField label="Content scale" value={settings.pdfContentScalePercent} min={75} max={100} step={1} suffix="%" onChange={(value) => change('pdfContentScalePercent', value)} />
@@ -463,6 +433,7 @@ export default function VoucherTemplateSettings() {
                  <RangeField label="Page fill target" value={settings.pdfPageFillPercent} min={60} max={100 - Number(settings.pdfFooterGapPercent || 10)} step={1} suffix="%" onChange={(value) => change('pdfPageFillPercent', value)} />
                  <Toggle label="Keep complete cards together" checked={settings.pdfKeepSectionsTogether !== false} onChange={() => change('pdfKeepSectionsTogether', settings.pdfKeepSectionsTogether === false)} />
                  <div style={{ fontSize: 9.5, color: '#64748b', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 7, padding: '8px 9px', lineHeight: 1.4 }}>Tip: reduce Content scale or Card padding/spacing for more content per page. Keep cards together prevents a service card from splitting across two pages.</div>
+                 </>}
                </div>
              )}
           </div>
@@ -471,7 +442,7 @@ export default function VoucherTemplateSettings() {
           <div style={{ padding: '10px 14px', borderTop: '1px solid #e2e8f0', background: 'white', display: 'flex', gap: 6, flexShrink: 0 }}>
             <button onClick={() => save(true)} disabled={saving} style={{ flex: 1, height: 32, borderRadius: 8, border: '1.5px solid #0e8a85', background: 'white', color: '#0e8a85', fontSize: 11, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Check size={13} /> Set Default</button>
             <button onClick={() => save()}     disabled={saving} style={{ flex: 1, height: 32, borderRadius: 8, border: 'none', background: '#0e8a85', color: 'white', fontSize: 11, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><Save size={13} /> {saving ? 'Saving…' : 'Save'}</button>
-            <button onClick={remove} disabled={saving} title="Delete this voucher template" style={{ height: 32, borderRadius: 8, border: '1px solid #fecaca', background: 'white', color: '#dc2626', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '0 9px', flexShrink: 0 }}><Trash2 size={13} /> Delete</button>
+            <button onClick={remove} disabled={saving} title="Delete this voucher template" style={{ height: 32, borderRadius: 8, border: '1px solid #fecaca', background: 'white', color: '#dc2626', fontSize: 11, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '0 9px', flexShrink: 0 }}><Trash2 size={13} /> Delete</button>
           </div>
         </div>
 
@@ -496,7 +467,7 @@ export default function VoucherTemplateSettings() {
               return (
                 <button key={page.key} onClick={() => {
                   setPreviewPage(idx + 1);
-                  document.getElementById(`preview-page-${page.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  (design ? document.querySelector(`#voucher-preview-canvas [data-voucher-section="${page.key}"]`) : document.getElementById(`preview-page-${page.key}`))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
                   style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 6, background: isActive ? '#0e8a85' : '#334155', border: `1px solid ${isActive ? '#60a5fa' : '#475569'}`, color: 'white', fontSize: 9.5, fontWeight: 700, cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}>
                   <span>{idx + 1}</span>
@@ -510,9 +481,9 @@ export default function VoucherTemplateSettings() {
           <div style={{ flex: 1, overflowY: 'auto', overflowX: 'auto', padding: 10, display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
             {loading
               ? <div style={{ color: '#64748b', fontSize: 12, alignSelf: 'center' }}>Loading…</div>
-              : <div id="voucher-preview-canvas" style={{ transform: `scale(${zoom})`, transformOrigin: 'top center', transition: 'transform 0.2s', display: 'flex', flexDirection: 'column', gap: 20, padding: `${Number(settings.pdfTopMarginMm || 0) * 3.78}px ${Number(settings.pdfSideMarginMm || 0) * 3.78}px`, '--voucher-card-padding-scale': Number(settings.pdfCardPaddingPercent || 100) / 100, '--voucher-card-spacing-scale': Number(settings.pdfCardSpacingPercent || 100) / 100 }}>
+              : <div id="voucher-preview-canvas" style={{ transform: `scale(${zoom})`, transformOrigin: 'top center', transition: 'transform 0.2s', display: 'flex', flexDirection: 'column', gap: 20, padding: design ? 0 : `${Number(settings.pdfTopMarginMm || 0) * 3.78}px ${Number(settings.pdfSideMarginMm || 0) * 3.78}px`, '--voucher-card-padding-scale': Number(settings.pdfCardPaddingPercent || 100) / 100, '--voucher-card-spacing-scale': Number(settings.pdfCardSpacingPercent || 100) / 100 }}>
                   <style>{VOUCHER_LAYOUT_PREVIEW_CSS}</style>
-                  {pageList.map((page) => (
+                  {design ? <div style={{ boxShadow: '0 4px 20px rgba(0,0,0,.14)' }}><DesignVoucherPreview type={design.type} settings={settings} booking={selectedBooking || MODERN_JOURNEY_DUMMY} /></div> : pageList.map((page) => (
                     <div id={`preview-page-${page.key}`} key={page.key} style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.1)', zoom: Number(settings.pdfContentScalePercent || 100) / 100 }}>
                       {isConfirmationItinerary ? <ConfirmationSinglePage settings={settings} booking={selectedBooking || MODERN_JOURNEY_DUMMY} destinations={destinationMasters} pageKey={page.key} /> : <ClassicSinglePage settings={settings} booking={selectedBooking} pageKey={page.key} />}
                     </div>
@@ -524,11 +495,23 @@ export default function VoucherTemplateSettings() {
       </div>
 
       {/* Hidden print mount */}
-      <div ref={printRef} style={{ position: 'fixed', left: '-9999px', width: '210mm', pointerEvents: 'none' }} aria-hidden="true">
-        {isConfirmationItinerary ? <ConfirmationItineraryVoucher settings={settings} booking={selectedBooking || MODERN_JOURNEY_DUMMY} destinations={destinationMasters} /> : isTravelItinerary ? <TravelItineraryVoucher settings={settings} booking={selectedBooking || MODERN_JOURNEY_DUMMY} /> : isModernJourney && <ModernJourneyVoucher settings={settings} booking={selectedBooking || MODERN_JOURNEY_DUMMY} />}
+      <div ref={printRef} style={{ position: 'fixed', left: '-9999px', width: design ? 595 : '210mm', pointerEvents: 'none' }} aria-hidden="true">
+        {design ? <DesignVoucher type={design.type} settings={settings} booking={selectedBooking || MODERN_JOURNEY_DUMMY} /> : isConfirmationItinerary ? <ConfirmationItineraryVoucher settings={settings} booking={selectedBooking || MODERN_JOURNEY_DUMMY} destinations={destinationMasters} /> : isTravelItinerary ? <TravelItineraryVoucher settings={settings} booking={selectedBooking || MODERN_JOURNEY_DUMMY} /> : isModernJourney && <ModernJourneyVoucher settings={settings} booking={selectedBooking || MODERN_JOURNEY_DUMMY} />}
       </div>
     </div>
   );
+}
+
+/** Small drawing of the layout, so the templates can be told apart in the list. */
+function VoucherSwatch({ type, size = 38 }) {
+  const item = voucherDesign(type); const ink = item?.color || '#0b5fa5'; const tint = item?.tint || '#e3f2fd';
+  const shapes = {
+    'ocean-ticket': <><rect x="5" y="6" width="30" height="8" rx="2" fill={ink} /><rect x="5" y="17" width="30" height="8" rx="2" fill="#fff" stroke={ink} /><path d="M27 17v8M27 28v7" stroke={ink} strokeDasharray="1.5 1.5" /><rect x="5" y="28" width="30" height="7" rx="2" fill="none" stroke={ink} /></>,
+    'pastel-board': <><rect x="5" y="5" width="16" height="16" rx="4" fill="#cbbff8" /><rect x="24" y="5" width="11" height="7" rx="3" fill="#ffc9ad" /><rect x="24" y="15" width="11" height="6" rx="3" fill="#a9dfc4" /><rect x="5" y="24" width="14" height="11" rx="4" fill="#ffe08a" /><rect x="22" y="24" width="13" height="11" rx="4" fill="#a9d3f8" /></>,
+    'royal-siam': <><rect x="4.5" y="4.5" width="31" height="31" fill="none" stroke="#a9813a" /><path d="M9 24v-6a3.5 3.5 0 0 1 7 0v6zM17 24v-8a3.5 3.5 0 0 1 7 0v8zM25 24v-6a3.5 3.5 0 0 1 7 0v6z" fill={ink} /><path d="M10 29h20" stroke={ink} /></>,
+    'trip-planner': <><rect x="5" y="5" width="30" height="7" rx="1.5" fill={ink} />{[0, 1, 2, 3].map((i) => <rect key={i} x={5 + i * 7.8} y="14.5" width="6.5" height="7" rx="1" fill="#fff" stroke={ink} strokeWidth=".8" />)}<rect x="6" y="24" width="15" height="4" rx="2" fill="#ffcf70" /><rect x="19" y="31" width="15" height="4" rx="2" fill="#a9dfc4" /></>,
+  };
+  return <svg width={size} height={size} viewBox="0 0 40 40" style={{ flexShrink: 0, background: tint, borderRadius: 8 }} aria-hidden="true">{shapes[type] || <><rect x="5" y="5" width="30" height="11" rx="2" fill={ink} /><rect x="5" y="19" width="13.5" height="6" rx="1.5" fill="#fff" stroke={ink} strokeWidth=".8" /><rect x="21.5" y="19" width="13.5" height="6" rx="1.5" fill="#fff" stroke={ink} strokeWidth=".8" /><path d="M5 29h30M5 33h30" stroke={ink} strokeWidth="1.5" /></>}</svg>;
 }
 
 /* ── Modern Journey single-page preview ───────────────────────────────────── */

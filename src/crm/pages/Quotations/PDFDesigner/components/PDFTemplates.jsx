@@ -10,6 +10,7 @@ import {
 } from './PDFPrimitives';
 import { THEMES, resolveCoverImage } from '../data/pdfConfig';
 import { quotationPassengerPrices, quotationPricePerPerson, quotationTotals } from '../data/quotationPdf';
+import { ClosingDetails, ServiceHighlights } from './designKit';
 export { LuxuryTravelQuotationTemplate } from './LuxuryTravelTemplate';
 export { ThaiExperienceTemplate } from './ThaiExperienceTemplate';
 export { PortraitCreativeTemplate } from './PortraitCreativeTemplate';
@@ -499,13 +500,13 @@ const TA = {
 
 // Service badge colors
 const SERVICE_BADGE = {
-  Hotel:        { bg: TA.lightTeal, text: TA.teal },
-  Transfer:     { bg: '#E0F0FF',    text: '#0b6f6b' },
-  Sightseeing:  { bg: '#F3E8FF',    text: '#7c3aed' },
-  Activity:     { bg: '#FFF3E0',    text: '#d97706' },
-  Meal:         { bg: '#F0FDF4',    text: '#15803d' },
-  Restaurant:   { bg: '#F0FDF4',    text: '#15803d' },
-  Miscellaneous:{ bg: '#F1F5F9',    text: '#64748b' },
+  Hotel:        { bg: '#EEF1F6', text: '#1a1a2e' },
+  Transfer:     { bg: '#EEF1F6', text: '#1a1a2e' },
+  Sightseeing:  { bg: '#EEF1F6', text: '#1a1a2e' },
+  Activity:     { bg: '#EEF1F6', text: '#1a1a2e' },
+  Meal:         { bg: '#EEF1F6', text: '#1a1a2e' },
+  Restaurant:   { bg: '#EEF1F6', text: '#1a1a2e' },
+  Miscellaneous:{ bg: '#EEF1F6', text: '#1a1a2e' },
 };
 
 function TAPDFHeader({ quotation, compact }) {
@@ -585,7 +586,7 @@ function TAServiceBadge({ type }) {
       display: 'inline-block',
       padding: '1px 6px',
       borderRadius: 8,
-      fontSize: 6,
+      fontSize: 7,
       fontWeight: 700,
       background: style.bg,
       color: style.text,
@@ -961,13 +962,13 @@ export function TripNestPremiumTemplate({ quotation, config }) {
 const LX = {
   dark: '#1a1a2e',
   midDark: '#16213e',
-  gold: '#B8860B',
-  lightGold: '#F5EBD0',
-  cream: '#FDF8EF',
+  gold: '#1a1a2e',
+  lightGold: '#F4F5F7',
+  cream: '#FFFFFF',
   text: '#2D2D2D',
-  muted: '#6B6B6B',
-  border: '#E8DEC8',
-  accent: '#D4A017',
+  muted: '#5c606b',
+  border: '#DFE1E7',
+  accent: '#1a1a2e',
 };
 
 export function LuxuryBoutiqueTemplate({ quotation, config }) {
@@ -992,7 +993,7 @@ export function LuxuryBoutiqueTemplate({ quotation, config }) {
     : config?.coverBackground === 'solid'
       ? { background: boutiqueAccent }
       : null;
-  const heroHeight = pdfCoverImageHeight(config, 280, { min: 150, max: 420 });
+  const heroHeight = Math.min(190, pdfCoverImageHeight(config, 190, { min: 150, max: 420 }));
   const itinerary = quotation.itinerary || [];
   const totalPages = Math.max(2, 1 + Math.ceil(itinerary.length / 3));
 
@@ -1000,43 +1001,26 @@ export function LuxuryBoutiqueTemplate({ quotation, config }) {
     <div style={{ fontFamily: 'Poppins, Manrope, sans-serif' }}>
       {/* Page 1 */}
       <div className="a4-page" style={{ width: 595, background: LX.cream, padding: 0, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSize: 9, color: LX.text, overflow: 'hidden', marginBottom: 20 }}>
-        {/* Full-page cover */}
-        <div style={{ position: 'relative', height: heroHeight, overflow: 'hidden', flexShrink: 0 }}>
-          <img src={coverImg} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(26,26,46,0.4) 0%, rgba(26,26,46,0.85) 100%)' }} />
-          {/* Header overlay */}
-          <div style={{ position: 'absolute', top: 14, left: 16, right: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <DocumentBrandMark quotation={quotation} size={26} radius="50%" background="transparent" />
-              <div>
-                <div style={{ color: 'white', fontWeight: 800, fontSize: 9 }}>{documentBrandName(quotation)}</div>
-                <div style={{ color: LX.gold, fontSize: 6, letterSpacing: '0.15em' }}>LUXURY TRAVEL</div>
-              </div>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 7, color: 'rgba(255,255,255,0.6)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Quotation</div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: 'white' }}>{quotation.quotationNo || 'QT-2026-000'}</div>
-            </div>
-          </div>
-          {/* Cover text */}
-          <div style={{ position: 'absolute', bottom: 20, left: 0, right: 0, textAlign: 'center' }}>
-            <div style={{ fontSize: 7, color: LX.gold, letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: 6 }}>Private Collection</div>
-            <div style={{ fontSize: 22, fontWeight: 900, color: 'white', letterSpacing: '0.05em', textTransform: 'uppercase', lineHeight: 1.15 }}>
-              {(quotation.destination || 'LUXURY THAILAND').toUpperCase()}
-            </div>
-            <div style={{ fontSize: 9, color: 'rgba(255,255,255,0.75)', marginTop: 6 }}>
-              {quotation.duration || '–'} · {formatDate(quotation.travelStartDate, '–')} – {formatDate(quotation.travelEndDate, '–')}
-            </div>
-          </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}><DocumentBrandMark quotation={quotation} size={30} radius={6} background="transparent" /><div style={{ fontWeight: 900, fontSize: 14, color: LX.dark }}>{documentBrandName(quotation)}</div></div>
+          <div style={{ textAlign: 'right' }}><div style={{ fontSize: 12, fontWeight: 900, color: LX.dark }}>{quotation.quotationNo}</div>{quotation.validUntil && <div style={{ fontSize: 8.6, color: LX.muted }}>Valid until {formatDate(quotation.validUntil, '')}</div>}</div>
+        </div>
+        {/* Cover photo */}
+        <div data-pdf-cover style={{ position: 'relative', height: heroHeight, overflow: 'hidden', flexShrink: 0 }}>
+          <img src={coverImg} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+        </div>
+        <div style={{ textAlign: 'center', padding: '18px 26px 4px' }}>
+          <div style={{ fontSize: 24, fontWeight: 900, color: LX.dark, letterSpacing: '0.03em', textTransform: 'uppercase', lineHeight: 1.15 }}>{quotation.destination || 'Thailand'}</div>
+          <div style={{ fontSize: 10, color: LX.muted, marginTop: 5 }}>{quotation.duration || '–'} · {formatDate(quotation.travelStartDate, '–')} – {formatDate(quotation.travelEndDate, '–')}</div>
         </div>
 
         {/* Content section */}
         <div style={{ flex: 1, padding: '16px 20px', display: 'flex', flexDirection: 'column' }}>
           {/* Gold divider */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-            <div style={{ flex: 1, height: 1, background: `linear-gradient(to right, transparent, ${LX.gold})` }} />
-            <span style={{ fontSize: 8, color: LX.gold, fontWeight: 700, letterSpacing: '0.15em' }}>✦ GUEST DETAILS ✦</span>
-            <div style={{ flex: 1, height: 1, background: `linear-gradient(to left, transparent, ${LX.gold})` }} />
+            <div style={{ flex: 1, height: 1, background: LX.border }} />
+            <span style={{ fontSize: 8, color: LX.gold, fontWeight: 700, letterSpacing: '0.15em' }}>GUEST DETAILS</span>
+            <div style={{ flex: 1, height: 1, background: LX.border }} />
           </div>
 
           {/* Info grid */}
@@ -1050,7 +1034,7 @@ export function LuxuryBoutiqueTemplate({ quotation, config }) {
               { label: 'Package', value: quotation.packageType || 'Luxury Package' },
             ].map(item => (
               <div key={item.label} style={{ background: 'white', border: `1px solid ${LX.border}`, borderRadius: 8, padding: '8px 10px', boxShadow: '0 1px 4px rgba(26,26,46,0.06)' }}>
-                <div style={{ fontSize: 6, fontWeight: 700, color: LX.gold, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 2 }}>{item.label}</div>
+                <div style={{ fontSize: 7, fontWeight: 700, color: LX.gold, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 2 }}>{item.label}</div>
                 <div style={{ fontSize: 9, fontWeight: 700, color: LX.dark }}>{item.value}</div>
               </div>
             ))}
@@ -1058,20 +1042,20 @@ export function LuxuryBoutiqueTemplate({ quotation, config }) {
 
           {/* Investment */}
           {showClientPrice && <><div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <div style={{ flex: 1, height: 1, background: `linear-gradient(to right, transparent, ${LX.gold})` }} />
-            <span style={{ fontSize: 8, color: LX.gold, fontWeight: 700, letterSpacing: '0.15em' }}>✦ INVESTMENT ✦</span>
-            <div style={{ flex: 1, height: 1, background: `linear-gradient(to left, transparent, ${LX.gold})` }} />
+            <div style={{ flex: 1, height: 1, background: LX.border }} />
+            <span style={{ fontSize: 8, color: LX.gold, fontWeight: 700, letterSpacing: '0.15em' }}>PACKAGE PRICE</span>
+            <div style={{ flex: 1, height: 1, background: LX.border }} />
           </div>
 
           <div style={{ background: LX.dark, borderRadius: 12, padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
             <div>
-              <div style={{ fontSize: 7, color: LX.gold, letterSpacing: '0.12em', textTransform: 'uppercase' }}>Package Investment</div>
-              <div style={{ fontSize: 8, color: 'rgba(255,255,255,0.6)', marginTop: 2 }}>Total for {quotation.adults || 0} Adults</div>
+              <div style={{ fontSize: 7.5, color: '#fff', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Package price</div>
+              <div style={{ fontSize: 8, color: 'rgba(255,255,255,.88)', marginTop: 2 }}>Total for {quotation.adults || 0} Adults</div>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 7, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Total Selling</div>
+              <div style={{ fontSize: 7.5, color: 'rgba(255,255,255,.88)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Total</div>
               <div style={{ fontSize: 22, fontWeight: 900, color: 'white' }}>{sym}{totalSell.toLocaleString()}</div>
-              <div style={{ fontSize: 7, fontWeight: 700, color: 'rgba(255,255,255,0.72)', marginTop: 3 }}>{perPersonLabel}</div>
+              <div style={{ fontSize: 7.5, fontWeight: 700, color: 'rgba(255,255,255,.88)', marginTop: 3 }}>{perPersonLabel}</div>
             </div>
           </div></>}
 
@@ -1080,10 +1064,10 @@ export function LuxuryBoutiqueTemplate({ quotation, config }) {
             <div>
               <div style={{ fontSize: 8, fontWeight: 800, color: LX.dark, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>What's Included</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                {quotation.inclusions.slice(0, 8).map((inc, i) => (
+                {quotation.inclusions.map((inc, i) => (
                   <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'white', border: `1px solid ${LX.border}`, borderRadius: 6, padding: '3px 8px' }}>
                     <span style={{ color: LX.gold, fontSize: 8 }}>✓</span>
-                    <span style={{ fontSize: 7, color: LX.text }}>{inc}</span>
+                    <span style={{ fontSize: 7.5, color: LX.text }}>{inc}</span>
                   </div>
                 ))}
               </div>
@@ -1093,29 +1077,28 @@ export function LuxuryBoutiqueTemplate({ quotation, config }) {
           {/* Itinerary */}
           {itinerary.length > 0 && (
             <div style={{ marginTop: 14 }}>
-              <div style={{ fontSize: 15, fontWeight: 900, color: LX.dark, letterSpacing: '-0.3px', marginBottom: 4 }}>Your Curated Itinerary</div>
-              <div style={{ width: 30, height: 2, background: LX.gold, borderRadius: 1, marginBottom: 10 }} />
+              <div data-pdf-keep-next style={{ marginBottom: 10 }}><div style={{ fontSize: 15, fontWeight: 900, color: LX.dark, letterSpacing: '-0.3px', marginBottom: 4 }}>Your itinerary</div>
+              <div style={{ width: 30, height: 2, background: LX.gold, borderRadius: 1 }} /></div>
 
               <div style={{ flex: 1 }}>
                 {itinerary.map((day, i) => (
                   <div key={i} data-pdf-itinerary-day="true" data-pdf-keep-together="true" style={{ display: 'flex', gap: 10, marginBottom: 10, background: 'white', borderRadius: 10, border: `1px solid ${LX.border}`, overflow: 'hidden', boxShadow: '0 1px 4px rgba(26,26,46,0.06)', breakInside: 'avoid', pageBreakInside: 'avoid' }}>
-                <div style={{ width: 40, background: LX.dark, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '8px 0', flexShrink: 0 }}>
-                  <div style={{ fontSize: 5, color: LX.gold, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>DAY</div>
+                <div style={{ width: 58, background: LX.dark, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '8px 0', flexShrink: 0 }}>
+                  <div style={{ fontSize: 7, color: '#fff', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>DAY</div>
                   <div style={{ fontSize: 14, fontWeight: 900, color: 'white' }}>{String(day.day || i + 1).padStart(2, '0')}</div>
-                  <div style={{ width: 14, height: 1.5, background: LX.gold, margin: '2px 0' }} />
-                  <div style={{ fontSize: 6, color: 'rgba(255,255,255,0.6)' }}>{formatDate(day.date, '')}</div>
+                  <div style={{ width: 14, height: 1, background: 'rgba(255,255,255,.5)', margin: '2px 0' }} />
+                  <div style={{ fontSize: 7, color: 'rgba(255,255,255,.88)' }}>{formatDate(day.date, '')}</div>
                 </div>
                 <div style={{ flex: 1, padding: '8px 10px' }}>
-                  <div style={{ fontSize: 7, color: LX.gold, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 2 }}>{day.destination || ''}</div>
+                  <div style={{ fontSize: 7.5, color: LX.gold, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 2 }}>{day.destination || ''}</div>
                   <div style={{ fontSize: 10, fontWeight: 800, color: LX.dark, marginBottom: 3 }}>{day.title || `Day ${i + 1}`}</div>
-                  {day.description && <div style={{ fontSize: 7.5, color: LX.muted, lineHeight: 1.5, marginBottom: 5 }}>{day.description}</div>}
+                  {day.description && <div style={{ fontSize: 8, color: LX.muted, lineHeight: 1.5, marginBottom: 5 }}>{day.description}</div>}
                   {(day.services || []).map((svc, si) => (
                     <div key={si} data-pdf-itinerary-service="true" style={{ display: 'flex', alignItems: 'flex-start', gap: 6, padding: '4px 6px', background: LX.cream, borderRadius: 6, marginBottom: 3, border: `1px solid ${LX.border}` }}>
                       <TAServiceBadge type={svc.type || 'Miscellaneous'} />
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 7.5, fontWeight: 600, color: LX.dark }}>{svc.label || svc.name || 'Service'}</div>
-                        {svc.detail && <div style={{ fontSize: 6.5, color: LX.muted, lineHeight: 1.3, marginTop: 1 }}>{svc.detail}</div>}
-                        <ServiceDescription service={svc} color={LX.muted} fontSize={6.5} marginTop={2} showPrice={!config?.clientPreview} />
+                        <div style={{ fontSize: 9.6, fontWeight: 800, color: LX.dark }}>{svc.label || svc.name || 'Service'}</div>
+                        <ServiceHighlights service={svc} tone={LX.dark} color={LX.muted} size={7.6} showPrice={!config?.clientPreview} />
                       </div>
                       {!config?.clientPreview && Number(svc.sellingPrice || svc.selling || svc.totalSellingPrice || 0) > 0 && (
                         <span style={{ fontSize: 8, fontWeight: 700, color: LX.dark }}>{sym}{Number(svc.sellingPrice || svc.selling || svc.totalSellingPrice || 0).toLocaleString()}</span>
@@ -1129,10 +1112,12 @@ export function LuxuryBoutiqueTemplate({ quotation, config }) {
             </div>
           )}
 
+          <ClosingDetails quotation={quotation} config={config} skipIncluded ink={LX.dark} accent={LX.gold} muted={LX.muted} border={LX.border} />
+
           <div style={{ borderTop: `1px solid ${LX.border}`, paddingTop: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
-            <div style={{ fontSize: 6, color: LX.muted }}>{documentBrandName(quotation)} {quotation.companyDetails?.email ? `· ${quotation.companyDetails.email}` : ''}</div>
-            <div style={{ fontSize: 7, fontWeight: 700, color: LX.gold }}>{quotation.quotationNo}</div>
-            <div style={{ fontSize: 6, color: LX.muted }}>End of Proposal</div>
+            <div style={{ fontSize: 7, color: LX.muted }}>{documentBrandName(quotation)} {quotation.companyDetails?.email ? `· ${quotation.companyDetails.email}` : ''}</div>
+            <div style={{ fontSize: 7.5, fontWeight: 700, color: LX.gold }}>{quotation.quotationNo}</div>
+            <div style={{ fontSize: 7, color: LX.muted }}>End of Proposal</div>
           </div>
         </div>
       </div>

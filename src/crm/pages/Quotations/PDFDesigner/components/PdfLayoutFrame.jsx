@@ -8,7 +8,7 @@ export const PDF_FLOW_LAYOUT_CSS = `
   .pdf-flow-preview .a4-page{width:595px!important;min-height:0!important;height:auto!important;margin:0!important;page-break-after:auto!important;break-after:auto!important;overflow:visible!important}
 `;
 
-export default function PdfLayoutFrame({ config, children, className = '', style = {}, fitWidth = false }) {
+export default function PdfLayoutFrame({ config, children, className = '', style = {}, fitWidth = false, showGuide = true }) {
   // fitWidth: shrink the fixed 595px page to the width available on phones so
   // the whole document is visible without sideways scrolling. Off by default,
   // because the designer and template settings screens have their own zoom.
@@ -40,7 +40,7 @@ export default function PdfLayoutFrame({ config, children, className = '', style
 
   return (
     <div ref={hostRef} className={`pdf-flow-preview relative bg-white ${className}`} style={{ width: 595, margin: '0 auto', boxShadow: '0 4px 16px rgba(15,23,42,0.16)', ...(fitWidth && fit < 1 ? { zoom: fit } : {}), ...style }}>
-      <div className="pointer-events-none absolute z-10 border border-dashed border-blue-400/70" style={{ top: topInset, left: sideInset, right: sideInset, height: 48 }} aria-hidden="true" />
+      {showGuide && <div className="pointer-events-none absolute z-10 border border-dashed border-blue-400/70" style={{ top: topInset, left: sideInset, right: sideInset, height: 48 }} aria-hidden="true" />}
       <div style={{ paddingTop: topInset, paddingLeft: sideInset + centredContentInset, paddingRight: sideInset + centredContentInset }}>
         <div style={{ zoom: contentScale }}>
           <style>{PDF_FLOW_LAYOUT_CSS}</style>

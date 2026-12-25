@@ -1,4 +1,5 @@
 import StatTile from '../../components/ui/StatTile';
+import PageHero, { heroButton } from '../../components/ui/PageHero';
 import ExportButtons from '../../components/ui/ExportButtons';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -115,35 +116,17 @@ export default function ProfitLossReport() {
   ];
 
   return (
-    <div className="report-page p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => navigate('/app/reports')}
-          className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors shadow-sm"
-        >
-          <ArrowLeft size={15} className="text-slate-600" />
-        </button>
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center border border-blue-100">
-            <TrendingUp size={16} className="text-blue-600" />
-          </div>
-          <div>
-            <h1 className="page-title leading-tight">Profit & Loss Report</h1>
-            <p className="text-[11px] text-slate-500 leading-tight">View revenue, cost, profit and margins for your business.</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex justify-end">
+    <div className="report-page min-h-screen space-y-2.5 bg-gradient-to-b from-[#eaf3f8] to-[#f6f8fc] p-3 sm:px-4">
+      <PageHero icon={TrendingUp} title="Profit and loss analysis" subtitle="Revenue, cost, profit and margins for your business">
+        <button type="button" onClick={() => navigate('/app/reports')} className={heroButton}><ArrowLeft className="h-3.5 w-3.5" /> All reports</button>
         <ExportButtons filename="profit-report" title="Profit Report" sections={() => [['By service', summary.serviceRows], ['By destination', summary.destinations], ['By agent', summary.agents], ['By period', summary.trends]].map(([title, list]) => ({ title, head: ['Name', 'Profit (THB)'], rows: (list || []).map((row) => [row.name || row.date || '', Number(row.profit || 0)]) }))} />
-      </div>
+      </PageHero>
 
       <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} className={`lg:hidden flex w-full items-center justify-center gap-1.5 h-9 rounded-xl border text-xs font-bold shadow-sm ${filtersOpen ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-700'}`}><SlidersHorizontal size={14} /> {filtersOpen ? 'Hide filters' : 'Filters'}</button>
-      {/* Filter panel in Single Row */}
+      {/* Filters: wrap onto a second row instead of hiding buttons */}
       <div className={`card p-2.5 bg-white border border-slate-200/90 shadow-sm rounded-xl overflow-hidden ${filtersOpen ? 'block' : 'hidden'} lg:block`}>
-        <div className="grid grid-cols-2 gap-2 lg:flex lg:items-end lg:overflow-x-auto lg:flex-nowrap pb-1 pt-0.5 hide-scrollbar w-full">
-          <div className="flex flex-col gap-0.5 flex-[1.4] lg:min-w-[215px] col-span-2 lg:col-span-1">
+        <div className="grid grid-cols-2 gap-2 lg:flex lg:items-end lg:flex-wrap pb-1 pt-0.5 hide-scrollbar w-full">
+          <div className="flex flex-col gap-0.5 flex-[1.4] lg:min-w-[270px] col-span-2 lg:col-span-1">
             <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">Travel Date Range</span>
             <TravelDateRange from={filters.from} to={filters.to} onChange={updateFilter} />
           </div>

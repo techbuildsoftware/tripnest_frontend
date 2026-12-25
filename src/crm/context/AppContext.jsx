@@ -50,14 +50,17 @@ export function AppProvider({ children }) {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const [data, setData] = useState(Object.fromEntries(resources.map((key) => [key, []])));
+  // dataLoading: this page has nothing to show yet. dataRefreshing: its data is on screen and being updated.
   const [dataLoading, setDataLoading] = useState(false);
+  const [dataRefreshing, setDataRefreshing] = useState(false);
   const [pageLoadCount, setPageLoadCount] = useState(0);
+  const [pageRefreshCount, setPageRefreshCount] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const loadedResources = useRef(new Set());
   const inFlightResources = useRef(new Set());
-  const pendingLoads = useRef(0);
-  const pageLoadKeys = useRef(new Set());
+  const pendingLoads = useRef({ first: 0, refresh: 0 });
+  const pageLoadKeys = useRef(new Map());
 
   const setResource = useCallback((resource, update) => setData((previous) => {
     const currentItems = Array.isArray(previous[resource]) ? previous[resource].filter(Boolean) : [];
@@ -65,11 +68,14 @@ export function AppProvider({ children }) {
     return { ...previous, [resource]: Array.isArray(nextItems) ? nextItems.filter(Boolean) : [] };
   }), []);
 
-  const setPageLoading = useCallback((key, active) => {
+  /** refresh: the page already shows its records, so only the thin bar is needed. */
+  const setPageLoading = useCallback((key, active, refresh = false) => {
     if (!key) return;
-    if (active) pageLoadKeys.current.add(key);
+    if (active) pageLoadKeys.current.set(key, refresh);
     else pageLoadKeys.current.delete(key);
-    setPageLoadCount(pageLoadKeys.current.size);
+    const kinds = [...pageLoadKeys.current.values()];
+    setPageLoadCount(kinds.filter((item) => !item).length);
+    setPageRefreshCount(kinds.filter(Boolean).length);
   }, []);
 
   const fetchRecord = useCallback(async (resource, id) => {
@@ -84,12 +90,13 @@ export function AppProvider({ children }) {
   // prevents duplicate initial requests while a user stays on one screen;
   // callers can force a fresh server read when they enter a data screen or
   // explicitly refresh it.
-  const loadData = useCallback(async (requestedResources = resources, { force = false } = {}) => {
+  const loadData = useCallback(async (requestedResources = resources, { force = false, silent = false } = {}) => {
     if (!isAuthenticated) {
       loadedResources.current.clear();
       inFlightResources.current.clear();
       pageLoadKeys.current.clear();
       setPageLoadCount(0);
+      setPageRefreshCount(0);
       setData(Object.fromEntries(resources.map((key) => [key, []])));
       setDataLoading(false);
       return;
@@ -100,8 +107,11 @@ export function AppProvider({ children }) {
     ));
     if (!missing.length) return;
     missing.forEach((resource) => inFlightResources.current.add(resource));
-    pendingLoads.current += 1;
-    setDataLoading(true);
+    // Notifications are checked in the background and must never cover the page.
+    const visible = silent ? [] : missing.filter((resource) => resource !== 'notifications');
+    const kind = !visible.length ? null : visible.every((resource) => loadedResources.current.has(resource)) ? 'refresh' : 'first';
+    const setBusy = kind === 'first' ? setDataLoading : setDataRefreshing;
+    if (kind) { pendingLoads.current[kind] += 1; setBusy(true); }
     try {
       const responses = await Promise.all(missing.map((resource) => apiClient.get(`/${resource}`)));
       setData((current) => ({
@@ -114,8 +124,7 @@ export function AppProvider({ children }) {
       missing.forEach((resource) => loadedResources.current.add(resource));
     } finally {
       missing.forEach((resource) => inFlightResources.current.delete(resource));
-      pendingLoads.current -= 1;
-      if (pendingLoads.current === 0) setDataLoading(false);
+      if (kind) { pendingLoads.current[kind] -= 1; if (pendingLoads.current[kind] === 0) setBusy(false); }
     }
   }, [isAuthenticated]);
 
@@ -125,6 +134,7 @@ export function AppProvider({ children }) {
       inFlightResources.current.clear();
       pageLoadKeys.current.clear();
       setPageLoadCount(0);
+      setPageRefreshCount(0);
       setData(Object.fromEntries(resources.map((key) => [key, []])));
       return;
     }
@@ -137,14 +147,14 @@ export function AppProvider({ children }) {
   useEffect(() => {
     if (!isAuthenticated) return undefined;
     const timer = setInterval(() => {
-      if (!document.hidden) loadData(['notifications'], { force: true }).catch(() => {});
+      if (!document.hidden) loadData(['notifications'], { force: true, silent: true }).catch(() => {});
     }, 20000);
     return () => clearInterval(timer);
   }, [isAuthenticated, loadData]);
 
   const openGlobalSearch = () => {
     setSearchOpen(true);
-    loadData(resources, { force: true }).catch((error) => console.error('Could not load search data:', error));
+    loadData(resources, { force: true, silent: true }).catch((error) => console.error('Could not load search data:', error));
   };
 
   const refreshData = useCallback((requestedResources = resources) => (
@@ -214,7 +224,7 @@ export function AppProvider({ children }) {
 
   return <AppContext.Provider value={{
     queries: data.queries, quotations: data.quotations, bookings: data.bookings, hotels: data.hotels, agents: data.agents, suppliers: data.suppliers, operations: data.operations, notifications: data.notifications,
-    dataLoading: dataLoading || pageLoadCount > 0, setPageLoading, refreshData, fetchRecord, openGlobalSearch, addQuery, updateQuery, deleteQuery, addQuotation, updateQuotation, deleteQuotation,
+    dataLoading: dataLoading || pageLoadCount > 0, dataRefreshing: dataRefreshing || pageRefreshCount > 0, setPageLoading, refreshData, fetchRecord, openGlobalSearch, addQuery, updateQuery, deleteQuery, addQuotation, updateQuotation, deleteQuotation,
     addBooking, updateBooking, deleteBooking, addHotel, updateHotel, deleteHotel, addAgent, updateAgent, deleteAgent,
     addSupplier, updateSupplier, deleteSupplier, updateOperation, markNotificationRead, markAllNotificationsRead,
     sidebarCollapsed, setSidebarCollapsed, searchOpen, setSearchOpen, convertQuotationToBooking, acceptQuotationRevision, restoreQuotationRevision,

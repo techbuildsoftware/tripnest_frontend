@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import PageLoader from '../../components/ui/PageLoader';
 import { useNavigate } from 'react-router-dom';
 import {
   FileText, ReceiptText, Package, Image as ImageIcon, Sparkles, LayoutTemplate,
@@ -162,7 +163,7 @@ export default function Documents() {
         </div>
 
         {loadingDocuments ? (
-          <div className="p-10 text-center text-xs font-semibold text-slate-400">Loading documents…</div>
+          <PageLoader label="Loading documents…" />
         ) : filtered.length === 0 ? (
           <div className="p-10 text-center text-xs font-semibold text-slate-400">No documents found.</div>
         ) : (

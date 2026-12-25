@@ -1,4 +1,5 @@
 import StatTile from '../../components/ui/StatTile';
+import PageHero, { heroButton } from '../../components/ui/PageHero';
 import ExportButtons from '../../components/ui/ExportButtons';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -85,35 +86,17 @@ export default function GuestReport() {
   ];
 
   return (
-    <div className="report-page p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => navigate('/app/reports')}
-          className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors"
-        >
-          <ArrowLeft size={15} className="text-slate-600" />
-        </button>
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
-            <Users size={16} className="text-blue-600" />
-          </div>
-          <div>
-            <h1 className="text-[17px] font-bold text-slate-900">Guest Report</h1>
-            <p className="text-[11px] text-slate-500 leading-tight">View guest details, travel history, booking summary and demographic report.</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex justify-end">
+    <div className="report-page min-h-screen space-y-2.5 bg-gradient-to-b from-[#eaf3f8] to-[#f6f8fc] p-3 sm:px-4">
+      <PageHero icon={Users} title="Guest analysis" subtitle="Guest details, travel history and booking summary">
+        <button type="button" onClick={() => navigate('/app/reports')} className={heroButton}><ArrowLeft className="h-3.5 w-3.5" /> All reports</button>
         <ExportButtons filename="guest-report" title="Guest Report" sections={() => [{ title: 'Guests', head: ['#', 'Name', 'Nationality', 'Passport', 'Agent', 'Destination', 'Travel date', 'Pax', 'Booking', 'Type', 'Status'], rows: tableData.map((g) => [g.sno, g.name, g.nat, g.ppt, g.agent, g.dest, g.date, g.pax, g.booking, g.type, g.status]) }]} />
-      </div>
+      </PageHero>
 
       <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} className={`lg:hidden flex w-full items-center justify-center gap-1.5 h-9 rounded-xl border text-xs font-bold shadow-sm ${filtersOpen ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-700'}`}><SlidersHorizontal size={14} /> {filtersOpen ? 'Hide filters' : 'Filters'}</button>
-      {/* Filter panel in Single Row */}
+      {/* Filters: wrap onto a second row instead of hiding buttons */}
       <div className={`card p-2.5 bg-white border border-slate-200/90 shadow-sm rounded-xl overflow-hidden ${filtersOpen ? 'block' : 'hidden'} lg:block`}>
-        <div className="grid grid-cols-2 gap-2 lg:flex lg:items-end lg:overflow-x-auto lg:flex-nowrap pb-1 pt-0.5 hide-scrollbar w-full">
-          <div className="flex flex-col gap-0.5 flex-[1.4] lg:min-w-[215px] col-span-2 lg:col-span-1">
+        <div className="grid grid-cols-2 gap-2 lg:flex lg:items-end lg:flex-wrap pb-1 pt-0.5 hide-scrollbar w-full">
+          <div className="flex flex-col gap-0.5 flex-[1.4] lg:min-w-[270px] col-span-2 lg:col-span-1">
             <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">Travel Date Range</span>
             <TravelDateRange from={filters.from} to={filters.to} onChange={updateFilter} />
           </div>

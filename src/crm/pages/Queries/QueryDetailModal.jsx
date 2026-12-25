@@ -63,7 +63,7 @@ function Tile({ icon: Icon, label, tone = 'bg-slate-100 text-slate-500', childre
 function Block({ icon: Icon, title, right, children }) {
   return (
     <section className="rounded-xl border border-slate-200 bg-white">
-      <header className="flex items-center justify-between gap-2 border-b border-slate-100 px-3.5 py-2">
+      <header className="flex items-center justify-between gap-2 rounded-t-xl border-b border-slate-100 bg-gradient-to-r from-[#e6f6f4] to-white px-3.5 py-2">
         <h3 className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500"><Icon className="h-3.5 w-3.5 text-[#0e8a85]" />{title}</h3>
         {right}
       </header>
@@ -143,29 +143,29 @@ export default function QueryDetailModal({ query: q, onClose, onEdit, onQuote, o
 
       <aside className="flex flex-col bg-[#f6f8fb]" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <header className="shrink-0 border-b border-slate-200 bg-white px-5 pb-3 pt-3.5">
+        <header className="shrink-0 bg-cover bg-center px-5 pb-3 pt-3.5" style={{ backgroundImage: `linear-gradient(100deg, rgba(15,28,66,.97) 0%, rgba(19,35,79,.9) 50%, rgba(14,138,133,.82) 100%), url(${destImage(q.destination)})` }}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400"><FileText className="h-3 w-3" /> Query</p>
+              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-teal-200"><FileText className="h-3 w-3" /> Query</p>
               <div className="mt-1 flex items-center gap-1.5">
-                <h2 className="font-mono text-[20px] font-extrabold leading-none tracking-tight text-[#13234f]">{q.id}</h2>
-                <button type="button" onClick={copyId} title="Copy query ID" className="grid h-6 w-6 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-[#0e8a85]">
+                <h2 className="font-mono text-[20px] font-extrabold leading-none tracking-tight !text-white">{q.id}</h2>
+                <button type="button" onClick={copyId} title="Copy query ID" className="grid h-6 w-6 place-items-center rounded-md text-white/70 transition hover:bg-white/15 hover:text-white">
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
               </div>
             </div>
-            <button type="button" onClick={onClose} aria-label="Close" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-[#13234f]"><X className="h-4 w-4" /></button>
+            <button type="button" onClick={onClose} aria-label="Close" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/25"><X className="h-4 w-4" /></button>
           </div>
-          <p className="mt-2 line-clamp-2 text-[14px] font-bold text-slate-800">{summary || 'Travel enquiry'}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
+          <p className="mt-2 line-clamp-2 text-[14px] font-bold !text-white">{summary || 'Travel enquiry'}</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-white/75">
             <span>Created {formatDateTime(q.createdAt || q.queryDate)}</span>
             <span className="text-slate-300">•</span>
-            <span className={`font-bold ${q.priority === 'Urgent' || q.priority === 'High' ? 'text-rose-600' : 'text-slate-500'}`}>{q.priority || 'Normal'} priority</span>
+            <span className={`font-bold ${q.priority === 'Urgent' || q.priority === 'High' ? 'text-rose-300' : 'text-white'}`}>{q.priority || 'Normal'} priority</span>
             <span className="text-slate-300">•</span>
-            <span className="font-semibold text-slate-500">{q.clientType === 'B2C' ? 'Direct client' : 'Agent'}</span>
+            <span className="font-semibold text-white">{q.clientType === 'B2C' ? 'Direct client' : 'Agent'}</span>
           </div>
 
-          <div className="mt-3">
+          <div className="mt-3 rounded-xl bg-white/95 px-2 py-2 shadow-sm">
             {lost ? (
               <span className="inline-block rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 ring-1 ring-rose-200">This enquiry was marked as Lost</span>
             ) : <Stepper stageIdx={stageIdx} />}

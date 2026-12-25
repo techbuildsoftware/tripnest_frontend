@@ -7,25 +7,25 @@
  * Uses the same `quotation` + `config` props as every other PDF template and
  * never reads supplier cost, so it is safe for client PDFs.
  */
+import { cityImage, Photo, ServiceHighlights, ServiceIcon, serviceTone } from './designKit';
 import React from 'react';
 import { formatDate } from '../../../../lib/date';
 import { resolveCoverImage } from '../data/pdfConfig';
 import { quotationPassengerPrices, quotationPricePerPerson, quotationTotals } from '../data/quotationPdf';
 import CoverArt from '../../../../assets/PortrateCreative.png';
-import FooterArt from '../../../../assets/PortrateFooter.png';
 
 const P = {
-  teal:   '#0E9B97',
-  deep:   '#087A7A',
-  ink:    '#0B3B45',
-  soft:   '#E8F7F6',
-  mint:   '#CDEEEB',
-  sun:    '#F6B73C',
-  sky:    '#BFE3FA',
-  skySoft:'#EAF6FD',
-  text:   '#1F3A44',
-  muted:  '#66818A',
-  line:   '#D3E8E6',
+  teal:   '#12444f',
+  deep:   '#12444f',
+  ink:    '#12444f',
+  soft:   '#F6F8F9',
+  mint:   '#DDE5E8',
+  sun:    '#12444f',
+  sky:    '#FFFFFF',
+  skySoft:'#FFFFFF',
+  text:   '#2b4a53',
+  muted:  '#5d737b',
+  line:   '#DDE5E8',
   white:  '#FFFFFF',
 };
 
@@ -120,11 +120,11 @@ const IGlobe = (p) => <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M3 12
 function Diamond({ icon, value, label }) {
   return (
     <div style={{ textAlign: 'center', width: 96 }}>
-      <div style={{ width: 46, height: 46, margin: '0 auto 8px', transform: 'rotate(45deg)', borderRadius: 9, background: `linear-gradient(135deg, ${P.teal}, ${P.deep})`, boxShadow: `0 4px 10px ${P.teal}55`, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `2px solid ${P.white}`, outline: `1.5px solid ${P.teal}` }}>
+      <div style={{ width: 46, height: 46, margin: '0 auto 8px', transform: 'rotate(45deg)', borderRadius: 9, background: P.teal, boxShadow: `0 4px 10px ${P.teal}55`, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `2px solid ${P.white}`, outline: `1.5px solid ${P.teal}` }}>
         <div style={{ transform: 'rotate(-45deg)' }}>{icon}</div>
       </div>
       <div style={{ fontSize: 10, fontWeight: 800, color: P.ink, whiteSpace: 'nowrap' }}>{value}</div>
-      <div style={{ fontSize: 6, fontWeight: 700, color: P.muted, letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: 2 }}>{label}</div>
+      <div style={{ fontSize: 7, fontWeight: 700, color: P.muted, letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: 2 }}>{label}</div>
     </div>
   );
 }
@@ -138,7 +138,7 @@ function SectionTitle({ children, sub, right }) {
           <div style={{ width: 34, height: 3, borderRadius: 2, background: P.teal }} />
           <div style={{ width: 8, height: 3, borderRadius: 2, background: P.sun }} />
         </div>
-        {sub && <div style={{ fontSize: 7.5, color: P.muted, marginTop: 4 }}>{sub}</div>}
+        {sub && <div style={{ fontSize: 8, color: P.muted, marginTop: 4 }}>{sub}</div>}
       </div>
       {right}
     </div>
@@ -147,14 +147,14 @@ function SectionTitle({ children, sub, right }) {
 
 function RunningHeader({ quotation, brand }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 26px', background: `linear-gradient(90deg, ${P.skySoft}, ${P.white})`, borderBottom: `2px solid ${P.teal}`, flexShrink: 0 }}>
+    <div data-pdf-atom data-pdf-keep-next style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 26px', background: P.white, borderBottom: `2px solid ${P.teal}`, flexShrink: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         {quotation?.logo
           ? <img src={printableAssetUrl(quotation.logo)} alt="" style={{ height: 18, maxWidth: 56, objectFit: 'contain' }} />
           : <div style={{ width: 18, height: 18, borderRadius: 5, background: P.teal, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><IGlobe size={11} color="#fff" /></div>}
         <div style={{ fontSize: 9, fontWeight: 900, color: P.ink }}>{brand}</div>
       </div>
-      <div style={{ fontSize: 7.5, fontWeight: 700, color: P.deep }}>
+      <div style={{ fontSize: 8, fontWeight: 700, color: P.deep }}>
         {quotation?.destination || 'Travel Quotation'} <span style={{ color: P.sun }}>●</span> {quotation?.quotationNo || 'QT-2026-000'}
       </div>
     </div>
@@ -166,11 +166,11 @@ function DataTable({ columns, rows }) {
   // never split mid-word; the remaining text columns share the free space and
   // wrap on word boundaries only.
   return (
-    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 6.5, tableLayout: 'fixed' }}>
+    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 7, tableLayout: 'fixed' }}>
       <thead>
         <tr>
           {columns.map((c) => (
-            <th key={c.key} style={{ textAlign: 'left', fontSize: 5, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: P.teal, padding: '4px 4px', borderBottom: `1.5px solid ${P.teal}`, whiteSpace: 'nowrap', width: c.w }}>{c.label}</th>
+            <th key={c.key} style={{ textAlign: 'left', fontSize: 7, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: P.teal, padding: '4px 4px', borderBottom: `1.5px solid ${P.teal}`, whiteSpace: 'nowrap', width: c.w }}>{c.label}</th>
           ))}
         </tr>
       </thead>
@@ -178,7 +178,7 @@ function DataTable({ columns, rows }) {
         {rows.map((row, i) => (
           <tr key={i} data-pdf-keep-together="true" style={{ background: i % 2 ? P.soft : 'transparent' }}>
             {columns.map((c) => (
-              <td key={c.key} style={{ padding: '5px 4px', color: P.text, verticalAlign: 'middle', lineHeight: 1.3, fontWeight: c.bold ? 700 : 400, whiteSpace: c.nowrap ? 'nowrap' : 'normal', overflowWrap: c.nowrap ? 'normal' : 'anywhere', wordBreak: 'normal', fontSize: c.nowrap ? 6 : 6.5, letterSpacing: c.nowrap ? '-0.01em' : undefined }}>{row[c.key] || '–'}</td>
+              <td key={c.key} style={{ padding: '5px 4px', color: P.text, verticalAlign: 'middle', lineHeight: 1.3, fontWeight: c.bold ? 700 : 400, whiteSpace: c.nowrap ? 'nowrap' : 'normal', overflowWrap: c.nowrap ? 'normal' : 'anywhere', wordBreak: 'normal', fontSize: 7.4, letterSpacing: c.nowrap ? '-0.01em' : undefined }}>{row[c.key] || '–'}</td>
             ))}
           </tr>
         ))}
@@ -190,7 +190,7 @@ function DataTable({ columns, rows }) {
 function IconPanel({ icon, children }) {
   return (
     <div style={{ position: 'relative', margin: '0 0 14px 34px' }} data-pdf-keep-together="true">
-      <div style={{ position: 'absolute', left: -34, top: '50%', transform: 'translateY(-50%)', width: 68, height: 68, borderRadius: '50%', background: `linear-gradient(135deg, ${P.teal}, ${P.deep})`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 12px ${P.teal}55`, border: `3px solid ${P.white}`, zIndex: 2 }}>
+      <div style={{ position: 'absolute', left: -34, top: '50%', transform: 'translateY(-50%)', width: 68, height: 68, borderRadius: '50%', background: P.teal, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 12px ${P.teal}55`, border: `3px solid ${P.white}`, zIndex: 2 }}>
         {icon}
       </div>
       <div style={{ border: `1.5px solid ${P.teal}`, borderRadius: 10, boxSizing: 'border-box', minWidth: 0, overflow: 'hidden', padding: '8px 10px 8px 44px', background: P.white }}>
@@ -207,7 +207,6 @@ function DayCard({ day, showImages, hotelMeals, imageFor }) {
   const hotelMeal = hotelSvc ? hotelMeals[hotelSvc.name] || hotelMeals[hotelSvc.label] : '';
   const meal = mealSvcs.length ? mealSvcs.join(', ') : hotelMeal;
   const img = showImages ? imageFor(day) : null;
-  const highlights = services.filter((s) => s.type !== 'Hotel' && (s.label || s.name));
   const destination = (day.destination || '').trim();
 
   return (
@@ -218,7 +217,7 @@ function DayCard({ day, showImages, hotelMeals, imageFor }) {
             <div style={{ position: 'absolute', right: -6, bottom: -6, width: '100%', height: '100%', background: P.teal, borderRadius: 4 }} />
             <img src={img} alt="" style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'cover', display: 'block', borderRadius: 4, border: `2px solid ${P.white}` }}
               onError={(e) => { e.target.src = FALLBACK.destination; }} />
-            <div style={{ position: 'absolute', left: 6, top: 6, background: P.sun, color: P.ink, fontSize: 7, fontWeight: 900, padding: '2px 7px', borderRadius: 10, letterSpacing: '0.06em' }}>
+            <div style={{ position: 'absolute', left: 6, top: 6, background: P.ink, color: '#fff', fontSize: 7.5, fontWeight: 900, padding: '2px 7px', borderRadius: 10, letterSpacing: '0.06em' }}>
               DAY {String(day.day || 1).padStart(2, '0')}
             </div>
           </div>
@@ -227,7 +226,7 @@ function DayCard({ day, showImages, hotelMeals, imageFor }) {
           {destination && <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 8.5, color: P.text }}><IPin size={11} color={P.teal} /><span style={{ fontWeight: 700 }}>{destination}</span></div>}
           {hotelSvc && <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 8.5, color: P.text }}><IBed size={11} color={P.teal} /><span>{hotelSvc.label || hotelSvc.name}</span></div>}
           {meal && <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 8.5, color: P.text }}><IFork size={11} color={P.teal} /><span>{mealLabel(meal)}</span></div>}
-          {day.date && <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 7.5, color: P.muted }}><ICal size={11} color={P.teal} /><span>{formatDate(day.date, '')}</span></div>}
+          {day.date && <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 8, color: P.muted }}><ICal size={11} color={P.teal} /><span>{formatDate(day.date, '')}</span></div>}
         </div>
       </div>
 
@@ -235,16 +234,13 @@ function DayCard({ day, showImages, hotelMeals, imageFor }) {
         <IPin size={13} color={P.teal} />
         <div style={{ fontSize: 10, fontWeight: 900, color: P.ink }}>Day {day.day} : {day.title || destination || `Day ${day.day}`}</div>
       </div>
-      {day.description && <div style={{ fontSize: 7.6, lineHeight: 1.6, color: P.text, textAlign: 'justify' }}>{day.description}</div>}
-      {highlights.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
-          {highlights.map((s, i) => (
-            <span key={i} data-pdf-itinerary-service="true" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: P.soft, color: P.deep, border: `1px solid ${P.mint}`, borderRadius: 20, padding: '2px 8px', fontSize: 6.8, fontWeight: 700 }}>
-              <span style={{ width: 4, height: 4, borderRadius: '50%', background: P.sun }} />{s.label || s.name}
-            </span>
-          ))}
+      {day.description && <div style={{ fontSize: 8.1, lineHeight: 1.6, color: P.text, textAlign: 'justify' }}>{day.description}</div>}
+      {services.map((s, i) => (
+        <div key={i} data-pdf-itinerary-service="true" style={{ display: 'flex', gap: 9, background: P.white, border: `1px solid ${P.line}`, borderRadius: 8, padding: '6px 10px', marginTop: 6 }}>
+          <span style={{ paddingTop: 1 }}><ServiceIcon type={s.type} color={P.ink} size={14} /></span>
+          <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 9.8, fontWeight: 900, color: P.ink }}>{s.label || s.name || s.type}</div><ServiceHighlights service={s} tone={P.ink} color={P.text} size={7.8} /></div>
         </div>
-      )}
+      ))}
     </div>
   );
 }
@@ -253,8 +249,8 @@ function BulletList({ items, positive }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
       {items.map((t, i) => (
-        <div key={i} style={{ display: 'flex', gap: 6, alignItems: 'flex-start', fontSize: 7.6, lineHeight: 1.45, color: P.text }}>
-          <div style={{ width: 12, height: 12, borderRadius: '50%', background: positive ? P.teal : '#E4636B', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 0.5 }}>
+        <div key={i} style={{ display: 'flex', gap: 6, alignItems: 'flex-start', fontSize: 8.1, lineHeight: 1.45, color: P.text }}>
+          <div style={{ width: 12, height: 12, borderRadius: '50%', background: positive ? P.teal : '#5d737b', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 0.5 }}>
             {positive ? <ICheck size={8} color="#fff" sw={3} /> : <ICross size={7} color="#fff" sw={3} />}
           </div>
           <span>{typeof t === 'string' ? t : t?.text || t?.title || ''}</span>
@@ -304,7 +300,7 @@ export function PortraitCreativeTemplate({ quotation, config }) {
   const itinerary = showItinerary ? (quotation.itinerary || []) : [];
   const inclusions = quotation.inclusions || [];
   const exclusions = quotation.exclusions || [];
-  const notes = (quotation.importantNotes || []).slice(0, 8);
+  const notes = (quotation.importantNotes || []).map((note) => String(note).replace(/^[•–-]\s*/, ''));
   const payment = quotation.paymentTerms || [];
   const cancellation = quotation.cancellationPolicy || [];
 
@@ -324,13 +320,14 @@ export function PortraitCreativeTemplate({ quotation, config }) {
     return FALLBACK.destination;
   };
 
-  const PAGE_DAYS = 3;
+  // Days flow on; the exporter decides the page breaks.
+  const PAGE_DAYS = Math.max(1, itinerary.length);
   const dayPages = [];
   for (let i = 0; i < itinerary.length; i += PAGE_DAYS) dayPages.push(itinerary.slice(i, i + PAGE_DAYS));
 
   const page = {
     width: 595, minHeight: 842, boxSizing: 'border-box', display: 'flex', flexDirection: 'column',
-    background: `${P.white} ${DOODLE}`, backgroundSize: '300px 300px',
+    background: P.white,
     fontFamily, fontSize: 9, color: P.text, overflow: 'hidden', position: 'relative',
   };
   const body = { padding: '18px 26px 22px', flex: 1, display: 'flex', flexDirection: 'column' };
@@ -350,11 +347,9 @@ export function PortraitCreativeTemplate({ quotation, config }) {
       <div className="a4-page" style={{ ...page, ...separator }}>
         <div style={{ position: 'relative', height: 548, flexShrink: 0, overflow: 'hidden', background: heroFlat ? heroFlat.background : '#9ED2F2' }}>
           {!heroFlat && <img src={coverImg} alt="Destination" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center bottom', display: 'block' }} onError={(e) => { e.target.style.display = 'none'; }} />}
-          {/* soft fade into the white page under the globe's shadow */}
-          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 46, background: 'linear-gradient(0deg, #FFFFFF 0%, rgba(255,255,255,0) 100%)' }} />
 
           {/* sky-blue title band, like the reference */}
-          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, padding: '12px 24px 18px', textAlign: 'center', background: `linear-gradient(180deg, ${P.sky} 0%, ${P.sky}F0 62%, ${P.sky}00 100%)` }}>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, padding: '12px 24px 18px', textAlign: 'center', background: P.white }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 {quotation?.logo
@@ -362,7 +357,7 @@ export function PortraitCreativeTemplate({ quotation, config }) {
                   : <div style={{ width: 20, height: 20, borderRadius: 6, background: T.teal, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><IGlobe size={12} color="#fff" /></div>}
                 <div style={{ fontSize: 8.5, fontWeight: 900, color: P.ink }}>{brand}</div>
               </div>
-              <div style={{ fontSize: 6.3, fontWeight: 800, color: P.ink, letterSpacing: '0.16em', textTransform: 'uppercase', background: 'rgba(255,255,255,0.7)', padding: '3px 9px', borderRadius: 20 }}>Travel Quotation</div>
+              <div style={{ fontSize: 7, fontWeight: 800, color: P.ink, letterSpacing: '0.16em', textTransform: 'uppercase', background: 'rgba(255,255,255,0.7)', padding: '3px 9px', borderRadius: 20 }}>Travel Quotation</div>
             </div>
             <div style={{ fontSize: 24, fontWeight: 700, color: P.ink, letterSpacing: '-0.3px', lineHeight: 1.15 }}>
               {quotation.destination || 'Your Dream Holiday'}{quotation.packageType ? ` ${quotation.packageType}` : ''}
@@ -371,7 +366,7 @@ export function PortraitCreativeTemplate({ quotation, config }) {
 
           {/* quotation number badge, bottom-right of the artwork */}
           <div style={{ position: 'absolute', right: 24, bottom: 14, zIndex: 3, background: P.white, border: `1.5px solid ${T.teal}`, borderRadius: 9, padding: '5px 14px', boxShadow: `0 4px 12px ${T.teal}33`, textAlign: 'center' }}>
-            <div style={{ fontSize: 5.5, fontWeight: 800, color: P.muted, letterSpacing: '0.16em', textTransform: 'uppercase' }}>Quotation No.</div>
+            <div style={{ fontSize: 7, fontWeight: 800, color: P.muted, letterSpacing: '0.16em', textTransform: 'uppercase' }}>Quotation No.</div>
             <div style={{ fontSize: 10.5, fontWeight: 900, color: P.ink, marginTop: 1 }}>{quotation.quotationNo || 'QT-2026-000'}</div>
           </div>
         </div>
@@ -381,7 +376,7 @@ export function PortraitCreativeTemplate({ quotation, config }) {
           <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 15, fontWeight: 900, color: T.teal, letterSpacing: '0.03em' }}>PREPARED FOR</div>
-              <div style={{ height: 2, background: `linear-gradient(90deg, ${T.teal}, ${T.teal}00)`, margin: '4px 0 10px' }} />
+              <div style={{ height: 2, background: T.teal, margin: '4px 0 10px' }} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
                 {[
                   { icon: <IUser size={11} color={T.teal} />, text: quotation.guest?.name || 'Valued Guest', strong: true },
@@ -397,7 +392,7 @@ export function PortraitCreativeTemplate({ quotation, config }) {
             </div>
             <div style={{ display: 'flex', gap: 4, paddingTop: 2 }}>
               <Diamond icon={<ICal size={18} color="#fff" />} value={formatDate(quotation.quotationDate, '') || formatDate(quotation.travelStartDate, '–')} label="Quotation Date" />
-              <Diamond icon={<IHour size={18} color="#fff" />} value={(quotation.duration || '–').split(' ').slice(0, 3).join(' ')} label="Duration" />
+              <Diamond icon={<IHour size={18} color="#fff" />} value={(quotation.duration || '–')} label="Duration" />
               <Diamond icon={<IUsers size={18} color="#fff" />} value={guestCount} label="Total Guests" />
             </div>
           </div>
@@ -410,19 +405,18 @@ export function PortraitCreativeTemplate({ quotation, config }) {
               { label: 'Rooms', value: `${quotation.rooms || 1} Room${Number(quotation.rooms || 1) === 1 ? '' : 's'}` },
             ].map((f, i) => (
               <div key={f.label} style={{ padding: '6px 12px', borderRight: i < 2 ? `1px solid ${P.line}` : 'none', background: i % 2 ? P.soft : P.white }}>
-                <div style={{ fontSize: 5.8, fontWeight: 800, color: P.muted, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{f.label}</div>
+                <div style={{ fontSize: 7, fontWeight: 800, color: P.muted, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{f.label}</div>
                 <div style={{ fontSize: 9.5, fontWeight: 800, color: P.ink, marginTop: 3 }}>{f.value}</div>
               </div>
             ))}
           </div>
 
           {showClientPrice && (
-            <div style={{ marginTop: 10, borderRadius: 14, overflow: 'hidden', background: `linear-gradient(120deg, ${P.deep} 0%, ${T.teal} 100%)`, padding: '9px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
-              <div style={{ position: 'absolute', right: -24, top: -34, width: 110, height: 110, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
+            <div style={{ marginTop: 10, borderRadius: 14, overflow: 'hidden', background: P.teal, padding: '9px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ fontSize: 6.5, fontWeight: 800, color: 'rgba(255,255,255,0.75)', letterSpacing: '0.2em', textTransform: 'uppercase' }}>Your Package Price</div>
-                <div style={{ width: 26, height: 2.5, background: P.sun, borderRadius: 2, margin: '5px 0' }} />
-                <div style={{ fontSize: 8, fontWeight: 700, color: P.sun }}>{perPersonLabel}</div>
+                <div style={{ fontSize: 7, fontWeight: 800, color: 'rgba(255,255,255,.9)', letterSpacing: '0.2em', textTransform: 'uppercase' }}>Your Package Price</div>
+                <div style={{ width: 26, height: 2.5, background: 'rgba(255,255,255,.5)', borderRadius: 2, margin: '5px 0' }} />
+                <div style={{ fontSize: 8, fontWeight: 700, color: '#fff' }}>{perPersonLabel}</div>
               </div>
               <div style={{ position: 'relative', fontSize: 28, fontWeight: 900, color: '#fff', letterSpacing: '-0.5px' }}>{fmt(totalSelling, sym)}</div>
             </div>
@@ -438,7 +432,7 @@ export function PortraitCreativeTemplate({ quotation, config }) {
           <div style={body}>
             {showHotels && hotelRows.length > 0 && (
               <>
-                <SectionTitle sub="Handpicked stays for your journey" right={<div style={{ fontSize: 7, fontWeight: 800, color: T.teal }}>{hotelRows.length} {hotelRows.length === 1 ? 'HOTEL' : 'HOTELS'}</div>}>Where You&rsquo;ll Stay</SectionTitle>
+                <SectionTitle sub="Handpicked stays for your journey" right={<div style={{ fontSize: 7.5, fontWeight: 800, color: T.teal }}>{hotelRows.length} {hotelRows.length === 1 ? 'HOTEL' : 'HOTELS'}</div>}>Where You&rsquo;ll Stay</SectionTitle>
                 <IconPanel icon={<IBuilding size={32} color="#fff" sw={1.6} />}>
                   <DataTable
                     columns={[
@@ -456,13 +450,12 @@ export function PortraitCreativeTemplate({ quotation, config }) {
             )}
 
             {hasLogistics && (
-              <div style={{ margin: '4px -26px 0', background: `linear-gradient(160deg, ${T.teal} 0%, ${P.deep} 100%)`, padding: '20px 26px 22px', position: 'relative', overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', right: -40, bottom: -50, width: 180, height: 180, borderRadius: '50%', background: 'rgba(255,255,255,0.07)' }} />
+              <div style={{ margin: '4px 0 0', background: P.white, border: `1.5px solid ${P.teal}`, borderRadius: 10, padding: '12px 12px', position: 'relative', overflow: 'hidden' }}>
                 {flights.length > 0 && (
                   <div data-pdf-keep-together="true" style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: transfers.length ? 18 : 0, position: 'relative' }}>
                     <div style={{ width: 62, flexShrink: 0, textAlign: 'center' }}>
-                      <IPlane size={54} color="#fff" sw={1.2} />
-                      <div style={{ fontSize: 6.5, fontWeight: 800, color: '#fff', letterSpacing: '0.2em', marginTop: 4 }}>FLIGHTS</div>
+                      <IPlane size={54} color={P.ink} sw={1.2} />
+                      <div style={{ fontSize: 7, fontWeight: 800, color: P.ink, letterSpacing: '0.2em', marginTop: 4 }}>FLIGHTS</div>
                     </div>
                     <div style={{ flex: 1, background: '#fff', borderRadius: 10, padding: '6px 8px' }}>
                       <DataTable
@@ -478,8 +471,8 @@ export function PortraitCreativeTemplate({ quotation, config }) {
                 {transfers.length > 0 && (
                   <div data-pdf-keep-together="true" style={{ display: 'flex', gap: 14, alignItems: 'center', position: 'relative' }}>
                     <div style={{ width: 62, flexShrink: 0, textAlign: 'center' }}>
-                      <ICar size={54} color="#fff" sw={1.2} />
-                      <div style={{ fontSize: 6.5, fontWeight: 800, color: '#fff', letterSpacing: '0.2em', marginTop: 4 }}>TRANSFERS</div>
+                      <ICar size={54} color={P.ink} sw={1.2} />
+                      <div style={{ fontSize: 7, fontWeight: 800, color: P.ink, letterSpacing: '0.2em', marginTop: 4 }}>TRANSFERS</div>
                     </div>
                     <div style={{ flex: 1, background: '#fff', borderRadius: 10, padding: '6px 8px' }}>
                       <DataTable
@@ -501,7 +494,6 @@ export function PortraitCreativeTemplate({ quotation, config }) {
       {/* ══ ITINERARY PAGES ═════════════════════════════════════════════════ */}
       {dayPages.map((days, pi) => (
         <div key={pi} className="a4-page" style={{ ...page, ...separator }}>
-          <RunningHeader quotation={quotation} brand={brand} />
           <div style={body}>
             {pi === 0 && (
               <SectionTitle sub="Day-by-day experience & inclusions" right={<div style={{ border: `1px solid ${T.teal}55`, background: P.soft, borderRadius: 8, padding: '3px 10px', fontSize: 8, fontWeight: 900, color: P.ink }}>{itinerary.length} Days</div>}>Your Itinerary</SectionTitle>
@@ -515,7 +507,6 @@ export function PortraitCreativeTemplate({ quotation, config }) {
 
       {/* ══ FINAL PAGE — INCLUSIONS · TERMS · THANK YOU ═════════════════════ */}
       <div className="a4-page" style={{ ...page, minHeight: 842 }}>
-        <RunningHeader quotation={quotation} brand={brand} />
         <div style={body}>
           {(inclusions.length > 0 || exclusions.length > 0) && (
             <>
@@ -528,8 +519,8 @@ export function PortraitCreativeTemplate({ quotation, config }) {
                   </div>
                 )}
                 {exclusions.length > 0 && (
-                  <div style={{ border: '1.5px solid #F1C7CA', borderRadius: 12, padding: '10px 12px', background: 'rgba(255,255,255,0.94)' }}>
-                    <div style={{ fontSize: 8, fontWeight: 900, color: '#D6535C', letterSpacing: '0.14em', marginBottom: 8 }}>NOT INCLUDED</div>
+                  <div style={{ border: '1.5px solid #DDE5E8', borderRadius: 12, padding: '10px 12px', background: 'rgba(255,255,255,0.94)' }}>
+                    <div style={{ fontSize: 8, fontWeight: 900, color: '#12444f', letterSpacing: '0.14em', marginBottom: 8 }}>NOT INCLUDED</div>
                     <BulletList items={exclusions} />
                   </div>
                 )}
@@ -542,32 +533,32 @@ export function PortraitCreativeTemplate({ quotation, config }) {
               {payment.length > 0 && (
                 <div style={{ background: P.soft, borderRadius: 12, padding: '10px 12px' }}>
                   <div style={{ fontSize: 8, fontWeight: 900, color: P.deep, letterSpacing: '0.14em', marginBottom: 6 }}>PAYMENT TERMS</div>
-                  {payment.map((t, i) => <div key={i} style={{ fontSize: 7.4, lineHeight: 1.5, color: P.text }}>• {typeof t === 'string' ? t : t?.text || ''}</div>)}
+                  {payment.map((t, i) => <div key={i} style={{ fontSize: 7.9, lineHeight: 1.5, color: P.text }}>• {typeof t === 'string' ? t : t?.text || ''}</div>)}
                 </div>
               )}
               {cancellation.length > 0 && (
                 <div style={{ background: P.skySoft, borderRadius: 12, padding: '10px 12px' }}>
                   <div style={{ fontSize: 8, fontWeight: 900, color: P.deep, letterSpacing: '0.14em', marginBottom: 6 }}>CANCELLATION POLICY</div>
-                  {cancellation.map((t, i) => <div key={i} style={{ fontSize: 7.4, lineHeight: 1.5, color: P.text }}>• {typeof t === 'string' ? t : t?.text || ''}</div>)}
+                  {cancellation.map((t, i) => <div key={i} style={{ fontSize: 7.9, lineHeight: 1.5, color: P.text }}>• {typeof t === 'string' ? t : t?.text || ''}</div>)}
                 </div>
               )}
             </div>
           )}
 
           {notes.length > 0 && (
-            <div data-pdf-keep-together="true" style={{ borderLeft: `3px solid ${P.sun}`, background: '#FFFBF0', borderRadius: '0 10px 10px 0', padding: '9px 12px', marginBottom: 16 }}>
-              <div style={{ fontSize: 8, fontWeight: 900, color: '#9A6B00', letterSpacing: '0.14em', marginBottom: 5 }}>IMPORTANT NOTES</div>
-              {notes.map((t, i) => <div key={i} style={{ fontSize: 7.2, lineHeight: 1.5, color: P.text }}>• {t}</div>)}
+            <div data-pdf-keep-together="true" style={{ borderLeft: `3px solid ${P.sun}`, background: '#FFFFFF', borderRadius: '0 10px 10px 0', padding: '9px 12px', marginBottom: 16 }}>
+              <div style={{ fontSize: 8, fontWeight: 900, color: '#12444f', letterSpacing: '0.14em', marginBottom: 5 }}>IMPORTANT NOTES</div>
+              {notes.map((t, i) => <div key={i} style={{ fontSize: 7.7, lineHeight: 1.5, color: P.text }}>• {t}</div>)}
             </div>
           )}
 
           {/* Thank-you + contact block */}
           <div data-pdf-keep-together="true" style={{ marginTop: 'auto', textAlign: 'center', paddingTop: 6 }}>
             {showClientPrice && (
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14, background: `linear-gradient(120deg, ${P.deep} 0%, ${T.teal} 100%)`, color: '#fff', borderRadius: 40, padding: '8px 22px', marginBottom: 12 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14, background: P.teal, color: '#fff', borderRadius: 40, padding: '8px 22px', marginBottom: 12 }}>
                 <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontSize: 5.8, fontWeight: 800, letterSpacing: '0.2em', color: 'rgba(255,255,255,0.75)' }}>FINAL PACKAGE TOTAL</div>
-                  <div style={{ fontSize: 8, fontWeight: 700, color: P.sun, marginTop: 1 }}>{perPersonLabel}</div>
+                  <div style={{ fontSize: 7, fontWeight: 800, letterSpacing: '0.2em', color: 'rgba(255,255,255,.9)' }}>FINAL PACKAGE TOTAL</div>
+                  <div style={{ fontSize: 8, fontWeight: 700, color: '#fff', marginTop: 1 }}>{perPersonLabel}</div>
                 </div>
                 <div style={{ fontSize: 22, fontWeight: 900 }}>{fmt(totalSelling, sym)}</div>
               </div>
@@ -583,8 +574,7 @@ export function PortraitCreativeTemplate({ quotation, config }) {
             </div>
           </div>
         </div>
-        {/* Skyline artwork anchored to the very bottom of the last page */}
-        <img src={printableAssetUrl(FooterArt)} alt="" style={{ display: 'block', width: '100%', height: 'auto', flexShrink: 0, marginTop: 6 }} />
+        <Photo src={cityImage(quotation.destination)} place={quotation.destination} data-pdf-fill style={{ minHeight: 0, margin: '4px 26px 22px', borderRadius: 10 }} />
       </div>
     </div>
   );

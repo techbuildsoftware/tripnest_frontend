@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatDate } from '../../lib/date';
-import { Plane, CheckCircle, Download, Star, XCircle, Link2 } from 'lucide-react';
+import { Plane, CheckCircle, Download, Star, XCircle, Link2, Printer } from 'lucide-react';
 import { apiClient } from '../../lib/api';
 import { createPdfBlobFromElement, downloadPdfFromElement, pdfLayoutOptionsFromConfig, printPdfDocument } from '../../lib/directPdfDownload';
 import { quotationPdfFilename } from '../../lib/documentFilename';
@@ -8,17 +8,7 @@ import { hotelAllocationChargeLines } from '../../lib/hotelRoomPricing';
 import { DEFAULT_PDF_CONFIG } from './PDFDesigner/data/pdfConfig';
 import { applyClientPdfVisibility, quotationForPdf, quotationPassengerPrices, richTextLines, roomAllocationText } from './PDFDesigner/data/quotationPdf';
 import PdfLayoutFrame from './PDFDesigner/components/PdfLayoutFrame';
-import {
-  ClassicTemplate,
-  PremiumTemplate,
-  DetailedTemplate,
-  CompactTemplate,
-  TripNestPremiumTemplate,
-  LuxuryBoutiqueTemplate,
-  LuxuryTravelQuotationTemplate,
-  ThaiExperienceTemplate,
-  PortraitCreativeTemplate,
-} from './PDFDesigner/components/PDFTemplates';
+import { DesignThumbnail, renderQuotationDesign } from './PDFDesigner/components/templateRegistry';
 
 const fmt = (n) => `฿${Number(n || 0).toLocaleString()}`;
 const fmtRoomRate = (n) => `฿${Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
@@ -102,21 +92,7 @@ export function renderPdfTemplate(quotation, config, clientPreview = false, clie
     // It affects only client documents generated in the current session.
     showClientPrice: clientPriceVisible,
   };
-  const props = {
-    quotation: clientPreview ? applyClientPdfVisibility(quotation, clientConfig) : quotation,
-    config: clientConfig,
-  };
-  switch (config.template) {
-    case 'classic': return <ClassicTemplate {...props} />;
-    case 'detailed': return <DetailedTemplate {...props} />;
-    case 'compact': return <CompactTemplate {...props} />;
-    case 'buildsoftware-premium': return <TripNestPremiumTemplate {...props} />;
-    case 'luxury-boutique': return <LuxuryBoutiqueTemplate {...props} />;
-    case 'luxury-travel': return <LuxuryTravelQuotationTemplate {...props} />;
-    case 'thai-experience': return <ThaiExperienceTemplate {...props} />;
-    case 'portrait-creative': return <PortraitCreativeTemplate {...props} />;
-    default: return <PremiumTemplate {...props} />;
-  }
+  return renderQuotationDesign(quotation, clientConfig);
 }
 
 async function createClientPdfAttachment(element, quotation, layoutConfig, { includeBlob = false } = {}) {
@@ -136,6 +112,7 @@ async function createClientPdfAttachment(element, quotation, layoutConfig, { inc
 export default function QuotationPreview({ quotation, viewMode, clientPriceVisible = true, clientPdfSettings = {}, pdfSettingsOpen = false, downloadRequest = 0, emailPdfRequest = 0, whatsappPdfRequest = 0, emailTemplateId = 'standard', whatsappTemplateId = '', onEmailPdfReady, onWhatsAppPdfReady, onShareTemplate }) {
   const [templates, setTemplates] = useState([]);
   const [activeTemplateId, setActiveTemplateId] = useState('');
+  const [layout, setLayout] = useState('designed');
   const [masters, setMasters] = useState({ hotels: [], sightseeing: [], restaurants: [], transfers: [], ferryClasses: [], vehicles: [], yachts: [], suppliers: [], agents: [], b2c: [] });
   const [loadingTemplate, setLoadingTemplate] = useState(true);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
@@ -323,54 +300,52 @@ export default function QuotationPreview({ quotation, viewMode, clientPriceVisib
     return <div className="p-6 text-center text-sm text-slate-500">Loading saved PDF template…</div>;
   }
 
+  const actionCls = 'inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85] disabled:opacity-40';
+  const downloadCls = 'inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0e8a85] px-3 text-xs font-extrabold text-white hover:bg-[#0b7773]';
+  const documentBar = (title, note, actions) => (
+    <div className="no-print mx-auto mb-2.5 flex max-w-[760px] flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-white px-3 py-2 shadow-sm">
+      <div className="min-w-0"><div className="truncate text-[13px] font-extrabold text-[#13234f]">{title}</div><div className="text-[11px] text-slate-500">{note}</div></div>
+      <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
+    </div>
+  );
+
   if (activeTemplate) {
+    // While editing the PDF layout, only the designed document is shown beside the settings panel.
+    const showDesigned = pdfSettingsOpen || layout !== 'standard';
+    const showStandard = !pdfSettingsOpen && layout !== 'designed';
     return (
-      <div className="flex flex-col lg:flex-row h-full min-h-0 bg-slate-100 overflow-y-auto lg:overflow-hidden">
-        {/* During layout editing, reserve room for the docked settings panel and
-            keep one full document in view rather than hiding it behind the panel. */}
-        {!pdfSettingsOpen && <section className="flex-none lg:flex-1 min-w-0 overflow-x-auto lg:overflow-auto border-t lg:border-t-0 lg:border-r border-slate-200 p-2 sm:p-3 order-3 lg:order-none">
-          <div className="mb-2 flex items-center justify-between gap-3 no-print">
-            <div className="text-xs font-bold text-slate-800">Standard Quotation</div>
-            <div className="flex items-center gap-1.5"><button onClick={downloadStandardQuotation} className="btn-secondary text-[10px] h-7 px-2.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 border-blue-200"><Download className="w-3 h-3" /> Download PDF</button><button onClick={printStandardQuotation} className="btn-secondary text-[10px] h-7 px-2.5"><Download className="w-3 h-3" /> Print</button></div>
+      <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-[#e9eff6] lg:flex-row lg:overflow-hidden">
+        {!pdfSettingsOpen && <aside className="no-print w-full shrink-0 border-b border-slate-200 bg-white p-3 lg:w-60 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+          <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Show</p>
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+            {[['designed', 'Designed'], ['standard', 'Standard'], ['both', 'Compare']].map(([key, label]) => <button key={key} type="button" aria-pressed={layout === key} onClick={() => setLayout(key)} className={`h-8 rounded-lg text-[11.5px] font-bold ${layout === key ? 'bg-[#13234f] text-white shadow' : 'text-slate-500 hover:bg-white'}`}>{label}</button>)}
           </div>
-          <PdfLayoutFrame fitWidth config={viewMode === 'client' ? quotationClientConfig : activeConfig}>
-            <StandardQuotationPreview quotation={viewMode === 'client' ? clientStandardQuotation : standardQuotation} viewMode={viewMode} clientPriceVisible={clientPriceVisible} hotelMasters={masters.hotels} />
-          </PdfLayoutFrame>
-        </section>}
-        <section className="flex-none lg:flex-1 min-w-0 overflow-x-auto lg:overflow-auto p-2 sm:p-3 order-2 lg:order-none">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 no-print">
-            <div>
-              <div className="text-xs font-bold text-slate-800">{activeTemplate.name}</div>
-              <div className="text-[10px] text-slate-500">Saved PDF quotation</div>
-            </div>
-            <div className="flex items-center gap-1.5"><button onClick={() => onShareTemplate?.(activeTemplate.id)} disabled={!onShareTemplate} className="btn-secondary text-[10px] h-7 px-2.5 text-cyan-700 border-cyan-200 hover:bg-cyan-50 disabled:opacity-40"><Link2 className="w-3 h-3" /> Share</button><button onClick={downloadActiveTemplate} className="btn-primary text-[10px] h-7 px-2.5"><Download className="w-3 h-3" /> Download PDF</button><button onClick={printActiveTemplate} className="btn-secondary text-[10px] h-7 px-2.5"><Download className="w-3 h-3" /> Print</button></div>
-          </div>
-          <PdfLayoutFrame fitWidth config={viewMode === 'client' ? quotationClientConfig : activeConfig}>
-            {renderPdfTemplate(configuredQuotation, viewMode === 'client' ? quotationClientConfig : activeConfig, viewMode === 'client', clientPriceVisible)}
-          </PdfLayoutFrame>
-        </section>
-        {!pdfSettingsOpen && <aside className="w-full lg:w-64 lg:shrink-0 bg-white border-b lg:border-b-0 lg:border-l border-slate-200 flex flex-col no-print order-1 lg:order-none">
-          <div className="px-3 py-2 border-b border-slate-200 text-xs font-bold text-slate-800">Saved Templates ({templates.length})</div>
-          <div className="flex lg:block gap-2 lg:gap-0 lg:flex-1 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto p-2 lg:space-y-2">
+          <p className="mb-1.5 mt-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">PDF design ({templates.length})</p>
+          <div className="flex gap-2 overflow-x-auto pb-1 lg:block lg:space-y-2">
             {templates.map((template) => {
               const selected = template.id === activeTemplate.id;
-              const templateConfig = { ...DEFAULT_PDF_CONFIG, ...(template.config || {}) };
               return (
-                <div key={template.id} className={`w-40 shrink-0 lg:w-auto rounded-md border p-2 ${selected ? 'border-primary-500 bg-primary-50' : 'border-slate-200 bg-white'}`}>
-                  <button onClick={() => setActiveTemplateId(template.id)} className="w-full text-left">
-                    <div className="h-8 lg:h-11 rounded overflow-hidden mb-1.5 lg:mb-2" style={{ background: `linear-gradient(135deg, ${templateConfig.accentColor || '#0B5EA8'} 0%, ${templateConfig.secondaryColor || '#F59E0B'} 100%)` }}>
-                      <div className="h-2 bg-white/80 m-2 rounded w-2/3" />
-                      <div className="h-1.5 bg-white/60 mx-2 rounded w-1/2" />
-                    </div>
-                    <div className="text-[11px] font-bold text-slate-800 truncate">{template.name}</div>
-                    <div className="mt-1 flex items-center gap-1 text-[9px] font-semibold text-slate-500">{template.isDefault ? 'DEFAULT' : 'SAVED'} {template.isFavorite && <Star className="w-3 h-3 fill-amber-400 text-amber-400" />}</div>
-                  </button>
-                  <div className="mt-2 hidden lg:grid grid-cols-2 gap-1"><button onClick={downloadActiveTemplate} disabled={!selected} className="btn-secondary h-7 justify-center text-[10px] disabled:opacity-40"><Download className="w-3 h-3" /> Download</button><button onClick={printActiveTemplate} disabled={!selected} className="btn-secondary h-7 justify-center text-[10px] disabled:opacity-40"><Download className="w-3 h-3" /> Print</button></div>
-                </div>
+                <button key={template.id} type="button" aria-pressed={selected} onClick={() => { setActiveTemplateId(template.id); if (layout === 'standard') setLayout('designed'); }} className={`flex w-48 shrink-0 items-center gap-2.5 rounded-xl border p-2 text-left transition lg:w-full ${selected ? 'border-[#0e8a85] bg-[#e6f6f4] ring-1 ring-[#0e8a85]' : 'border-slate-200 bg-white hover:border-[#0e8a85]'}`}>
+                  <span className="block w-10 shrink-0"><DesignThumbnail id={template.config?.template} height={54} /></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[12px] font-extrabold text-[#13234f]">{template.name}</span><span className="flex items-center gap-1 text-[10.5px] font-semibold text-slate-500">{template.isDefault ? 'Default' : 'Saved'}{template.isFavorite && <Star className="h-3 w-3 fill-amber-400 text-amber-400" />}</span></span>
+                  {selected && <CheckCircle className="h-4 w-4 shrink-0 text-[#0e8a85]" />}
+                </button>
               );
             })}
           </div>
         </aside>}
+        {showDesigned && <section className="min-w-0 flex-none overflow-x-auto p-2 sm:p-3 lg:flex-1 lg:overflow-auto">
+          {documentBar(activeTemplate.name, 'Designed PDF for the client', <><button type="button" onClick={() => onShareTemplate?.(activeTemplate.id)} disabled={!onShareTemplate} className={actionCls}><Link2 className="h-3.5 w-3.5" /> Share</button><button type="button" onClick={printActiveTemplate} className={actionCls}><Printer className="h-3.5 w-3.5" /> Print</button><button type="button" onClick={downloadActiveTemplate} className={downloadCls}><Download className="h-3.5 w-3.5" /> Download PDF</button></>)}
+          <PdfLayoutFrame fitWidth showGuide={pdfSettingsOpen} config={viewMode === 'client' ? quotationClientConfig : activeConfig}>
+            {renderPdfTemplate(configuredQuotation, viewMode === 'client' ? quotationClientConfig : activeConfig, viewMode === 'client', clientPriceVisible)}
+          </PdfLayoutFrame>
+        </section>}
+        {showStandard && <section className="min-w-0 flex-none overflow-x-auto p-2 sm:p-3 lg:flex-1 lg:overflow-auto">
+          {documentBar('Standard quotation', 'Simple printable version', <><button type="button" onClick={printStandardQuotation} className={actionCls}><Printer className="h-3.5 w-3.5" /> Print</button><button type="button" onClick={downloadStandardQuotation} className={downloadCls}><Download className="h-3.5 w-3.5" /> Download PDF</button></>)}
+          <PdfLayoutFrame fitWidth showGuide={false} config={viewMode === 'client' ? quotationClientConfig : activeConfig}>
+            <StandardQuotationPreview quotation={viewMode === 'client' ? clientStandardQuotation : standardQuotation} viewMode={viewMode} clientPriceVisible={clientPriceVisible} hotelMasters={masters.hotels} />
+          </PdfLayoutFrame>
+        </section>}
         <div ref={printRef} aria-hidden="true" style={{ position: 'fixed', left: '-9999px', width: 595, pointerEvents: 'none' }}>
           {renderPdfTemplate(configuredQuotation, quotationClientConfig, true, clientPriceVisible)}
         </div>
@@ -382,12 +357,9 @@ export default function QuotationPreview({ quotation, viewMode, clientPriceVisib
   }
 
   return (
-    <div className="h-full overflow-auto bg-slate-100 p-3">
-      <div className="mx-auto mb-2 flex max-w-4xl items-center justify-between gap-3 no-print">
-        <div className="text-xs font-bold text-slate-800">Standard Quotation</div>
-        <div className="flex items-center gap-1.5"><button onClick={downloadStandardQuotation} className="btn-secondary text-[10px] h-7 px-2.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 border-blue-200"><Download className="w-3 h-3" /> Download PDF</button><button onClick={printStandardQuotation} className="btn-secondary text-[10px] h-7 px-2.5"><Download className="w-3 h-3" /> Print</button></div>
-      </div>
-      <PdfLayoutFrame fitWidth config={viewMode === 'client' ? quotationClientConfig : activeConfig}>
+    <div className="h-full overflow-auto bg-[#e9eff6] p-3">
+      {documentBar('Standard quotation', 'Simple printable version', <><button type="button" onClick={printStandardQuotation} className={actionCls}><Printer className="h-3.5 w-3.5" /> Print</button><button type="button" onClick={downloadStandardQuotation} className={downloadCls}><Download className="h-3.5 w-3.5" /> Download PDF</button></>)}
+      <PdfLayoutFrame showGuide={false} fitWidth config={viewMode === 'client' ? quotationClientConfig : activeConfig}>
         <StandardQuotationPreview quotation={viewMode === 'client' ? clientStandardQuotation : standardQuotation} viewMode={viewMode} clientPriceVisible={clientPriceVisible} hotelMasters={masters.hotels} />
       </PdfLayoutFrame>
       <div ref={standardPrintRef} aria-hidden="true" style={{ position: 'fixed', left: '-9999px', top: 0, width: '210mm', pointerEvents: 'none' }}>
@@ -406,8 +378,8 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
     : `${fmt(passengerPrices.adult)} Per Person`;
   const brandName = branding?.name || 'TripNest';
   const brandLogo = branding?.logo || quotation?.logo || '';
-  const brandEmail = branding?.email || 'admin@tripnest.com';
-  const brandPhone = branding?.phone || '+66 76 345 678';
+  const brandEmail = branding?.email || 'tripnesttraveltech@gmail.com';
+  const brandPhone = branding?.phone || '+66 61 376 7464';
   const hotelBreakdown = useMemo(() => internalHotelBreakdown(quotation, hotelMasters), [quotation, hotelMasters]);
   const guests = quotation.guests?.length
     ? quotation.guests
@@ -416,14 +388,14 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
   return (
     <div className="standard-quotation-document max-w-4xl mx-auto p-3 bg-white text-black font-sans border border-slate-200 shadow-sm print:border-none print:shadow-none">
       {/* Header */}
-      <div className="border-b-2 border-black pb-2 mb-2 flex items-end justify-between">
+      <div className="border-b-2 border-[#0e8a85] pb-2 mb-2 flex items-end justify-between">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-8 h-8 border-2 border-black flex items-center justify-center overflow-hidden">
-              {brandLogo ? <img src={brandLogo} alt={`${brandName} logo`} className="h-full w-full object-contain" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <Plane className="w-5 h-5 text-black" />}
+            <div className="w-8 h-8 border-2 border-[#0e8a85] text-[#0e8a85] flex items-center justify-center overflow-hidden">
+              {brandLogo ? <img src={brandLogo} alt={`${brandName} logo`} className="h-full w-full object-contain" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <Plane className="w-5 h-5 text-[#0e8a85]" />}
             </div>
             <div>
-              <h1 className="text-2xl font-black uppercase tracking-wider text-black m-0 leading-none">{brandName}</h1>
+              <h1 className="text-2xl font-black uppercase tracking-wider text-[#13234f] m-0 leading-none">{brandName}</h1>
               <div className="text-xs font-bold uppercase tracking-widest text-black mt-0.5">Travel Quotation</div>
             </div>
           </div>
@@ -434,22 +406,22 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
         </div>
         <div className="text-right">
           <div className="text-xs font-bold uppercase tracking-widest text-black mb-0.5">Quotation ID</div>
-          <div className="text-xl font-black tracking-wider text-black">{quotation.id || 'DRAFT'}</div>
-          <div className="text-[10px] font-bold uppercase tracking-wider text-black mt-1 border border-black inline-block px-1.5 py-0.5">
+          <div className="text-xl font-black tracking-wider text-[#13234f]">{quotation.id || 'DRAFT'}</div>
+          <div className="text-[10px] font-bold uppercase tracking-wider text-black mt-1 border border-[#dbe3ee] inline-block px-1.5 py-0.5">
             Valid Until: {formatDate(quotation.validUntil)}
           </div>
         </div>
       </div>
 
       {/* Trip Info Table */}
-      <div className="mb-2 border-2 border-black">
-        <div className="bg-gray-200 border-b border-black text-black px-2 py-1 text-[10px] font-bold uppercase tracking-widest">
+      <div className="mb-2 border border-[#cfd9e6]">
+        <div className="bg-[#13234f] border-b border-[#13234f] text-white px-2 py-1 text-[10px] font-bold uppercase tracking-widest">
           Quotation Details
         </div>
         <table className="w-full text-[11px]">
           <tbody>
-            <tr className="border-b border-black">
-              <td className="p-1.5 border-r border-black font-bold uppercase tracking-wider w-1/4">Prepared For</td>
+            <tr className="border-b border-[#dbe3ee]">
+              <td className="p-1.5 border-r border-[#dbe3ee] font-bold uppercase tracking-wider w-1/4">Prepared For</td>
               <td className="p-1.5 w-3/4">
                 {guests.length ? (
                   <div className="space-y-0.5">
@@ -463,16 +435,16 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
                 {quotation.agentName && <span className="text-gray-600 block text-[9px] mt-0.5 uppercase">Agent: {quotation.agentName}</span>}
               </td>
             </tr>
-            <tr className="border-b border-black">
-              <td className="p-1.5 border-r border-black font-bold uppercase tracking-wider">Destination</td>
+            <tr className="border-b border-[#dbe3ee]">
+              <td className="p-1.5 border-r border-[#dbe3ee] font-bold uppercase tracking-wider">Destination</td>
               <td className="p-1.5 font-medium">{quotation.destination || '—'}</td>
             </tr>
-            <tr className="border-b border-black">
-              <td className="p-1.5 border-r border-black font-bold uppercase tracking-wider">Travel Dates</td>
+            <tr className="border-b border-[#dbe3ee]">
+              <td className="p-1.5 border-r border-[#dbe3ee] font-bold uppercase tracking-wider">Travel Dates</td>
               <td className="p-1.5 font-medium">{formatDate(quotation.travelDate)} TO {formatDate(quotation.endDate)}</td>
             </tr>
             <tr>
-              <td className="p-1.5 border-r border-black font-bold uppercase tracking-wider">Pax & Rooms</td>
+              <td className="p-1.5 border-r border-[#dbe3ee] font-bold uppercase tracking-wider">Pax & Rooms</td>
               <td className="p-1.5 font-medium">{quotation.adults || 0} Adults, {quotation.children || 0} Children / {quotation.rooms || 1} Rooms</td>
             </tr>
           </tbody>
@@ -480,8 +452,8 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
       </div>
 
       {/* Pricing Table */}
-      {(!isClient || showClientPrice) && <div className="mb-2 border-2 border-black">
-        <div className="bg-gray-200 border-b border-black text-black px-2 py-1 text-[10px] font-bold uppercase tracking-widest">
+      {(!isClient || showClientPrice) && <div className="mb-2 border border-[#cfd9e6]">
+        <div className="bg-[#13234f] border-b border-[#13234f] text-white px-2 py-1 text-[10px] font-bold uppercase tracking-widest">
           Package Investment
         </div>
         <table className="w-full text-xs">
@@ -490,7 +462,7 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
               <tr>
                 <td className="p-2 text-center">
                   <div className="text-[9px] font-bold uppercase tracking-widest mb-0.5">Total Package Price</div>
-                  <div className="text-2xl font-black">{fmt(quotation.pricing?.totalSelling)}</div>
+                  <div className="text-2xl font-black text-[#0e8a85]">{fmt(quotation.pricing?.totalSelling)}</div>
                   <div className="text-[9px] font-bold uppercase tracking-widest mt-0.5 text-gray-600">{perPersonLabel}</div>
                 </td>
               </tr>
@@ -498,11 +470,11 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
           ) : (
             <tbody>
               <tr>
-                <td className="p-2 border-r border-black text-center w-1/3">
+                <td className="p-2 border-r border-[#dbe3ee] text-center w-1/3">
                   <div className="text-[9px] font-bold uppercase tracking-widest mb-0.5">Total Cost</div>
                   <div className="text-sm font-bold">{fmt(quotation.pricing?.totalCost)}</div>
                 </td>
-                <td className="p-2 border-r border-black text-center w-1/3">
+                <td className="p-2 border-r border-[#dbe3ee] text-center w-1/3">
                   <div className="text-[9px] font-bold uppercase tracking-widest mb-0.5">Total Selling</div>
                   <div className="text-lg font-black">{fmt(quotation.pricing?.totalSelling)}</div>
                 </td>
@@ -517,34 +489,34 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
         {/* Internal-only room allocation detail stays inside the existing
             Package Investment box so the quotation section layout remains
             exactly the same for staff and clients. */}
-        {!isClient && hotelBreakdown.rows.length > 0 && <div className="border-t-2 border-black">
-          <div className="bg-gray-100 border-b border-black px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-black">
+        {!isClient && hotelBreakdown.rows.length > 0 && <div className="border-t-2 border-[#0e8a85]">
+          <div className="bg-gray-100 border-b border-[#dbe3ee] px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-black">
             Hotel Room Breakdown
           </div>
           <table className="w-full text-[10px]">
-            <thead className="bg-gray-50 border-b border-black uppercase tracking-wider text-[9px]">
+            <thead className="bg-gray-50 border-b border-[#dbe3ee] uppercase tracking-wider text-[9px]">
               <tr>
-                <th className="p-1 text-left border-r border-black">Room Allocation</th>
-                <th className="p-1 text-right border-r border-black">Hotel Nights</th>
-                <th className="p-1 text-right border-r border-black">Total Cost</th>
-                <th className="p-1 text-right border-r border-black">Cost / Person</th>
+                <th className="p-1 text-left border-r border-[#dbe3ee]">Room Allocation</th>
+                <th className="p-1 text-right border-r border-[#dbe3ee]">Hotel Nights</th>
+                <th className="p-1 text-right border-r border-[#dbe3ee]">Total Cost</th>
+                <th className="p-1 text-right border-r border-[#dbe3ee]">Cost / Person</th>
                 <th className="p-1 text-right">Total Selling</th>
               </tr>
             </thead>
             <tbody>
               {hotelBreakdown.rows.map((row) => (
-                <tr key={row.key} className="border-t border-black">
-                  <td className="p-1 border-r border-black font-medium">{row.quantity} {row.label}{row.quantity === 1 ? '' : 's'}</td>
-                  <td className="p-1 border-r border-black text-right">{row.hotelNights}</td>
-                  <td className="p-1 border-r border-black text-right">{fmtRoomRate(row.totalCost)}</td>
-                  <td className="p-1 border-r border-black text-right">{fmtRoomRate(row.totalCost / Math.max(1, row.travellers))}</td>
+                <tr key={row.key} className="border-t border-[#dbe3ee]">
+                  <td className="p-1 border-r border-[#dbe3ee] font-medium">{row.quantity} {row.label}{row.quantity === 1 ? '' : 's'}</td>
+                  <td className="p-1 border-r border-[#dbe3ee] text-right">{row.hotelNights}</td>
+                  <td className="p-1 border-r border-[#dbe3ee] text-right">{fmtRoomRate(row.totalCost)}</td>
+                  <td className="p-1 border-r border-[#dbe3ee] text-right">{fmtRoomRate(row.totalCost / Math.max(1, row.travellers))}</td>
                   <td className="p-1 text-right font-bold">{fmtRoomRate(row.totalSelling)}</td>
                 </tr>
               ))}
-              <tr className="border-t-2 border-black bg-gray-100 font-bold">
+              <tr className="border-t-2 border-[#0e8a85] bg-gray-100 font-bold">
                 <td colSpan={2} className="p-1 text-right uppercase tracking-wider text-[9px]">Total Hotel Accommodation</td>
                 <td className="p-1 text-right">{fmtRoomRate(hotelBreakdown.totalCost)}</td>
-                <td className="p-1 border-r border-black text-right">—</td>
+                <td className="p-1 border-r border-[#dbe3ee] text-right">—</td>
                 <td className="p-1 text-right">{fmtRoomRate(hotelBreakdown.totalSelling)}</td>
               </tr>
             </tbody>
@@ -554,14 +526,14 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
 
       {/* Itinerary */}
       {quotation.days?.length > 0 && (
-        <div className="mb-2 border-2 border-black">
-          <div className="bg-gray-200 border-b border-black text-black px-2 py-1 text-[10px] font-bold uppercase tracking-widest">
+        <div className="mb-2 border border-[#cfd9e6]">
+          <div className="bg-[#13234f] border-b border-[#13234f] text-white px-2 py-1 text-[10px] font-bold uppercase tracking-widest">
             Day-wise Itinerary
           </div>
-          <div className="divide-y divide-black">
+          <div className="divide-y divide-[#dbe3ee]">
             {quotation.days.map((day) => (
               <div key={day.day} className="flex">
-                <div className="w-[60px] p-1.5 border-r border-black flex flex-col items-center justify-center shrink-0">
+                <div className="w-[60px] p-1.5 border-r border-[#dbe3ee] flex flex-col items-center justify-center shrink-0">
                   <div className="text-[9px] font-bold uppercase tracking-widest">Day</div>
                   <div className="text-xl font-black leading-none">{day.day}</div>
                   <div className="text-[9px] font-bold mt-0.5 text-center leading-tight">{formatDate(day.date)}</div>
@@ -571,18 +543,18 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
                   {day.description && <p className="text-[11px] text-gray-800 mb-1 leading-snug">{day.description}</p>}
                   
                   {day.services?.length > 0 && (
-                    <table className="w-full text-[10px] border border-black">
-                      <thead className="bg-gray-100 border-b border-black">
+                    <table className="w-full text-[10px] border border-[#dbe3ee]">
+                      <thead className="bg-gray-100 border-b border-[#dbe3ee]">
                         <tr>
-                          <th className="p-1 text-center font-bold uppercase tracking-wider w-[60px] border-r border-black">Type</th>
+                          <th className="p-1 text-center font-bold uppercase tracking-wider w-[60px] border-r border-[#dbe3ee]">Type</th>
                           <th className="p-1 text-left font-bold uppercase tracking-wider">Details</th>
-                          {!isClient && <th className="p-1 text-right font-bold uppercase tracking-wider border-l border-black w-20">Price</th>}
+                          {!isClient && <th className="p-1 text-right font-bold uppercase tracking-wider border-l border-[#dbe3ee] w-20">Price</th>}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-black">
+                      <tbody className="divide-y divide-[#dbe3ee]">
                         {day.services.map(svc => (
                           <tr key={svc.id}>
-                            <td className="p-1 text-center font-bold uppercase tracking-wider border-r border-black">{svc.type}</td>
+                            <td className="p-1 text-center font-bold uppercase tracking-wider border-r border-[#dbe3ee]">{svc.type}</td>
                             <td className="p-1">
                               <div className="font-bold">{svc.name}</div>
                               {svc.type === 'Hotel' && (
@@ -613,7 +585,7 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
                               )}
                             </td>
                             {!isClient && (
-                              <td className="p-1 text-right border-l border-black">
+                              <td className="p-1 text-right border-l border-[#dbe3ee]">
                                 <div className="text-gray-500">Cost: ฿{Number(svc.totalSupplierCost ?? svc.supplierCost ?? 0).toLocaleString()}</div>
                                 <div className="font-bold">Sell: ฿{Number(svc.totalSellingPrice ?? svc.sellingPrice ?? 0).toLocaleString()}</div>
                               </td>
@@ -632,10 +604,10 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
 
       {/* Inclusions & Exclusions */}
       {(quotation.inclusions?.length > 0 || quotation.exclusions?.length > 0) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-0 mb-2 border-2 border-black">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-0 mb-2 border border-[#cfd9e6]">
           {quotation.inclusions?.length > 0 && (
-            <div className="border-b md:border-b-0 md:border-r border-black">
-              <div className="bg-gray-100 border-b border-black px-2 py-1 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1">
+            <div className="border-b md:border-b-0 md:border-r border-[#dbe3ee]">
+              <div className="bg-[#e6f3f3] border-b border-[#cfe3e3] text-[#13234f] px-2 py-1 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" /> Included
               </div>
               <ul className="p-2 space-y-0.5">
@@ -649,7 +621,7 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
           )}
           {quotation.exclusions?.length > 0 && (
             <div>
-              <div className="bg-gray-100 border-b border-black px-2 py-1 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1">
+              <div className="bg-[#e6f3f3] border-b border-[#cfe3e3] text-[#13234f] px-2 py-1 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1">
                 <XCircle className="w-3 h-3" /> Excluded
               </div>
               <ul className="p-2 space-y-0.5">
@@ -666,8 +638,8 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
 
       {/* Terms */}
       {(quotation.termsHtml || quotation.terms?.length > 0) && (
-        <div className="mb-2 border-2 border-black">
-          <div className="bg-gray-100 border-b border-black px-2 py-1 text-[10px] font-bold uppercase tracking-widest">
+        <div className="mb-2 border border-[#cfd9e6]">
+          <div className="bg-[#e6f3f3] border-b border-[#cfe3e3] text-[#13234f] px-2 py-1 text-[10px] font-bold uppercase tracking-widest">
             Terms & Conditions{quotation.termsTemplateName ? ` · ${quotation.termsTemplateName}` : ''}
           </div>
           {quotation.termsHtml ? <div className="rich-text-content p-2 text-[11px]" dangerouslySetInnerHTML={{ __html: quotation.termsHtml }} /> : <ul className="p-2 space-y-0.5">
@@ -681,7 +653,7 @@ export function StandardQuotationPreview({ quotation, viewMode, clientPriceVisib
       )}
 
       {/* Footer */}
-      <div className="pt-2 border-t-2 border-black flex items-center justify-between">
+      <div className="pt-2 border-t-2 border-[#0e8a85] flex items-center justify-between">
         {/* <div className="text-[10px] font-bold uppercase tracking-widest">Generated by {brandName}</div> */}
         <div className="text-[10px] font-bold uppercase tracking-widest">{formatDate(new Date())}</div>
       </div>

@@ -1,9 +1,14 @@
+import phuketPhoto from '../../../../assets/thailand_phuket.jpg';
+import krabiPhoto from '../../../../assets/thailand_krabi.jpg';
+import bangkokPhoto from '../../../../assets/thailand_bangkok.jpg';
+import kohsamuiPhoto from '../../../../assets/thailand_kohsamui.jpg';
+import phiphiPhoto from '../../../../assets/thailand_phiphi.jpg';
 // ─── PDF Design Configuration ────────────────────────────────────────────────
 // This is the ONLY thing that changes between design sessions.
 // quotationData is NEVER modified here.
 
 export const DEFAULT_PDF_CONFIG = {
-  template: 'premium',   // classic | premium | detailed | compact
+  template: 'boarding-pass',   // see components/templateRegistry.jsx
   theme: 'corporate-blue', // corporate-blue | luxury-gold | tropical | modern-dark | minimal | sunset-orange | nature-green | custom
 
   accentColor: '#0B5EA8',
@@ -140,13 +145,13 @@ export const THEMES = {
 export const COVER_IMAGES = {
   phuket: {
     label: 'Phuket',
-    url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
-    thumb: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&q=80',
+    url: phuketPhoto,
+    thumb: phuketPhoto,
   },
   krabi: {
     label: 'Krabi',
-    url: 'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?w=800&q=80',
-    thumb: 'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?w=200&q=80',
+    url: krabiPhoto,
+    thumb: krabiPhoto,
   },
   pattaya: {
     label: 'Pattaya',
@@ -155,18 +160,18 @@ export const COVER_IMAGES = {
   },
   bangkok: {
     label: 'Bangkok',
-    url: 'https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=800&q=80',
-    thumb: 'https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=200&q=80',
+    url: bangkokPhoto,
+    thumb: bangkokPhoto,
   },
   kohsamui: {
     label: 'Koh Samui',
-    url: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&q=80',
-    thumb: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=200&q=80',
+    url: kohsamuiPhoto,
+    thumb: kohsamuiPhoto,
   },
   phiphi: {
     label: 'Phi Phi Island',
-    url: 'https://images.unsplash.com/photo-1540479859555-17af45c78602?w=800&q=80',
-    thumb: 'https://images.unsplash.com/photo-1540479859555-17af45c78602?w=200&q=80',
+    url: phiphiPhoto,
+    thumb: phiphiPhoto,
   },
   ayutthaya: {
     label: 'Ayutthaya',

@@ -5,10 +5,10 @@ import Navbar from './Navbar';
 import { useApp } from '../../context/AppContext';
 import { useTimeZone } from '../../context/TimezoneContext';
 import GlobalSearch from '../ui/GlobalSearch';
-import { PageSkeleton } from '../ui/PageLoader';
+import { PageCover, RefreshBar } from '../ui/PageLoader';
 
 export default function AppShell() {
-  const { sidebarCollapsed, searchOpen, setSearchOpen, dataLoading } = useApp();
+  const { sidebarCollapsed, searchOpen, setSearchOpen, dataLoading, dataRefreshing } = useApp();
   const { timeZone } = useTimeZone();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -32,9 +32,8 @@ export default function AppShell() {
           <Navbar onMenuClick={() => setMobileOpen(true)} />
         </div>
         <main id="main-scroll" className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 relative">
-          {dataLoading && <div className="sticky top-0 z-30 h-0"><div className="absolute inset-x-0 top-0 h-0.5 overflow-hidden bg-primary-100"><div className="h-full w-1/3 bg-primary-600 animate-[pulse_1s_ease-in-out_infinite]" /></div></div>}
+          {dataLoading ? <PageCover /> : dataRefreshing && <RefreshBar />}
           <div key={location.pathname} className="crm-page-enter"><Outlet /></div>
-          {dataLoading && <PageSkeleton />}
         </main>
       </div>
 

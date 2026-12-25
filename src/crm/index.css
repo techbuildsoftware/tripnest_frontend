@@ -197,23 +197,23 @@
   /* ========================================================
      GLOBAL STICKY TABLE HEADERS & CONTAINERS
      ======================================================== */
-  thead {
+  thead:not(:where(.a4-page *, [data-voucher-document] *)) {
     background-color: #f5f8fb;
     color: #66758d;
   }
 
   /* Plain data-table headers get the TripNest navy band (like Hotel Reservation).
      Tables that style their own header (bg-* / text-* classes) are left alone. */
-  thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) {
+  thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])):not(:where(.a4-page *, [data-voucher-document] *)) {
     background-color: #f8fafc;
     color: #64748b;
   }
 
-  th,
-  thead th,
-  .table-header,
-  th.table-header,
-  th[data-sort-header] {
+  th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead th:not(:where(.a4-page *, [data-voucher-document] *)),
+.table-header,
+th.table-header:not(:where(.a4-page *, [data-voucher-document] *)),
+th[data-sort-header]:not(:where(.a4-page *, [data-voucher-document] *)) {
     background-color: inherit;
     color: inherit;
     box-shadow: inset 0 -1px 0 rgba(148, 163, 184, 0.28);
@@ -228,16 +228,16 @@
 
   /* Sticky headers only on large screens; on phones/tablets headers scroll with the page */
   @media (min-width: 1024px) {
-    thead {
+    thead:not(:where(.a4-page *, [data-voucher-document] *)) {
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    th,
-    thead th,
-    .table-header,
-    th.table-header,
-    th[data-sort-header] {
+    th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead th:not(:where(.a4-page *, [data-voucher-document] *)),
+.table-header,
+th.table-header:not(:where(.a4-page *, [data-voucher-document] *)),
+th[data-sort-header]:not(:where(.a4-page *, [data-voucher-document] *)) {
       position: sticky;
       top: 0;
       z-index: 20;
@@ -245,123 +245,126 @@
   }
 
   /* Multi-tier thead headers (e.g. TourMasterSheet Pax row 2) flow below row 1 */
-  thead tr:nth-child(n+2) th {
+  thead tr:nth-child(n+2) th:not(:where(.a4-page *, [data-voucher-document] *)) {
     top: auto;
   }
 
   /* Retain custom backgrounds for dark/themed headers, ensuring solid opacity */
-  thead.bg-slate-900 th,
-  thead.bg-slate-800 th,
-  thead[class*="bg-slate-9"] th,
-  thead[class*="bg-slate-8"] th,
-  thead[class*="bg-[#"] th,
-  tr.bg-slate-900 th,
-  tr.bg-slate-800 th,
-  tr[class*="bg-[#"] th,
-  thead[style*="background"] th,
-  thead tr[style*="background"] th {
+  thead.bg-slate-900 th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead.bg-slate-800 th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="bg-slate-9"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="bg-slate-8"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="bg-[#"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+tr.bg-slate-900 th:not(:where(.a4-page *, [data-voucher-document] *)),
+tr.bg-slate-800 th:not(:where(.a4-page *, [data-voucher-document] *)),
+tr[class*="bg-[#"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[style*="background"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead tr[style*="background"] th:not(:where(.a4-page *, [data-voucher-document] *)) {
     background-color: inherit;
     color: inherit;
   }
 
   /* Solid slate-100 background for light headers */
-  thead.bg-slate-50 th,
-  thead.bg-slate-100 th,
-  thead[class*="bg-slate-50"] th,
-  thead[class*="bg-slate-100"] th {
+  thead.bg-slate-50 th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead.bg-slate-100 th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="bg-slate-50"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="bg-slate-100"] th:not(:where(.a4-page *, [data-voucher-document] *)) {
     background-color: #f1f5f9;
     color: #475569;
   }
 
   /* Dividers for dark/navy themed headers */
-  thead.bg-slate-900 th,
-  thead.bg-slate-800 th,
-  thead[class*="bg-slate-9"] th,
-  thead[class*="bg-slate-8"] th,
-  thead[class*="bg-[#"] th,
-  tr.bg-slate-900 th,
-  tr.bg-slate-800 th,
-  tr[class*="bg-[#"] th {
+  thead.bg-slate-900 th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead.bg-slate-800 th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="bg-slate-9"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="bg-slate-8"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="bg-[#"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+tr.bg-slate-900 th:not(:where(.a4-page *, [data-voucher-document] *)),
+tr.bg-slate-800 th:not(:where(.a4-page *, [data-voucher-document] *)),
+tr[class*="bg-[#"] th:not(:where(.a4-page *, [data-voucher-document] *)) {
     box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.15);
   }
 
   /* Frozen corner header cells (sticky top + sticky left) stay on top */
-  thead th[class*="left-"],
-  thead th[style*="left"] {
+  thead th[class*="left-"]:not(:where(.a4-page *, [data-voucher-document] *)),
+thead th[style*="left"]:not(:where(.a4-page *, [data-voucher-document] *)) {
     z-index: 35 !important;
   }
 
   /* Table scroll containers with sticky headers */
-  .overflow-x-auto:has(> table),
-  .overflow-x-auto:has(> * > table),
-  .card > .overflow-x-auto:has(> table) {
+  .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)),
+.overflow-x-auto:has(> * > table):not(:where(.a4-page *, [data-voucher-document] *)),
+.card > .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)) {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
   @media (min-width: 1024px) {
-    .overflow-x-auto:has(> table),
-    .overflow-x-auto:has(> * > table),
-    .card > .overflow-x-auto:has(> table) {
+    .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)),
+.overflow-x-auto:has(> * > table):not(:where(.a4-page *, [data-voucher-document] *)),
+.card > .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)) {
       overflow-y: auto;
       max-height: calc(100vh - 230px);
     }
   }
 
   /* Modal, drawer and dialog tables */
-  .modal-content .overflow-x-auto:has(> table),
-  .modal-body .overflow-x-auto:has(> table),
-  .drawer-content .overflow-x-auto:has(> table),
-  [class*="modal"] .overflow-x-auto:has(> table) {
+  .modal-content .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)),
+.modal-body .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)),
+.drawer-content .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)),
+[class*="modal"] .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)) {
     max-height: 55vh;
   }
 
 
   /* Reset sticky for print and document/PDF canvas */
   @media print {
-    thead, thead th, th, .table-header {
+    thead:not(:where(.a4-page *, [data-voucher-document] *)),
+thead th:not(:where(.a4-page *, [data-voucher-document] *)),
+th:not(:where(.a4-page *, [data-voucher-document] *)),
+.table-header {
       position: static !important;
       box-shadow: none !important;
     }
-    .overflow-x-auto:has(> table),
-    .overflow-x-auto:has(> * > table) {
+    .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)),
+.overflow-x-auto:has(> * > table):not(:where(.a4-page *, [data-voucher-document] *)) {
       max-height: none !important;
       overflow: visible !important;
     }
   }
 
-  .pdf-flow-preview thead,
-  .pdf-flow-preview th,
-  .a4-page thead,
-  .a4-page th,
-  [data-pdf-page] thead,
-  [data-pdf-page] th,
-  .tiv-table thead,
-  .tiv-table th,
-  .voucher-preview thead,
-  .voucher-preview th,
-  .no-sticky thead,
-  .no-sticky th {
+  .pdf-flow-preview thead:not(:where(.a4-page *, [data-voucher-document] *)),
+.pdf-flow-preview th:not(:where(.a4-page *, [data-voucher-document] *)),
+.a4-page thead,
+.a4-page th,
+[data-pdf-page] thead:not(:where(.a4-page *, [data-voucher-document] *)),
+[data-pdf-page] th:not(:where(.a4-page *, [data-voucher-document] *)),
+.tiv-table thead:not(:where(.a4-page *, [data-voucher-document] *)),
+.tiv-table th:not(:where(.a4-page *, [data-voucher-document] *)),
+.voucher-preview thead,
+.voucher-preview th,
+.no-sticky thead:not(:where(.a4-page *, [data-voucher-document] *)),
+.no-sticky th:not(:where(.a4-page *, [data-voucher-document] *)) {
     position: static !important;
     box-shadow: none !important;
     max-height: none !important;
   }
 
-  .pdf-flow-preview .overflow-x-auto:has(> table),
-  .a4-page .overflow-x-auto:has(> table),
-  [data-pdf-page] .overflow-x-auto:has(> table),
-  .voucher-preview .overflow-x-auto:has(> table) {
+  .pdf-flow-preview .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)),
+.a4-page .overflow-x-auto:has(> table),
+[data-pdf-page] .overflow-x-auto:has(> table):not(:where(.a4-page *, [data-voucher-document] *)),
+.voucher-preview .overflow-x-auto:has(> table) {
     max-height: none !important;
     overflow: visible !important;
   }
 
   /* Every operational table receives the same compact sorting affordance.
      The active direction is exposed with aria-sort as well as the icon. */
-  th[data-sort-header="true"] {
+  th[data-sort-header="true"]:not(:where(.a4-page *, [data-voucher-document] *)) {
     cursor: pointer;
     user-select: none;
   }
 
-  th[data-sort-header="true"]::after {
+  th[data-sort-header="true"]:not(:where(.a4-page *, [data-voucher-document] *))::after {
     content: '↕';
     display: inline-block;
     margin-left: 6px;
@@ -370,41 +373,43 @@
     line-height: 1;
   }
 
-  th[data-sort-header="true"]:hover {
+  th[data-sort-header="true"]:hover:not(:where(.a4-page *, [data-voucher-document] *)) {
     background-color: rgba(255, 255, 255, 0.14);
     color: #ffffff;
   }
 
-  th[data-sort-header="true"][aria-sort="ascending"]::after {
+  th[data-sort-header="true"][aria-sort="ascending"]:not(:where(.a4-page *, [data-voucher-document] *))::after {
     content: '↑';
     color: #5eead4;
   }
 
-  th[data-sort-header="true"][aria-sort="descending"]::after {
+  th[data-sort-header="true"][aria-sort="descending"]:not(:where(.a4-page *, [data-voucher-document] *))::after {
     content: '↓';
     color: #5eead4;
   }
 
-  tbody td {
+  tbody td:not(:where(.a4-page *, [data-voucher-document] *)) {
     padding: 8px 12px !important;
     font-size: 12.5px !important;
     line-height: 1.4 !important;
   }
   
-  tbody td div, tbody td span, tbody td p {
+  tbody td div:not(:where(.a4-page *, [data-voucher-document] *)),
+tbody td span:not(:where(.a4-page *, [data-voucher-document] *)),
+tbody td p:not(:where(.a4-page *, [data-voucher-document] *)) {
     line-height: 1.4 !important;
   }
 
-  tbody tr {
+  tbody tr:not(:where(.a4-page *, [data-voucher-document] *)) {
     border-bottom: 1px solid #f1f5f9 !important;
     transition: all 0.15s ease !important;
   }
 
-  tbody tr:not(.hv-row):not(.hv-band):hover {
+  tbody tr:not(.hv-row):not(.hv-band):hover:not(:where(.a4-page *, [data-voucher-document] *)) {
     background-color: #f8fafc !important;
   }
 
-  tbody td .mt-1 {
+  tbody td .mt-1:not(:where(.a4-page *, [data-voucher-document] *)) {
     margin-top: 2px !important;
   }
 
@@ -623,7 +628,7 @@
 }
 
 /* Compact table utilities */
-.compact-table th {
+.compact-table th:not(:where(.a4-page *, [data-voucher-document] *)) {
   padding: 6px 10px;
   font-size: 10.5px;
   font-weight: 700;
@@ -634,7 +639,7 @@
   white-space: nowrap;
 }
 
-.compact-table td {
+.compact-table td:not(:where(.a4-page *, [data-voucher-document] *)) {
   padding: 5px 10px;
   font-size: 11.5px;
   color: #334155;
@@ -644,7 +649,7 @@
   text-overflow: ellipsis;
 }
 
-.compact-table tr:nth-child(even) td {
+.compact-table tr:nth-child(even) td:not(:where(.a4-page *, [data-voucher-document] *)) {
   background: #fafbfc;
 }
 
@@ -684,7 +689,10 @@
   }
 
   /* Prevent awkward page breaks */
-  table, tr, td, th {
+  table:not(:where(.a4-page *, [data-voucher-document] *)),
+tr:not(:where(.a4-page *, [data-voucher-document] *)),
+td:not(:where(.a4-page *, [data-voucher-document] *)),
+th:not(:where(.a4-page *, [data-voucher-document] *)) {
     page-break-inside: avoid;
     break-inside: avoid;
   }
@@ -793,8 +801,13 @@
 @keyframes crm-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
 .crm-page-enter { animation: crm-page-in .22s cubic-bezier(.2,.7,.2,1) backwards; } /* no end-state fill: a lingering stacking context would trap full-screen modals under the sidebar/top bar */
 .crm-fade-in { animation: crm-fade .25s ease-out both; }
+.crm-loader-in { animation: crm-fade .2s ease-out .15s both; }
+.crm-loader-ring { animation: crm-turn .9s linear infinite; }
+.crm-refresh-bar { animation: crm-slide 1.1s ease-in-out infinite; }
+@keyframes crm-turn { to { transform: rotate(360deg); } }
+@keyframes crm-slide { from { transform: translateX(-100%); } to { transform: translateX(400%); } }
 .crm-shimmer { background: linear-gradient(90deg, #e8eef4 25%, #f6f9fc 37%, #e8eef4 63%); background-size: 200% 100%; animation: crm-shimmer 1.3s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .crm-page-enter, .crm-fade-in, .crm-shimmer { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .crm-page-enter, .crm-fade-in, .crm-loader-in, .crm-shimmer { animation: none; } .crm-loader-ring { animation-duration: 2.4s; } }
 
 /* ── Dialog form polish (applies to every modal) ───────────────────────── */
 .modal-content .form-input, .modal-content .form-select, .modal-content input.form-input, .modal-content textarea.form-input {
@@ -815,49 +828,47 @@
 .page-actions .form-input:focus, .page-actions .form-select:focus { border-color: #0e8a85; box-shadow: 0 0 0 4px rgba(14, 138, 133, .1); outline: none; }
 .page-actions .btn-primary, .page-actions .btn-secondary { height: 40px; border-radius: 12px; font-size: 12.5px; padding-left: 14px; padding-right: 14px; }
 
-/* ── Dark table headers everywhere (sidebar navy) ─────────────────────────
+/* ── One light table header everywhere ─────────────────────────
    Covers tables that set their own light header (bg-slate-50 / gradient). */
-main thead.bg-slate-50,
-main thead[class*="from-slate-50"],
-main thead.bg-white,
-.modal-content thead.bg-slate-50,
-.modal-content thead[class*="from-slate-50"] {
-  background: #173567 !important;
-  color: #fff !important;
+main thead.bg-slate-50:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead[class*="from-slate-50"]:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead.bg-white:not(:where(.a4-page *, [data-voucher-document] *)),
+.modal-content thead.bg-slate-50:not(:where(.a4-page *, [data-voucher-document] *)),
+.modal-content thead[class*="from-slate-50"]:not(:where(.a4-page *, [data-voucher-document] *)) {
+  background: #eef3f9 !important;
+  color: #475b7a !important;
 }
-main thead.bg-slate-50 tr,
-main thead[class*="from-slate-50"] tr,
-main thead.bg-white tr,
-.modal-content thead.bg-slate-50 tr {
+main thead.bg-slate-50 tr:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead[class*="from-slate-50"] tr:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead.bg-white tr:not(:where(.a4-page *, [data-voucher-document] *)),
+.modal-content thead.bg-slate-50 tr:not(:where(.a4-page *, [data-voucher-document] *)) {
   background: transparent !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: #e2e8f0 !important;
 }
-main thead.bg-slate-50 th,
-main thead[class*="from-slate-50"] th,
-main thead.bg-white th,
-.modal-content thead.bg-slate-50 th {
+main thead.bg-slate-50 th:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead[class*="from-slate-50"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead.bg-white th:not(:where(.a4-page *, [data-voucher-document] *)),
+.modal-content thead.bg-slate-50 th:not(:where(.a4-page *, [data-voucher-document] *)) {
   background: transparent !important;
-  color: rgba(255, 255, 255, 0.82) !important;
+  color: #64748b !important;
 }
-main thead.bg-slate-50 th:hover,
-main thead[class*="from-slate-50"] th:hover { color: #fff !important; }
-main thead.bg-slate-50 th.text-\[\#0e8a85\],
-main thead[class*="from-slate-50"] th.text-\[\#0e8a85\] { color: #5eead4 !important; }
-main thead.bg-slate-50 svg.text-blue-600,
-main thead[class*="from-slate-50"] svg { color: #5eead4; }
+main thead.bg-slate-50 th:hover:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead[class*="from-slate-50"] th:hover:not(:where(.a4-page *, [data-voucher-document] *)) { color: #0e8a85 !important; }
+main thead.bg-slate-50 th.text-\[\#0e8a85\]:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead[class*="from-slate-50"] th.text-\[\#0e8a85\]:not(:where(.a4-page *, [data-voucher-document] *)) { color: #0e8a85 !important; }
+main thead.bg-slate-50 svg.text-blue-600:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead[class*="from-slate-50"] svg:not(:where(.a4-page *, [data-voucher-document] *)) { color: #0e8a85; }
 
-/* Header hover: soft light overlay + full white text on the navy header band */
-main thead th, .modal-content thead th { transition: background-color .15s ease, color .15s ease; }
-main thead[class*="173567"] th.cursor-pointer:hover,
-main thead[class*="13234f"] th.cursor-pointer:hover,
-main thead.bg-slate-50 th.cursor-pointer:hover,
-main thead:not([class*="bg-"]) th.cursor-pointer:hover,
-main thead:not([class*="bg-"]) th.table-header:hover,
-main thead[class*="173567"] th.group:hover {
+/* Header hover: navy bands keep white text, light headers turn teal */
+main thead th:not(:where(.a4-page *, [data-voucher-document] *)),
+.modal-content thead th:not(:where(.a4-page *, [data-voucher-document] *)) { transition: background-color .15s ease, color .15s ease; }
+main thead[class*="173567"] th.cursor-pointer:hover:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead[class*="13234f"] th.cursor-pointer:hover:not(:where(.a4-page *, [data-voucher-document] *)),
+main thead[class*="173567"] th.group:hover:not(:where(.a4-page *, [data-voucher-document] *)) {
   background-color: rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;
 }
-main thead th.cursor-pointer:hover svg { opacity: 1 !important; color: #5eead4; }
+main thead th.cursor-pointer:hover svg:not(:where(.a4-page *, [data-voucher-document] *)) { opacity: 1 !important; color: #0e8a85; }
 
 /* ── Report detail pages ─────────────────────────────────────────────── */
 .report-page { background: transparent !important; min-height: 0 !important; }
@@ -890,45 +901,49 @@ main thead th.cursor-pointer:hover svg { opacity: 1 !important; color: #5eead4; 
 .report-page header button:first-child:hover { background: #173567 !important; border-color: #173567 !important; }
 .report-page > div:first-child > button:first-child:hover svg,
 .report-page header button:first-child:hover svg { color: #fff !important; }
-.report-page tbody tr:hover { background-color: rgba(14, 138, 133, 0.05); }
-.report-page tbody td { border-color: #eef2f7; }
-.report-page thead th { background-color: #173567 !important; color: #fff !important; border-color: rgba(255,255,255,.1) !important; }
+.report-page tbody tr:hover:not(:where(.a4-page *, [data-voucher-document] *)) { background-color: rgba(14, 138, 133, 0.05); }
+.report-page tbody td:not(:where(.a4-page *, [data-voucher-document] *)) { border-color: #eef2f7; }
+.report-page thead th:not(:where(.a4-page *, [data-voucher-document] *)) { background-color: #eef3f9 !important; color: #64748b !important; border-color: #e2e8f0 !important; }
 .report-page button[class*="border-green-200"] { border-color: #bfe8e4 !important; background: #effaf9 !important; color: #0b6f6b !important; border-radius: 10px !important; }
 .report-page button[class*="border-red-200"] { border-color: #fbd0d6 !important; background: #fff1f3 !important; color: #be123c !important; border-radius: 10px !important; }
 .report-page button[class*="border-slate-200"][class*="bg-white"] { border-radius: 10px !important; }
 
 /* Accounts tables: more breathing room */
-.acct-table tbody td { padding: 13px 14px !important; vertical-align: middle; }
-.acct-table thead th { padding: 12px 14px !important; }
+.acct-table tbody td:not(:where(.a4-page *, [data-voucher-document] *)) { padding: 13px 14px !important; vertical-align: middle; }
+.acct-table thead th:not(:where(.a4-page *, [data-voucher-document] *)) { padding: 12px 14px !important; }
 
 /* ── Table rows rise in one-by-one on every page (same feel as Queries) ── */
 @keyframes crm-row-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-main tbody > tr:not(.no-row-anim) { animation: crm-row-rise .38s cubic-bezier(.2, .7, .2, 1) backwards; }
-main tbody > tr:not(.no-row-anim):nth-child(1) { animation-delay: 88ms; }
-main tbody > tr:not(.no-row-anim):nth-child(2) { animation-delay: 116ms; }
-main tbody > tr:not(.no-row-anim):nth-child(3) { animation-delay: 144ms; }
-main tbody > tr:not(.no-row-anim):nth-child(4) { animation-delay: 172ms; }
-main tbody > tr:not(.no-row-anim):nth-child(5) { animation-delay: 200ms; }
-main tbody > tr:not(.no-row-anim):nth-child(6) { animation-delay: 228ms; }
-main tbody > tr:not(.no-row-anim):nth-child(7) { animation-delay: 256ms; }
-main tbody > tr:not(.no-row-anim):nth-child(8) { animation-delay: 284ms; }
-main tbody > tr:not(.no-row-anim):nth-child(9) { animation-delay: 312ms; }
-main tbody > tr:not(.no-row-anim):nth-child(10) { animation-delay: 340ms; }
-main tbody > tr:not(.no-row-anim):nth-child(11) { animation-delay: 368ms; }
-main tbody > tr:not(.no-row-anim):nth-child(12) { animation-delay: 396ms; }
-main tbody > tr:not(.no-row-anim):nth-child(13) { animation-delay: 424ms; }
-main tbody > tr:not(.no-row-anim):nth-child(14) { animation-delay: 452ms; }
-main tbody > tr:not(.no-row-anim):nth-child(n+15) { animation-delay: 480ms; }
-@media (prefers-reduced-motion: reduce) { main tbody > tr { animation: none !important; } }
+main tbody > tr:not(.no-row-anim):not(:where(.a4-page *, [data-voucher-document] *)) { animation: crm-row-rise .38s cubic-bezier(.2, .7, .2, 1) backwards; }
+main tbody > tr:not(.no-row-anim):nth-child(1):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 88ms; }
+main tbody > tr:not(.no-row-anim):nth-child(2):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 116ms; }
+main tbody > tr:not(.no-row-anim):nth-child(3):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 144ms; }
+main tbody > tr:not(.no-row-anim):nth-child(4):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 172ms; }
+main tbody > tr:not(.no-row-anim):nth-child(5):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 200ms; }
+main tbody > tr:not(.no-row-anim):nth-child(6):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 228ms; }
+main tbody > tr:not(.no-row-anim):nth-child(7):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 256ms; }
+main tbody > tr:not(.no-row-anim):nth-child(8):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 284ms; }
+main tbody > tr:not(.no-row-anim):nth-child(9):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 312ms; }
+main tbody > tr:not(.no-row-anim):nth-child(10):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 340ms; }
+main tbody > tr:not(.no-row-anim):nth-child(11):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 368ms; }
+main tbody > tr:not(.no-row-anim):nth-child(12):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 396ms; }
+main tbody > tr:not(.no-row-anim):nth-child(13):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 424ms; }
+main tbody > tr:not(.no-row-anim):nth-child(14):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 452ms; }
+main tbody > tr:not(.no-row-anim):nth-child(n+15):not(:where(.a4-page *, [data-voucher-document] *)) { animation-delay: 480ms; }
+@media (prefers-reduced-motion: reduce) { main tbody > tr:not(:where(.a4-page *, [data-voucher-document] *)) { animation: none !important; } }
 
 /* Navy header bands: header text is always white */
-thead[class*="173567"], thead[class*="13234f"],
-thead[class*="173567"] th, thead[class*="13234f"] th,
-thead[class*="173567"] tr, thead[class*="13234f"] tr { color: #ffffff; }
-thead[class*="173567"] th, thead[class*="13234f"] th { color: #ffffff !important; }
+thead[class*="173567"]:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="13234f"]:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="173567"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="13234f"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="173567"] tr:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="13234f"] tr:not(:where(.a4-page *, [data-voucher-document] *)) { color: #ffffff; }
+thead[class*="173567"] th:not(:where(.a4-page *, [data-voucher-document] *)),
+thead[class*="13234f"] th:not(:where(.a4-page *, [data-voucher-document] *)) { color: #ffffff !important; }
 
 /* Plain data-table headers: force white text / transparent cells over the navy band */
-main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) th {
+main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) th:not(:where(.a4-page *, [data-voucher-document] *)) {
   background: transparent !important;
   color: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
@@ -982,8 +997,9 @@ main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) 
 .crm-drawer .crm-select__placeholder, .crm-drawer .crm-select__single-value { font-size: 13px; }
 .crm-drawer .form-input:focus, .crm-drawer .form-select:focus { border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15); outline: none; }
 /* inline inputs inside tables stay compact */
-.crm-drawer table input.form-input:not([type="checkbox"]):not([type="radio"]), .crm-drawer table select.form-select { height: 32px; min-height: 32px; }
-.crm-drawer table .crm-select__control { min-height: 32px !important; }
+.crm-drawer table input.form-input:not([type="checkbox"]):not([type="radio"]):not(:where(.a4-page *, [data-voucher-document] *)),
+.crm-drawer table select.form-select:not(:where(.a4-page *, [data-voucher-document] *)) { height: 32px; min-height: 32px; }
+.crm-drawer table .crm-select__control:not(:where(.a4-page *, [data-voucher-document] *)) { min-height: 32px !important; }
 .crm-drawer .form-label, .crm-drawer label > .form-label { margin-bottom: 4px; font-size: 11px; }
 .crm-drawer input.form-input::placeholder, .crm-drawer textarea.form-input::placeholder { color: #9aa8bb; font-weight: 400; }
 .crm-drawer .crm-select__control { border-radius: 9px !important; }
@@ -1016,8 +1032,9 @@ main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) 
 .crm-settings .crm-select__placeholder, .crm-settings .crm-select__single-value { font-size: 13px; }
 .crm-settings .form-input:focus, .crm-settings .form-select:focus { border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15); outline: none; }
 /* inline inputs inside tables stay compact */
-.crm-settings table input.form-input:not([type="checkbox"]):not([type="radio"]), .crm-settings table select.form-select { height: 32px; min-height: 32px; }
-.crm-settings table .crm-select__control { min-height: 32px !important; }
+.crm-settings table input.form-input:not([type="checkbox"]):not([type="radio"]):not(:where(.a4-page *, [data-voucher-document] *)),
+.crm-settings table select.form-select:not(:where(.a4-page *, [data-voucher-document] *)) { height: 32px; min-height: 32px; }
+.crm-settings table .crm-select__control:not(:where(.a4-page *, [data-voucher-document] *)) { min-height: 32px !important; }
 .crm-settings .form-label, .crm-settings label > .form-label { margin-bottom: 4px; font-size: 11px; }
 .crm-settings input.form-input::placeholder, .crm-settings textarea.form-input::placeholder { color: #9aa8bb; font-weight: 400; }
 .crm-settings .crm-select__control { border-radius: 9px !important; }
@@ -1053,8 +1070,9 @@ main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) 
 .as-drawer .crm-select__placeholder, .as-drawer .crm-select__single-value { font-size: 13px; }
 .as-drawer .form-input:focus, .as-drawer .form-select:focus { border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14, 138, 133, .15); outline: none; }
 /* inline inputs inside tables stay compact */
-.as-drawer table input.form-input:not([type="checkbox"]):not([type="radio"]), .as-drawer table select.form-select { height: 32px; min-height: 32px; }
-.as-drawer table .crm-select__control { min-height: 32px !important; }
+.as-drawer table input.form-input:not([type="checkbox"]):not([type="radio"]):not(:where(.a4-page *, [data-voucher-document] *)),
+.as-drawer table select.form-select:not(:where(.a4-page *, [data-voucher-document] *)) { height: 32px; min-height: 32px; }
+.as-drawer table .crm-select__control:not(:where(.a4-page *, [data-voucher-document] *)) { min-height: 32px !important; }
 .as-drawer .form-label, .as-drawer label > .form-label { margin-bottom: 4px; font-size: 11px; }
 .as-drawer input.form-input::placeholder, .as-drawer textarea.form-input::placeholder { color: #9aa8bb; font-weight: 400; }
 .as-drawer .crm-select__control { border-radius: 9px !important; }
@@ -1063,22 +1081,37 @@ main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) 
 .as-drawer.as-drawer-narrow > :is(div, aside):first-of-type { width: 30vw !important; min-width: 420px; }
 @media (max-width: 767px) { .as-drawer.as-drawer-narrow > :is(div, aside):first-of-type { width: 100vw !important; min-width: 0; } }
 
-/* ===== Quotation builder – header, trip strip, tabs ===== */
-.qb-toolbar > button, .qb-toolbar > div[role="status"] {
-  height: 32px; display: inline-flex; align-items: center; gap: 5px; border-radius: 10px !important;
-  font-size: 11.5px !important; font-weight: 700 !important; padding: 0 11px !important; box-shadow: none !important; white-space: nowrap;
+/* ===== Quotation builder – banner, trip strip, tabs ===== */
+.qb-btn { height: 34px; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; padding: 0 12px; font-size: 12px; font-weight: 700; white-space: nowrap; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.24); transition: background .15s, filter .15s; }
+.qb-btn:hover:not(:disabled) { background: rgba(255,255,255,.2); }
+.qb-btn:disabled { opacity: .55; cursor: not-allowed; }
+.qb-btn svg { width: 14px; height: 14px; }
+.qb-btn-warn { background: rgba(251,191,36,.22); border-color: rgba(251,191,36,.6); }
+.qb-btn-primary { border-color: transparent; background: linear-gradient(90deg, #f9a83c, #ef6c0c); box-shadow: 0 8px 18px -10px rgba(239,108,12,.9); }
+.qb-btn-primary:hover:not(:disabled) { background: linear-gradient(90deg, #f9a83c, #ef6c0c); filter: brightness(1.08); }
+.qb-seg { height: 34px; display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.24); }
+.qb-seg button { padding: 0 12px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #fff; }
+.qb-seg button.on { background: #fff; color: #13234f; }
+.qb-menu button { display: flex; width: 100%; align-items: center; gap: 10px; border-radius: 9px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; color: #334155; text-align: left; }
+.qb-menu button:hover { background: #eef6f6; color: #0e8a85; }
+.qb-menu svg { width: 15px; height: 15px; color: #0e8a85; }
+.qb-info label { font-size: 10px !important; letter-spacing: .02em !important; text-transform: none !important; line-height: 13px !important; color: #64748b !important; font-weight: 700 !important; margin-bottom: 2px !important; }
+@layer theme {
+  /* This strip is shorter than ordinary forms, so its fields are too. */
+  .qb-info .qb-strip.qb-strip :is(input:not([type="checkbox"]):not([type="radio"]), select), .qb-strip.qb-strip.qb-strip :is(input:not([type="checkbox"]):not([type="radio"]), select) { height: 30px !important; min-height: 30px !important; font-size: 12.5px !important; border-radius: 8px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
 }
-.qb-toolbar > button { background: #fff !important; border: 1px solid #e2e8f0 !important; color: #334155 !important; transition: border-color .15s, color .15s, background .15s; }
-.qb-toolbar > button:hover:not(:disabled) { border-color: #0e8a85 !important; color: #0e8a85 !important; background: #f0fafa !important; }
-.qb-toolbar > button svg, .qb-toolbar > div[role="status"] svg { width: 14px; height: 14px; }
-.qb-toolbar > div:not([role="status"]):not(.w-px) { height: 34px; display: inline-flex; align-items: center; padding: 3px !important; border: 0 !important; border-radius: 11px !important; background: #eef2f7 !important; box-shadow: none !important; }
-.qb-toolbar > div:not([role="status"]):not(.w-px) > button { height: 28px; border-radius: 8px !important; font-size: 11.5px !important; padding: 0 12px !important; border: 0 !important; }
-.qb-toolbar > button:last-child { background: linear-gradient(135deg, #0e8a85, #13234f) !important; border-color: transparent !important; color: #fff !important; padding: 0 16px !important; box-shadow: 0 6px 14px -6px rgba(14, 138, 133, .6) !important; }
-.qb-toolbar > button:last-child:hover:not(:disabled) { color: #fff !important; background: linear-gradient(135deg, #0c7873, #0e1a3c) !important; }
-.qb-toolbar > button:last-child:disabled { opacity: .5; }
-.qb-info label { font-size: 9.5px !important; letter-spacing: .09em !important; color: #64748b !important; font-weight: 700 !important; margin-bottom: 3px !important; }
+/* One compact row on wide screens; it wraps to two short rows on smaller laptops. */
+@media (min-width: 768px) {
+  .qb-strip.qb-strip { flex-wrap: wrap; align-items: flex-end; }
+  .qb-strip > .qb-wide { flex: 1 1 150px; min-width: 0; }
+  .qb-strip > .qb-date { flex: 0 0 122px; }
+  .qb-strip > .qb-pax { flex: 0 0 104px; }
+  .qb-strip > .qb-num { flex: 0 0 48px; }
+  .qb-strip > .qb-num label { text-align: center; }
+  .qb-strip > .qb-ages { flex: 1 1 100%; }
+}
 .qb-info input:not([type="checkbox"]):not([type="radio"]), .qb-info select {
-  height: 32px !important; border-radius: 10px !important; border: 1px solid #dbe3ee !important; background-color: #fff !important;
+  height: 30px !important; border-radius: 8px !important; border: 1px solid #dbe3ee !important; background-color: #fff !important;
   font-size: 12px !important; font-weight: 600; color: #13234f; padding-left: 9px !important; padding-right: 6px !important;
 }
 .qb-info input[type="number"] { padding: 0 3px !important; text-align: center; }
@@ -1089,9 +1122,9 @@ main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) 
 
 /* ── Booking detail body (scoped) ───────────────────────────── */
 .bd-body .card { border-radius: 16px !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
-.bd-body table thead th { background: #eef3f9 !important; color: #475b7a !important; font-size: 10px !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 800 !important; border-bottom: 1px solid #dbe4ef !important; }
-.bd-body table tbody tr:hover > td { background: #f6fafb; }
-.bd-body table tbody td { border-color: #eef2f7 !important; }
+.bd-body table thead th:not(:where(.a4-page *, [data-voucher-document] *)) { background: #eef3f9 !important; color: #475b7a !important; font-size: 10px !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 800 !important; border-bottom: 1px solid #dbe4ef !important; }
+.bd-body table tbody tr:hover > td:not(:where(.a4-page *, [data-voucher-document] *)) { background: #f6fafb; }
+.bd-body table tbody td:not(:where(.a4-page *, [data-voucher-document] *)) { border-color: #eef2f7 !important; }
 .bd-body .btn-primary { background-image: linear-gradient(90deg, #173567, #0e8a85) !important; border: 0 !important; color: #fff !important; }
 .bd-body .btn-secondary { border-color: #cfd9e6 !important; color: #173567 !important; }
 .bd-body input:focus, .bd-body select:focus, .bd-body textarea:focus { border-color: #0e8a85 !important; box-shadow: 0 0 0 3px rgba(14,138,133,.15) !important; outline: none; }
@@ -1103,64 +1136,148 @@ main thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) 
 .crm-drawer-body > .space-y-4 > * + *, .crm-drawer-body .space-y-4 > * + * { margin-top: .75rem; }
 
 /* ── Accounts tables: light header ── */
-.acct-table thead, .acct-table thead tr { background: #eef3f9 !important; }
-.acct-table thead th { color: #475b7a !important; font-size: 10px !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 800 !important; }
-.acct-table tbody tr:hover > td { background: #f2f9f9; }
+.acct-table thead:not(:where(.a4-page *, [data-voucher-document] *)),
+.acct-table thead tr:not(:where(.a4-page *, [data-voucher-document] *)) { background: #eef3f9 !important; }
+.acct-table thead th:not(:where(.a4-page *, [data-voucher-document] *)) { color: #475b7a !important; font-size: 10px !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 800 !important; }
+.acct-table tbody tr:hover > td:not(:where(.a4-page *, [data-voucher-document] *)) { background: #f2f9f9; }
 
 /* ── Global table system: light header, zebra rows, teal hover ── */
-th.table-header, .table-header { background-color: #eef3f9 !important; color: #475b7a !important; font-size: 10px; letter-spacing: .06em; font-weight: 800; padding: 9px 12px; }
-thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])) { background-color: #eef3f9; color: #475b7a; }
-tbody tr.table-row:hover { background-color: #f8fafc !important; }
-tbody tr.table-row > td { padding-top: 8px; padding-bottom: 8px; }
+th.table-header:not(:where(.a4-page *, [data-voucher-document] *)),
+.table-header { background-color: #eef3f9 !important; color: #475b7a !important; font-size: 10px; letter-spacing: .06em; font-weight: 800; padding: 9px 12px; }
+thead:not([class*="bg-"]):not(:has(tr[class*="bg-"])):not(:has(th[style])):not(:where(.a4-page *, [data-voucher-document] *)) { background-color: #eef3f9; color: #475b7a; }
+tbody tr.table-row:hover:not(:where(.a4-page *, [data-voucher-document] *)) { background-color: #f8fafc !important; }
+tbody tr.table-row > td:not(:where(.a4-page *, [data-voucher-document] *)) { padding-top: 8px; padding-bottom: 8px; }
 
 /* row hover for redesigned tables (global rule skips .hv-row / .hv-band) */
-tbody tr.hv-row:hover { background-color: #f8fafc !important; }
-tbody tr.hv-band, tbody tr.hv-band:hover { background-color: #f1f5f9 !important; color: #13234f; }
-tbody tr.hv-band td { background-color: #f1f5f9 !important; color: #13234f !important; font-weight: 700; }
+tbody tr.hv-row:hover:not(:where(.a4-page *, [data-voucher-document] *)) { background-color: #f8fafc !important; }
+tbody tr.hv-band:not(:where(.a4-page *, [data-voucher-document] *)),
+tbody tr.hv-band:hover:not(:where(.a4-page *, [data-voucher-document] *)) { background-color: #f1f5f9 !important; color: #13234f; }
+tbody tr.hv-band td:not(:where(.a4-page *, [data-voucher-document] *)) { background-color: #f1f5f9 !important; color: #13234f !important; font-weight: 700; }
 
 
 /* ── Simple, airy tables — soft header, clean rows, no side accents ── */
-table thead th { background-color: #f8fafc !important; color: #64748b !important; font-size: 10.5px !important; font-weight: 700 !important; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid #e8edf3 !important; }
-table thead { background-color: #f8fafc !important; }
-table tbody tr { border-bottom: 1px solid #f1f5f9 !important; }
-table tbody tr:hover, table tbody tr:hover > td { background-color: #f8fafc !important; box-shadow: none !important; }
-table tbody tr, table tbody td, table tbody th { border-left: 0 !important; }
+table thead th:not(:where(.a4-page *, [data-voucher-document] *)) { background-color: #f8fafc !important; color: #64748b !important; font-size: 10.5px !important; font-weight: 700 !important; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid #e8edf3 !important; }
+table thead:not(:where(.a4-page *, [data-voucher-document] *)) { background-color: #f8fafc !important; }
+table tbody tr:not(:where(.a4-page *, [data-voucher-document] *)) { border-bottom: 1px solid #f1f5f9 !important; }
+table tbody tr:hover:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody tr:hover > td:not(:where(.a4-page *, [data-voucher-document] *)) { background-color: #f8fafc !important; box-shadow: none !important; }
+table tbody tr:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody th:not(:where(.a4-page *, [data-voucher-document] *)) { border-left: 0 !important; }
 
 
 /* ═══ Consistency layer: one look for every page ═══════════════════════════ */
 /* page titles + subtitles */
-#main-scroll h1 { font-size: 18px !important; font-weight: 800 !important; line-height: 1.25 !important; letter-spacing: -0.01em; color: #13234f !important; }
-#main-scroll h1 + p { font-size: 12px !important; font-weight: 500 !important; color: #64748b; margin-top: 2px; }
+#main-scroll h1:not(:where(.a4-page *, [data-voucher-document] *)) { font-size: 18px !important; font-weight: 800 !important; line-height: 1.25 !important; letter-spacing: -0.01em; color: #13234f !important; }
+#main-scroll h1 + p:not(:where(.a4-page *, [data-voucher-document] *)) { font-size: 12px !important; font-weight: 500 !important; color: #64748b; margin-top: 2px; }
 /* table headers: same size, weight, padding everywhere */
-table thead th, table thead td { padding: 9px 12px !important; white-space: nowrap; font-size: 10.5px !important; }
+table thead th:not(:where(.a4-page *, [data-voucher-document] *)),
+table thead td:not(:where(.a4-page *, [data-voucher-document] *)) { padding: 9px 12px !important; white-space: nowrap; font-size: 10.5px !important; }
 /* numbers line up */
-table tbody td { font-variant-numeric: tabular-nums; vertical-align: middle; color: #334155; }
+table tbody td:not(:where(.a4-page *, [data-voucher-document] *)) { font-variant-numeric: tabular-nums; vertical-align: middle; color: #334155; }
 /* inline editors inside tables must never clip their text */
-table tbody td select { min-width: 118px; text-overflow: ellipsis; }
-table tbody td input[type="time"], table tbody td input[type="date"] { min-width: 92px; }
+table tbody td select:not(:where(.a4-page *, [data-voucher-document] *)) { min-width: 118px; text-overflow: ellipsis; }
+table tbody td input[type="time"]:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td input[type="date"]:not(:where(.a4-page *, [data-voucher-document] *)) { min-width: 92px; }
 /* filter / status tab strips share one active style */
 /* soft focus ring everywhere */
 #main-scroll input:focus, #main-scroll select:focus, #main-scroll textarea:focus { border-color: #0e8a85; box-shadow: 0 0 0 3px rgba(14,138,133,.12); outline: none; }
 
 /* ═══ Long text wraps to the next line instead of overflowing or clipping ═══ */
-table tbody td .truncate { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: break-word; word-break: normal; line-height: 1.35; }
-:where(table tbody td .truncate) { max-width: 340px; }
-table tbody td { overflow-wrap: break-word; word-break: normal; }
-table tbody td { min-width: 64px; }
-table tbody td.whitespace-nowrap, table tbody td .whitespace-nowrap { overflow-wrap: normal; }
+table tbody td .truncate:not(:where(.a4-page *, [data-voucher-document] *)) { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: break-word; word-break: normal; line-height: 1.35; }
+:where(table tbody td .truncate):not(:where(.a4-page *, [data-voucher-document] *)) { max-width: 340px; }
+table tbody td:not(:where(.a4-page *, [data-voucher-document] *)) { overflow-wrap: break-word; word-break: normal; }
+table tbody td:not(:where(.a4-page *, [data-voucher-document] *)) { min-width: 64px; }
+table tbody td.whitespace-nowrap:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td .whitespace-nowrap:not(:where(.a4-page *, [data-voucher-document] *)) { overflow-wrap: normal; }
 
 /* ═══ One type scale inside every table ═══════════════════════════════════ */
-table tbody td { font-weight: 500; line-height: 1.4; }
-table tbody td [class*="text-[12"], table tbody td [class*="text-[13"], table tbody td [class*="text-[14"], table tbody td [class*="text-[15"],
-table tbody td .text-xs, table tbody td .text-sm, table tbody td .text-base { font-size: 12.5px !important; }
-table tbody td [class*="text-[9"], table tbody td [class*="text-[10"], table tbody td [class*="text-[11"] { font-size: 11px !important; }
-table tbody td .font-mono { font-size: 11.5px !important; letter-spacing: 0; }
-table tbody td .font-black, table tbody td .font-extrabold, table tbody td .font-bold { font-weight: 700 !important; }
-table tbody td .font-semibold { font-weight: 600 !important; }
+table tbody td:not(:where(.a4-page *, [data-voucher-document] *)) { font-weight: 500; line-height: 1.4; }
+table tbody td [class*="text-[12"]:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td [class*="text-[13"]:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td [class*="text-[14"]:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td [class*="text-[15"]:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td .text-xs:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td .text-sm:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td .text-base:not(:where(.a4-page *, [data-voucher-document] *)) { font-size: 12.5px !important; }
+table tbody td [class*="text-[9"]:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td [class*="text-[10"]:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td [class*="text-[11"]:not(:where(.a4-page *, [data-voucher-document] *)) { font-size: 11px !important; }
+table tbody td .font-mono:not(:where(.a4-page *, [data-voucher-document] *)) { font-size: 11.5px !important; letter-spacing: 0; }
+table tbody td .font-black:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td .font-extrabold:not(:where(.a4-page *, [data-voucher-document] *)),
+table tbody td .font-bold:not(:where(.a4-page *, [data-voucher-document] *)) { font-weight: 700 !important; }
+table tbody td .font-semibold:not(:where(.a4-page *, [data-voucher-document] *)) { font-weight: 600 !important; }
 /* Accounts tables never show a dark header */
-.acct-table thead, .acct-table thead tr, .acct-table thead th { background: #f8fafc !important; color: #64748b !important; }
+.acct-table thead:not(:where(.a4-page *, [data-voucher-document] *)),
+.acct-table thead tr:not(:where(.a4-page *, [data-voucher-document] *)),
+.acct-table thead th:not(:where(.a4-page *, [data-voucher-document] *)) { background: #f8fafc !important; color: #64748b !important; }
 
-td[data-col="hotel"] { min-width: 210px; }
-td[data-col="hotel"] .truncate, td[data-col="room"] .truncate { max-width: none; }
-td[data-col="supplier"], td[data-col="paxs"] { min-width: 130px; }
-table tbody tr.hv-band > td { padding: 4px 12px !important; line-height: 1.2 !important; }
+table tbody tr.hv-band > td:not(:where(.a4-page *, [data-voucher-document] *)) { padding: 4px 12px !important; line-height: 1.2 !important; }
+
+/* ═══ One field size across the whole CRM ═══════════════════════════════════
+   Every text box, dropdown, date and searchable select is 36px high with the
+   same corner, border and text size. Important rules in the first layer win
+   over utility classes, so single pages cannot drift away from this. Document
+   previews are not form fields and are left alone. */
+@layer theme {
+  :root { --field-h: 36px; --field-radius: 9px; --field-border: #d5deea; }
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]), select):not(.bg-transparent, .opacity-0, .sr-only, .crm-select__input) {
+    height: var(--field-h) !important; min-height: var(--field-h) !important;
+    padding-top: 0 !important; padding-bottom: 0 !important;
+    line-height: 1.3 !important; font-weight: 500 !important;
+  }
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]), select):not(.bg-transparent, .opacity-0, .sr-only, .crm-select__input, [class*="rounded-l-"], [class*="rounded-r-"], [class*="rounded-full"]) { border-radius: var(--field-radius) !important; }
+  :is(.form-input, .form-select, .form-input-compact):not(.bg-transparent, [readonly], :disabled, [class*="border-red"]) { border-color: var(--field-border) !important; background-color: #fff !important; }
+  select:not([multiple], .bg-transparent) {
+    appearance: none !important; padding-right: 28px !important; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important; background-position: right 9px center !important; background-size: 12px !important;
+  }
+  textarea:not(.bg-transparent) { border-radius: var(--field-radius) !important; }
+  .crm-select__control { min-height: var(--field-h) !important; border-radius: var(--field-radius) !important; }
+  .crm-select__value-container { padding: 0 8px !important; }
+  .crm-select__input-container { margin: 0 !important; padding: 0 !important; }
+  .crm-select__input { padding: 0 !important; min-height: 0 !important; height: auto !important; }
+  .crm-select__indicator { padding: 6px !important; }
+  .qf-legs :is(td, th):not(:where(.a4-page *, [data-voucher-document] *)) { padding-left: 6px !important; padding-right: 6px !important; }
+  /* a field with an icon inside: the box is the field */
+  .flex.items-center.border:has(> input.bg-transparent) { height: var(--field-h) !important; padding-top: 0 !important; padding-bottom: 0 !important; border-radius: var(--field-radius) !important; border-color: var(--field-border) !important; }
+  @media (min-width: 769px) {
+    :is(input:not([type="checkbox"], [type="radio"]), select, textarea):not(.sr-only) { font-size: 13px !important; }
+    .crm-select__control, .crm-select__placeholder, .crm-select__single-value { font-size: 13px !important; }
+  }
+}
+
+/* One-line data grid for list pages (Queries, Quotations): every value has its own column.
+   It sits in the base layer because only there can !important outrank the global cell rules. */
+@layer base {
+  .bd-title { color: #fff !important; }
+  #main-scroll h1.bd-title { color: #fff !important; font-size: 16px !important; }
+  /* the tables inside a booking follow the list grid; cells may still wrap */
+  .bd-body table:not(.tn-grid) thead th { padding: 6px 8px !important; background: #e8f1f8 !important; color: #3d5378 !important; border-bottom: 2px solid #0e8a85 !important; border-right: 1px solid #d6e3ee !important; text-align: left; }
+  .bd-body table:not(.tn-grid) tbody td { padding: 4px 8px !important; font-size: 11.5px !important; line-height: 1.3 !important; border-right: 1px solid #edf2f7 !important; border-bottom: 1px solid #e6edf5 !important; }
+  .bd-body table:not(.tn-grid) tbody tr:nth-child(even) { background: #f8fbfd !important; }
+  .bd-body table:not(.tn-grid) tbody td, .bd-body table:not(.tn-grid) tbody td :is(div, span, p, button) { white-space: nowrap !important; }
+  .bd-body table:not(.tn-grid) tbody td div.bd-wrap { white-space: normal !important; }
+  .bd-body table:not(.tn-grid) tbody td :is(.h-9, .h-10, .h-11, .h-12, .h-14).shrink-0, .bd-body table:not(.tn-grid) tbody td img, .bd-body table:not(.tn-grid) tbody td :is(.w-10, .w-11, .w-12, .w-14, .w-16) { width: 28px !important; height: 28px !important; min-width: 28px; }
+  table.tn-grid thead th { height: 32px; padding: 0 7px !important; background: #e8f1f8 !important; color: #3d5378 !important; font-size: 10px !important; font-weight: 800 !important; letter-spacing: .05em !important; text-transform: uppercase; text-align: left; white-space: nowrap; border-bottom: 2px solid #0e8a85 !important; border-right: 1px solid #d6e3ee !important; }
+  table.tn-grid tbody td { height: 34px; padding: 2px 7px !important; white-space: nowrap; font-size: 12px !important; line-height: 1.3 !important; border-right: 1px solid #edf2f7 !important; border-bottom: 1px solid #e6edf5 !important; }
+  table.tn-grid tbody td :is(div, span, p) { line-height: 1.3 !important; }
+  table.tn-grid tbody td :is(div, span, button) { white-space: nowrap !important; }
+  /* many columns: tighter cells so the whole row stays on screen */
+  table.tn-grid.tn-tight thead th { padding: 0 4px !important; letter-spacing: .01em !important; font-size: 9.5px !important; }
+  /* the sort arrow sits over the cell edge and shows on hover or when in use, so it takes no width */
+  table.tn-grid.tn-tight thead th::after { position: absolute; right: 0; margin: 0 !important; font-size: 9px !important; opacity: 0; }
+  table.tn-grid.tn-tight thead th:hover::after, table.tn-grid.tn-tight thead th[aria-sort]::after { opacity: 1; }
+  table.tn-grid.tn-tight tbody td { min-width: 0 !important; padding: 2px 4px !important; font-size: 11px !important; }
+  table.tn-grid.tn-tight tbody td :is(span, button):not([data-expand-row] *) { font-size: inherit; }
+  table.tn-grid.tn-tight thead th:not(.tn-flex), table.tn-grid.tn-tight tbody td:not(.tn-flex) { width: 1%; }
+  table.tn-grid.tn-tight tbody td.tn-flex { max-width: 0; }
+  /* an opened ExpandText wraps inside its own cell */
+  .tn-wrap.tn-wrap.tn-wrap, .tn-wrap.tn-wrap.tn-wrap * { white-space: normal !important; }
+  table.tn-grid thead th:last-child, table.tn-grid tbody td:last-child { border-right: 0 !important; }
+  table.tn-grid tbody tr:nth-child(even) { background: #f8fbfd !important; }
+  table.tn-grid tbody tr.hv-row:hover, table.tn-grid tbody tr.hv-row:hover > td { background: #eef8f7 !important; }
+  table.tn-grid tbody tr[aria-selected="true"], table.tn-grid tbody tr[aria-selected="true"] > td { background: #dff3f1 !important; }
+}

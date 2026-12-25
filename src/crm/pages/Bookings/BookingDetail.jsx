@@ -1,4 +1,7 @@
+import heroImg from '../../assets/thailand_phiphi.jpg';
+import ExpandText from '../../components/ui/ExpandText';
 import React, { useEffect, useState } from 'react';
+import PageLoader from '../../components/ui/PageLoader';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   ArrowLeft, CheckCircle, Circle, Hotel, Car, Compass, Utensils,
@@ -258,30 +261,8 @@ function MarkupCell({ markup }) {
   return <div className={value >= 0 ? 'text-[11px] font-extrabold text-blue-600' : 'text-[11px] font-extrabold text-red-600'}>{value.toFixed(2)}%</div>;
 }
 
-function ExpandableText({ text, maxLength = 28 }) {
-  const [expanded, setExpanded] = useState(false);
-  if (!text) return null;
-  const isLong = text.length > maxLength;
-  
-  return (
-    <div className="flex items-start gap-1">
-      <div 
-        className={`text-[11px] font-bold text-slate-900 leading-snug ${expanded ? 'whitespace-normal break-words' : 'truncate'}`} 
-        style={{ maxWidth: expanded ? 220 : 155 }}
-      >
-        {text}
-      </div>
-      {isLong && (
-        <button 
-          onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }} 
-          className="text-slate-400 hover:text-blue-600 mt-0.5 flex-shrink-0 bg-slate-100 hover:bg-blue-50 rounded p-0.5 transition-colors"
-          title={expanded ? "Show less" : "Show more"}
-        >
-          {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-        </button>
-      )}
-    </div>
-  );
+function ExpandableText({ text }) {
+  return text ? <ExpandText text={text} width={230} className="text-[11px] font-bold text-slate-900" /> : null;
 }
 
 function ActBtns({ onView, onEdit, onDelete, onMail }) {
@@ -1861,7 +1842,7 @@ export default function BookingDetail() {
   }, [booking, id, updateBooking]);
 
   if (!booking) {
-    if (bookingLoading) return <div className="flex h-full items-center justify-center text-sm font-semibold text-slate-500">Loading booking…</div>;
+    if (bookingLoading) return <PageLoader label="Loading booking…" minHeight="min-h-[70vh]" />;
     return (
       <div className="p-10 text-center">
         <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><Package className="w-8 h-8 text-slate-400" /></div>
@@ -1881,6 +1862,10 @@ export default function BookingDetail() {
   const paymentSettled = clientInvoice.remaining <= 0
     && paymentLines.every((line) => linePaymentState(booking, line).supplierSettled);
   const automaticProgress = {
+    // A booking made from an enquiry or quotation has already passed those stages.
+    query: Boolean(booking.queryId),
+    quoted: Boolean(booking.quotationId),
+    confirmed: booking.status !== 'Cancelled',
     travel: ['Traveling', 'Completed'].includes(booking.status),
     completed: booking.status === 'Completed',
     paid: paymentSettled,
@@ -2193,42 +2178,48 @@ export default function BookingDetail() {
   return (
     <div className="flex flex-col h-full bg-[#f4f7fb]" style={{ overflow: 'hidden' }}>
       {/* Top bar */}
-      <div className="flex flex-none items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-2 sm:px-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <button onClick={() => navigate('/app/bookings')} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50" title="Back to bookings"><ArrowLeft className="h-4 w-4" /></button>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2"><h1 className="text-[15px] font-black tracking-tight text-[#13234f]">{booking.id}</h1><StatusBadge status={booking.status} /></div>
-            <p className="truncate text-[11px] text-slate-400">{booking.guestName} · {booking.destination} · {formatDate(booking.arrivalDate)} → {formatDate(booking.departureDate)}</p>
+      <div className="flex flex-none flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 text-white sm:px-4" style={{ backgroundImage: `linear-gradient(100deg, rgba(15,28,66,.97) 0%, rgba(19,35,79,.9) 50%, rgba(14,138,133,.78) 100%), url(${heroImg})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+        <button onClick={() => navigate('/app/bookings')} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/25 bg-white/10 hover:bg-white/20" title="Back to bookings" aria-label="Back to bookings"><ArrowLeft className="h-4 w-4" /></button>
+        <div className="mr-auto min-w-0">
+          <div className="flex flex-wrap items-center gap-2"><h1 className="bd-title text-[16px] font-black tracking-tight">{booking.id}</h1><StatusBadge status={booking.status} /><span className="truncate text-[13px] font-bold text-white/90">{booking.guestName}</span></div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] font-semibold text-white/80">
+            <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{booking.destination || '—'}</span>
+            <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" />{formatDate(booking.arrivalDate)} → {formatDate(booking.departureDate)}</span>
+            <span>{tripState.nights != null ? `${tripState.nights} nights · ` : ''}{booking.adults || 0} adults{Number(booking.children) ? ` · ${booking.children} children` : ''}</span>
+            {booking.arrivalFlight && <span className="inline-flex items-center gap-1"><Plane className="h-3 w-3" />{booking.arrivalFlight}{booking.arrivalTime ? ` · ${booking.arrivalTime}` : ''}</span>}
+            {booking.departureFlight && <span className="inline-flex items-center gap-1"><Plane className="h-3 w-3 rotate-45" />{booking.departureFlight}</span>}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <button onClick={() => setShowVoucherOptions(true)} title="Create voucher" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] px-3 text-xs font-bold text-white shadow-sm hover:opacity-95"><FileText className="h-3.5 w-3.5" /><span className="hidden sm:inline">Create voucher</span></button>
-        </div>
+        <span className="hidden rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold sm:inline">{tripState.label}</span>
+        <button onClick={() => setShowVoucherOptions(true)} title="Create voucher" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#f9a83c] to-[#ef6c0c] px-3 text-xs font-extrabold text-white shadow-lg hover:brightness-110"><FileText className="h-3.5 w-3.5" /><span className="hidden sm:inline">Create voucher</span></button>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[232px_minmax(0,1fr)] lg:grid-rows-1">
+      <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[208px_minmax(0,1fr)] lg:grid-rows-1">
         {/* Rail */}
-        <aside className="flex flex-col gap-3 overflow-y-auto border-b border-slate-200 bg-white p-3 lg:border-b-0 lg:border-r">
+        <aside className="flex flex-col gap-2.5 overflow-y-auto border-b border-slate-200 bg-white p-2.5 lg:border-b-0 lg:border-r">
           {/* mobile nav */}
           <div className="flex gap-1 overflow-x-auto lg:hidden [scrollbar-width:none]">
             {TABS.map((tab) => <button key={tab} onClick={() => setActiveTab(tab)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${activeTab === tab ? 'bg-[#13234f] text-white' : 'bg-slate-100 text-slate-500'}`}>{tab}</button>)}
           </div>
           {/* trip state + payment */}
-          <div className="hidden rounded-xl bg-gradient-to-br from-[#13234f] to-[#173567] p-3 text-white lg:block">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-white/60">Trip</div>
-            <div className="mt-0.5 text-sm font-extrabold leading-tight">{tripState.label}</div>
-            <div className="mt-3 flex items-end justify-between"><div><div className="text-[10px] text-white/60">Paid</div><div className="text-sm font-black">{fmtI(booking.paidAmount)}</div></div><div className="text-right"><div className="text-[10px] text-white/60">Due</div><div className="text-sm font-black text-amber-300">{fmtI(booking.balanceDue)}</div></div></div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-[#2dd4bf]" style={{ width: `${paidPercent}%` }} /></div>
-            <div className="mt-1 text-right text-[10px] text-white/60">{paidPercent}% received</div>
+          <div className="hidden rounded-xl border border-teal-100 bg-gradient-to-br from-[#e6f6f4] to-[#eef3ff] p-2.5 lg:block">
+            <div className="flex items-center gap-1.5"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#0e8a85] text-white"><Plane className="h-3.5 w-3.5" /></span><div className="text-[12px] font-extrabold leading-tight text-[#13234f]">{tripState.label}</div></div>
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
+              <div className="rounded-lg bg-white px-2 py-1"><div className="text-[9px] font-bold uppercase text-slate-400">Paid</div><div className="text-[13px] font-black text-[#0b6f6b]">{fmtI(booking.paidAmount)}</div></div>
+              <div className="rounded-lg bg-white px-2 py-1"><div className="text-[9px] font-bold uppercase text-slate-400">Due</div><div className={`text-[13px] font-black ${Number(booking.balanceDue) > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{fmtI(booking.balanceDue)}</div></div>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-[#0e8a85]" style={{ width: `${paidPercent}%` }} /></div>
+            <div className="mt-0.5 text-right text-[10px] font-semibold text-slate-500">{paidPercent}% received</div>
           </div>
           {/* nav */}
           <nav className="hidden flex-col gap-0.5 lg:flex">
             {TABS.map((tab) => {
               const Ico = TAB_ICONS[tab] || FileText;
               const active = activeTab === tab;
+              const tint = { Overview: 'bg-blue-50 text-blue-600', Payments: 'bg-emerald-50 text-emerald-600', Hotels: 'bg-violet-50 text-violet-600', Services: 'bg-amber-50 text-amber-600', Suppliers: 'bg-rose-50 text-rose-500', 'Activity Log': 'bg-sky-50 text-sky-600' }[tab] || 'bg-slate-100 text-slate-500';
               return (
-                <button key={tab} onClick={() => setActiveTab(tab)} className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-bold transition-colors ${active ? 'bg-[#13234f] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}>
-                  <Ico className={`h-4 w-4 ${active ? 'text-[#2dd4bf]' : 'text-slate-400'}`} />
+                <button key={tab} onClick={() => setActiveTab(tab)} aria-current={active ? 'page' : undefined} className={`flex items-center gap-2 rounded-lg p-1 pr-2 text-left text-[12.5px] font-bold transition-colors ${active ? 'bg-[#13234f] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}>
+                  <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md ${active ? 'bg-white/15 text-[#5eead4]' : tint}`}><Ico className="h-3.5 w-3.5" /></span>
                   <span className="flex-1">{tab}</span>
                   {tabCounts[tab] != null && <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500'}`}>{tabCounts[tab]}</span>}
                 </button>
@@ -2237,24 +2228,22 @@ export default function BookingDetail() {
           </nav>
           {/* stages */}
           <div className="hidden lg:block">
-            <div className="mb-1.5 px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Stages</div>
-            <ol className="relative ml-1.5 space-y-2 border-l border-slate-200 pl-4">
+            <div className="mb-1 flex items-center justify-between px-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400"><span>Stages</span><span>{progressSteps.filter((step) => progressDone(step.key)).length}/{progressSteps.length}</span></div>
+            <ol className="grid grid-cols-2 gap-1">
               {progressSteps.map((step) => {
                 const done = progressDone(step.key);
                 return (
-                  <li key={step.key} className="relative flex items-center gap-2 text-xs">
-                    <span className={`absolute -left-[21px] grid h-3 w-3 place-items-center rounded-full ring-2 ring-white ${done ? 'bg-[#0e8a85]' : 'bg-slate-200'}`} />
-                    <span className={done ? 'font-bold text-slate-700' : 'font-medium text-slate-400'}>{step.label}</span>
-                    {done && <CheckCircle className="ml-auto h-3.5 w-3.5 text-[#0e8a85]" />}
+                  <li key={step.key} className={`flex items-center gap-1 rounded-md border px-1.5 py-1 text-[10.5px] font-bold ${done ? 'border-teal-200 bg-teal-50 text-[#0b6f6b]' : 'border-slate-200 bg-slate-50 text-slate-400'}`}>
+                    {done ? <CheckCircle className="h-3 w-3 shrink-0" /> : <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-slate-300 bg-white" />}{step.label}
                   </li>
                 );
               })}
             </ol>
           </div>
           {/* people */}
-          <div className="mt-auto hidden space-y-1 rounded-xl bg-slate-50 p-2.5 text-[11px] lg:block">
-            <div className="flex justify-between gap-2"><span className="text-slate-400">Agent</span><span className="truncate font-bold text-slate-700">{booking.agentName || '—'}</span></div>
-            <div className="flex justify-between gap-2"><span className="text-slate-400">Sales</span><span className="truncate font-bold text-slate-700">{booking.salesPerson || '—'}</span></div>
+          <div className="hidden space-y-1 lg:block">
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-violet-50 px-2 py-1 text-[11px]"><span className="font-bold text-violet-500">Agent</span><span className="truncate font-extrabold text-[#13234f]" title={booking.agentName}>{booking.agentName || '—'}</span></div>
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-50 px-2 py-1 text-[11px]"><span className="font-bold text-amber-600">Sales</span><span className="truncate font-extrabold text-[#13234f]" title={booking.salesPerson}>{booking.salesPerson || '—'}</span></div>
           </div>
         </aside>
 
@@ -2335,85 +2324,74 @@ export default function BookingDetail() {
       {/* Tab content */}
         <div className="bd-body flex min-h-0 flex-1 flex-col p-2 sm:p-3" style={{ overflow: 'hidden' }}>
         {activeTab === 'Overview' && (
-          <div className="h-full space-y-3 overflow-auto">
-            {/* Trip banner */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#13234f] via-[#173567] to-[#0e6f6b] p-4 text-white">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/60"><MapPin className="h-3.5 w-3.5" /> {booking.destination || '—'}</div>
-                  <div className="mt-1 text-xl font-black leading-tight">{formatDate(booking.arrivalDate)} <span className="text-white/50">→</span> {formatDate(booking.departureDate)}</div>
-                  <div className="mt-1 text-xs text-white/70">{tripState.nights != null ? `${tripState.nights} nights · ` : ''}{booking.adults || 0} adults{Number(booking.children) ? ` · ${booking.children} children` : ''} · {booking.currency || 'THB'}</div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur">{tripState.label}</span>
-                  {booking.arrivalFlight && <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold"><Plane className="h-3 w-3" /> {booking.arrivalFlight}{booking.arrivalTime ? ` · ${booking.arrivalTime}` : ''}</span>}
-                  {booking.departureFlight && <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold"><Plane className="h-3 w-3 rotate-45" /> {booking.departureFlight}</span>}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="space-y-3">
-                {/* Reference sheet */}
-                <section className="rounded-2xl border border-slate-200 bg-white">
-                  <header className="border-b border-slate-100 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-slate-400">References</header>
-                  <div className="grid divide-slate-100 sm:grid-cols-3 sm:divide-x">
-                    {[
-                      ['Booking ID', booking.id, ''],
-                      ['Quotation', booking.quotationId || '—', booking.quotationId ? `/quotations/${encodeURIComponent(booking.quotationId)}` : ''],
-                      ['Query', booking.queryId || '—', ''],
-                    ].map(([label, value, href]) => (
-                      <div key={label} className="px-4 py-2.5">
-                        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{label}</div>
-                        {href ? <button type="button" onClick={() => navigate(href)} className="text-sm font-extrabold text-[#0e8a85] hover:underline">{value}</button> : <div className="text-sm font-extrabold text-slate-800">{value}</div>}
-                      </div>
-                    ))}
+          <div className="h-full space-y-2 overflow-auto">
+            {/* Money at a glance */}
+            <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+              {[
+                ['Total selling', fmtN(booking.totalSelling), `${booking.currency || 'THB'}`, DollarSign, '#3157a8', '#13234f'],
+                ['Received', fmtN(booking.paidAmount), `${paidPercent}% received`, CheckCircle, '#19b3a6', '#0b7773'],
+                ['Balance due', fmtN(booking.balanceDue), Number(booking.balanceDue) > 0 ? 'Still to collect' : 'Fully paid', CreditCard, Number(booking.balanceDue) > 0 ? '#f47c8f' : '#34c77b', Number(booking.balanceDue) > 0 ? '#d63f5c' : '#128a4c'],
+                ['Gross profit', fmtN(booking.profit), `${profitMargin}% margin · markup ${fmtN(quotationMarkup)} (${quotationMarkupPercent.toFixed(1)}% on cost)`, Activity, '#9b7bf0', '#6a47c9'],
+              ].map(([label, value, note, Icon, light, dark]) => (
+                <div key={label} className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2" style={{ background: `linear-gradient(135deg, #fff 45%, ${light}24)` }}>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white" style={{ background: `linear-gradient(135deg, ${light}, ${dark})` }}><Icon className="h-4 w-4" /></span>
+                  <div className="min-w-0 leading-tight">
+                    <div className="truncate text-[10px] font-bold uppercase tracking-wide text-slate-500">{label}</div>
+                    <div className="truncate text-[17px] font-black tabular-nums text-[#13234f]">{value}</div>
+                    <div className="truncate text-[10px] font-semibold text-slate-400" title={note}>{note}</div>
                   </div>
-                </section>
+                </div>
+              ))}
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-amber-200" role="img" aria-label={`${paidPercent}% of the sale received`}><div className="h-full bg-[#0e8a85]" style={{ width: `${paidPercent}%` }} /></div>
+
+            <div className="grid gap-2 xl:grid-cols-[minmax(0,1fr)_300px]">
+              <div className="space-y-2">
+                {/* References */}
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {[
+                    ['Booking ID', booking.id, '', Hash, 'border-blue-200 bg-blue-50', 'bg-blue-600'],
+                    ['Quotation', booking.quotationId, booking.quotationId ? `/app/quotations/${encodeURIComponent(booking.quotationId)}` : '', FileText, 'border-teal-200 bg-teal-50', 'bg-[#0e8a85]'],
+                    ['Query', booking.queryId, booking.queryId ? `/app/queries/${encodeURIComponent(booking.queryId)}` : '', Info, 'border-violet-200 bg-violet-50', 'bg-violet-600'],
+                  ].map(([label, value, href, Icon, card, chip]) => {
+                    const Tag = href ? 'button' : 'div';
+                    return (
+                      <Tag key={label} {...(href ? { type: 'button', onClick: () => navigate(href), title: `Open ${label.toLowerCase()}` } : {})} className={`flex min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2 text-left ${card} ${href ? 'transition hover:-translate-y-0.5 hover:shadow-md' : ''}`}>
+                        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white ${chip}`}><Icon className="h-4 w-4" /></span>
+                        <span className="min-w-0 flex-1 leading-tight"><span className="block text-[10px] font-bold uppercase tracking-wide text-slate-500">{label}</span><span className="block truncate font-mono text-[13px] font-extrabold text-[#13234f]">{value || '—'}</span></span>
+                        {href && <ArrowLeft className="h-3.5 w-3.5 shrink-0 rotate-180 text-slate-400" />}
+                      </Tag>
+                    );
+                  })}
+                </div>
 
                 {/* Guests */}
-                <section className="rounded-2xl border border-slate-200 bg-white">
-                  <header className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5"><span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Guests</span><span className="rounded-full bg-slate-100 px-2 text-[10px] font-extrabold text-slate-500">{bookingGuests.length}</span></header>
-                  <div className="grid gap-2 p-3 sm:grid-cols-2">
-                    {bookingGuests.map((guest, index) => (
-                      <div key={guest.id || `${guest.name || 'guest'}-${index}`} className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-2.5">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#13234f] text-xs font-extrabold text-white">{String(guest.name || 'G').trim().charAt(0).toUpperCase()}</span>
-                        <div className="min-w-0 flex-1 text-[11px]">
-                          <div className="flex items-center gap-1.5"><span className="truncate text-[13px] font-extrabold text-slate-800">{guest.name || '—'}</span>{guest.isLeader && <span className="rounded bg-amber-100 px-1.5 text-[9px] font-extrabold text-amber-700">LEADER</span>}</div>
-                          <div className="text-slate-400">{guest.type || (index < Number(booking.adults || 0) ? 'Adult' : 'Guest')}{guest.nationality ? ` · ${guest.nationality}` : ''}</div>
-                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-slate-500">
-                            {guest.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{guest.phone}</span>}
-                            {guest.email && <span className="inline-flex items-center gap-1 truncate"><Mail className="h-3 w-3" />{guest.email}</span>}
-                            {(guest.passport || guest.passportNo) && <span className="inline-flex items-center gap-1"><Hash className="h-3 w-3" />{guest.passport || guest.passportNo}</span>}
-                            {(guest.dob || guest.dateOfBirth) && <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" />{formatDate(guest.dob || guest.dateOfBirth, '—')}</span>}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <header className="flex items-center justify-between border-b border-slate-200 bg-[#e8f1f8] px-3 py-1.5"><span className="text-[10px] font-extrabold uppercase tracking-wider text-[#3d5378]">Guests</span><span className="rounded-full bg-slate-100 px-2 text-[10px] font-extrabold text-slate-500">{bookingGuests.length}</span></header>
+                  <div className="overflow-x-auto">
+                    <table data-sortable="false" className="tn-grid w-full">
+                      <thead><tr>{['Guest', 'Type', 'Phone', 'Email', 'Nationality', 'Passport', 'Date of birth'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                      <tbody>
+                        {bookingGuests.map((guest, index) => (
+                          <tr key={guest.id || `${guest.name || 'guest'}-${index}`}>
+                            <td><div className="flex items-center gap-2"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#13234f] text-[9px] font-extrabold text-white">{String(guest.name || 'G').trim().charAt(0).toUpperCase()}</span><span className="font-extrabold text-[#13234f]">{guest.name || '—'}</span>{guest.isLeader && <span className="rounded bg-amber-100 px-1.5 text-[9px] font-extrabold text-amber-700">LEADER</span>}</div></td>
+                            <td>{guest.type || (index < Number(booking.adults || 0) ? 'Adult' : 'Guest')}</td>
+                            <td>{guest.phone || '—'}</td>
+                            <td>{guest.email || '—'}</td>
+                            <td>{guest.nationality || '—'}</td>
+                            <td>{guest.passport || guest.passportNo || '—'}</td>
+                            <td>{formatDate(guest.dob || guest.dateOfBirth, '—')}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                </section>
-
-                {/* Money */}
-                <section className="rounded-2xl border border-slate-200 bg-white p-4">
-                  <div className="mb-2 flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-slate-400"><span>Money</span><span className={paidPercent === 100 ? 'text-emerald-600' : ''}>{paidPercent}% received</span></div>
-                  <div className="flex h-3 overflow-hidden rounded-full bg-slate-100"><div className="bg-[#0e8a85]" style={{ width: `${paidPercent}%` }} /><div className="bg-amber-300" style={{ width: `${100 - paidPercent}%` }} /></div>
-                  <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
-                    {[
-                      ['Total selling', fmtN(booking.totalSelling), 'text-[#13234f]', ''],
-                      ['Received', fmtN(booking.paidAmount), 'text-[#0e8a85]', ''],
-                      ['Balance due', fmtN(booking.balanceDue), Number(booking.balanceDue) > 0 ? 'text-red-600' : 'text-emerald-600', ''],
-                      ['Gross profit', fmtN(booking.profit), 'text-slate-800', `${profitMargin}%`],
-                    ].map(([label, value, tone, badge]) => (
-                      <div key={label} className="rounded-xl bg-slate-50 px-3 py-2"><div className="flex items-center justify-between text-[10px] font-bold uppercase text-slate-400"><span>{label}</span>{badge && <span className="rounded bg-emerald-100 px-1 text-emerald-700">{badge}</span>}</div><div className={`text-[15px] font-black ${tone}`}>{value}</div></div>
-                    ))}
-                  </div>
-                  <div className="mt-2 text-[11px] text-slate-400">Quotation markup {fmtN(quotationMarkup)} ({quotationMarkupPercent.toFixed(1)}% on cost)</div>
                 </section>
               </div>
 
-              <div className="space-y-3">
-                <section className="rounded-2xl border border-slate-200 bg-white">
-                  <header className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5"><span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Supplier payables</span><span className="rounded-full bg-slate-100 px-2 text-[10px] font-extrabold text-slate-500">{(booking.payables || []).length}</span></header>
+              <div className="space-y-2">
+                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <header className="flex items-center justify-between border-b border-slate-200 bg-[#e8f1f8] px-3 py-1.5"><span className="text-[10px] font-extrabold uppercase tracking-wider text-[#3d5378]">Supplier payables</span><span className="rounded-full bg-slate-100 px-2 text-[10px] font-extrabold text-slate-500">{(booking.payables || []).length}</span></header>
                   {(booking.payables || []).length > 0 ? (
                     <ul className="divide-y divide-slate-100">
                       {(booking.payables || []).map((p) => (
@@ -2423,12 +2401,12 @@ export default function BookingDetail() {
                         </li>
                       ))}
                     </ul>
-                  ) : <div className="px-4 py-6 text-center text-xs font-semibold text-slate-400">No payables yet</div>}
+                  ) : <div className="px-3 py-3 text-center text-xs font-semibold text-slate-400">No payables yet</div>}
                 </section>
 
-                <section className="rounded-2xl border border-slate-200 bg-white">
-                  <header className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5"><span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Recent activity</span><button type="button" onClick={() => setActiveTab('Activity Log')} className="text-[11px] font-bold text-[#0e8a85] hover:underline">View all</button></header>
-                  <ul className="space-y-3 p-4">
+                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <header className="flex items-center justify-between border-b border-slate-200 bg-[#e8f1f8] px-3 py-1.5"><span className="text-[10px] font-extrabold uppercase tracking-wider text-[#3d5378]">Recent activity</span><button type="button" onClick={() => setActiveTab('Activity Log')} className="text-[11px] font-bold text-[#0e8a85] hover:underline">View all</button></header>
+                  <ul className="space-y-2 p-3">
                     {(booking.activityLog || []).slice(-5).reverse().map((log, i) => (
                       <li key={i} className="flex gap-2.5">
                         <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#0e8a85]" />
@@ -2455,7 +2433,7 @@ export default function BookingDetail() {
             </div>
             <div className="min-h-0 flex-1 overflow-auto">
               {(booking.activityLog || []).length ? (
-                <table className="w-full text-left text-xs">
+                <table data-sortable="false" className="tn-grid w-full text-left text-xs">
                   <thead className="sticky top-0 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400"><tr><th className="px-4 py-2">When</th><th className="px-4 py-2">By</th><th className="px-4 py-2">Action</th></tr></thead>
                   <tbody className="divide-y divide-slate-100">
                     {[...(booking.activityLog || [])].reverse().map((log, i) => (

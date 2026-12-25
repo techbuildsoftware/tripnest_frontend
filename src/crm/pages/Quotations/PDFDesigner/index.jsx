@@ -14,156 +14,15 @@ import { apiClient } from '../../../lib/api';
 import { downloadPdfFromElement, pdfLayoutOptionsFromConfig, printPdfDocument } from '../../../lib/directPdfDownload';
 import { quotationPdfFilename } from '../../../lib/documentFilename';
 import PdfLayoutFrame from './components/PdfLayoutFrame';
-import {
-  ClassicTemplate,
-  PremiumTemplate,
-  DetailedTemplate,
-  CompactTemplate,
-  TripNestPremiumTemplate,
-  LuxuryBoutiqueTemplate,
-  LuxuryTravelQuotationTemplate,
-  ThaiExperienceTemplate,
-  PortraitCreativeTemplate,
-} from './components/PDFTemplates';
+import { currentDesignId, DesignThumbnail, QUOTATION_DESIGNS, renderQuotationDesign } from './components/templateRegistry';
 import toast from 'react-hot-toast';
 
-// ─── Template metadata ────────────────────────────────────────────────────────
-const TEMPLATES = [
-  {
-    id: 'classic',
-    name: 'Classic',
-    fullName: 'Classic Professional',
-    desc: 'Clean corporate format for travel agents (B2B)',
-    thumb: 'classic',
-  },
-  {
-    id: 'premium',
-    name: 'Premium',
-    fullName: 'Premium Visual',
-    desc: 'Destination-focused for end customers',
-    thumb: 'premium',
-  },
-  {
-    id: 'detailed',
-    name: 'Detailed',
-    fullName: 'Detailed Itinerary',
-    desc: 'Comprehensive day-wise travel itinerary',
-    thumb: 'detailed',
-  },
-  {
-    id: 'compact',
-    name: 'Compact',
-    fullName: 'Compact Rate Quotation',
-    desc: 'Short, price-focused B2B quotation',
-    thumb: 'compact',
-  },
-  {
-    id: 'buildsoftware-premium',
-    name: 'TripNest',
-    fullName: 'Premium Thailand Travel',
-    desc: 'Luxury CRM template: hero cover, day cards, teal/navy/gold',
-    thumb: 'buildsoftware-premium',
-  },
-  {
-    id: 'luxury-boutique',
-    name: 'Luxury Boutique',
-    fullName: 'Luxury Boutique Travel',
-    desc: 'Dark luxury theme with gold accents for premium packages',
-    thumb: 'luxury-boutique',
-  },
-  {
-    id: 'luxury-travel',
-    name: 'Luxury Travel',
-    fullName: 'Luxury Travel Quotation',
-    desc: 'Premium travel proposal: hero cover, day cards, city banners, navy/teal/gold',
-    thumb: 'luxury-travel',
-  },
-  {
-    id: 'thai-experience',
-    name: 'Thai Experience',
-    fullName: 'Thai Experience',
-    desc: 'Tropical Thailand template: sightseeing, activities, yacht/ferry with rich imagery',
-    thumb: 'thai-experience',
-  },
-  {
-    id: 'portrait-creative',
-    name: 'Portrait Creative',
-    fullName: 'Portrait Creative',
-    desc: 'Illustrated teal portrait proposal: sky cover, diamond trip stats, hotel/flight/transfer tables, photo day cards',
-    thumb: 'portrait-creative',
-  },
-];
+const TEMPLATES = QUOTATION_DESIGNS.map((design) => ({ ...design, fullName: design.name, desc: design.style }));
 
 const SECTION_STYLES = ['standard', 'cards', 'modern', 'luxury'];
 const IMAGE_LAYOUTS = ['full-width', 'two-column', 'three-column', 'grid', 'hero-cards'];
 const ACCENT_PRESETS = ['#0B5EA8', '#F59E0B', '#059669', '#EF4444', '#0e8a85', '#8B5CF6', '#64748B'];
 const FONT_STYLES = ['inter', 'georgia', 'roboto'];
-
-// ─── Mini template thumbnail ──────────────────────────────────────────────────
-function TemplateThumbnail({ id, selected, onClick }) {
-  const colors = {
-    classic: { bg: '#F0F4FF', accent: '#0B5EA8', line1: '#93C5FD', line2: '#BFDBFE' },
-    premium: { bg: '#1E3A5F', accent: '#F59E0B', line1: '#60A5FA', line2: '#93C5FD' },
-    detailed: { bg: '#F0FDF4', accent: '#059669', line1: '#6EE7B7', line2: '#A7F3D0' },
-    compact: { bg: '#eff6ff', accent: '#0e8a85', line1: '#bfdbfe', line2: '#FEF3C7' },
-    'buildsoftware-premium': { bg: '#E7F5F3', accent: '#102A43', line1: '#008F87', line2: '#C9A13B' },
-    'luxury-boutique': { bg: '#1a1a2e', accent: '#B8860B', line1: '#D4A017', line2: '#F5EBD0' },
-    'luxury-travel':   { bg: '#F7EED8', accent: '#102A43', line1: '#168F89', line2: '#D5AA3A' },
-    'thai-experience': { bg: '#0A2240', accent: '#FF6B4A', line1: '#74d0cb', line2: '#E0F7FA' },
-    'portrait-creative': { bg: '#EAF6FD', accent: '#0E9B97', line1: '#0E9B97', line2: '#F6B73C' },
-  };
-  const c = colors[id] || colors.classic;
-
-  return (
-    <div
-      onClick={onClick}
-      style={{
-        width: '100%',
-        height: 68,
-        borderRadius: 5,
-        border: selected ? `2px solid #0B5EA8` : '2px solid #E2E8F0',
-        background: c.bg,
-        overflow: 'hidden',
-        cursor: 'pointer',
-        position: 'relative',
-        transition: 'border-color 0.15s',
-      }}
-    >
-      {/* Simulated page content */}
-      <div style={{ padding: '5px 5px 4px' }}>
-        {/* header bar */}
-        <div style={{ height: 7, background: c.accent, borderRadius: 2, marginBottom: 3 }} />
-        {id === 'premium' && (
-          <div style={{ height: 22, background: `linear-gradient(135deg, ${c.accent}cc, #1e3a8a)`, borderRadius: 2, marginBottom: 3, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: '#F59E0B', fontSize: 6, fontWeight: 900 }}>THAILAND</span>
-          </div>
-        )}
-        {[...Array(id === 'premium' ? 2 : 4)].map((_, i) => (
-          <div key={i} style={{ height: id === 'detailed' ? 7 : 5, background: i % 2 === 0 ? c.line1 : c.line2, borderRadius: 1.5, marginBottom: 2, width: i % 3 === 2 ? '70%' : '100%' }} />
-        ))}
-        {id === 'detailed' && (
-          <div style={{ display: 'flex', gap: 2, marginTop: 2 }}>
-            {[1, 2].map(n => (
-              <div key={n} style={{ flex: 1, height: 10, background: '#059669', borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <span style={{ color: '#fff', fontSize: 5, fontWeight: 700 }}>Day {n}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        {id === 'compact' && (
-          <div style={{ height: 8, background: c.accent, borderRadius: 2, marginTop: 2, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 4 }}>
-            <span style={{ color: '#fff', fontSize: 5, fontWeight: 700 }}>₹1,94,000</span>
-          </div>
-        )}
-      </div>
-      {selected && (
-        <div style={{ position: 'absolute', top: 3, right: 3, background: '#0B5EA8', borderRadius: '50%', width: 14, height: 14, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Check style={{ width: 8, height: 8, color: '#fff' }} />
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ─── Theme thumbnail ──────────────────────────────────────────────────────────
 function ThemeThumbnail({ themeKey, selected, onClick }) {
@@ -463,19 +322,7 @@ export default function PDFDesigner() {
 
   // Render the correct template
   const renderTemplate = () => {
-    const props = { quotation: quotationData, config };
-    switch (config.template) {
-      case 'classic': return <ClassicTemplate {...props} />;
-      case 'premium': return <PremiumTemplate {...props} />;
-      case 'detailed': return <DetailedTemplate {...props} />;
-      case 'compact': return <CompactTemplate {...props} />;
-      case 'buildsoftware-premium': return <TripNestPremiumTemplate {...props} />;
-      case 'luxury-boutique': return <LuxuryBoutiqueTemplate {...props} />;
-      case 'luxury-travel': return <LuxuryTravelQuotationTemplate {...props} />;
-      case 'thai-experience': return <ThaiExperienceTemplate {...props} />;
-      case 'portrait-creative': return <PortraitCreativeTemplate {...props} />;
-      default: return <PremiumTemplate {...props} />;
-    }
+    return renderQuotationDesign(quotationData, config);
   };
 
   const activeTheme = THEMES[config.theme] || THEMES['corporate-blue'];
@@ -563,9 +410,9 @@ export default function PDFDesigner() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
               {TEMPLATES.map(t => (
                 <div key={t.id} style={{ cursor: 'pointer' }} onClick={() => updateConfig({ template: t.id })}>
-                  <TemplateThumbnail id={t.id} selected={config.template === t.id} onClick={() => updateConfig({ template: t.id })} />
+                  <DesignThumbnail id={t.id} selected={currentDesignId(config.template) === t.id} height={120} />
                   <div style={{ textAlign: 'center', marginTop: 3 }}>
-                    <div style={{ fontSize: 9, fontWeight: config.template === t.id ? 700 : 600, color: config.template === t.id ? '#0B5EA8' : '#374151' }}>{t.fullName || t.name}</div>
+                    <div style={{ fontSize: 9, fontWeight: currentDesignId(config.template) === t.id ? 700 : 600, color: currentDesignId(config.template) === t.id ? '#0B5EA8' : '#374151' }}>{t.fullName || t.name}</div>
                   </div>
                 </div>
               ))}
@@ -796,13 +643,13 @@ export default function PDFDesigner() {
               {TEMPLATES.map(t => (
                 <div key={t.id} style={{ cursor: 'pointer' }} onClick={() => updateConfig({ template: t.id })}>
                   <div style={{
-                    border: config.template === t.id ? '2px solid #0B5EA8' : '2px solid #E2E8F0',
+                    border: currentDesignId(config.template) === t.id ? '2px solid #0B5EA8' : '2px solid #E2E8F0',
                     borderRadius: 8, overflow: 'hidden', background: '#FAFAFA',
                     transition: 'border-color 0.15s',
                   }}>
-                    <TemplateThumbnail id={t.id} selected={config.template === t.id} onClick={() => {}} />
-                    <div style={{ padding: '6px 8px', background: config.template === t.id ? '#EFF6FF' : '#FAFAFA' }}>
-                      <div style={{ fontWeight: 700, fontSize: 9, color: config.template === t.id ? '#0B5EA8' : '#374151' }}>{t.fullName}</div>
+                    <DesignThumbnail id={t.id} selected={currentDesignId(config.template) === t.id} height={120} />
+                    <div style={{ padding: '6px 8px', background: currentDesignId(config.template) === t.id ? '#EFF6FF' : '#FAFAFA' }}>
+                      <div style={{ fontWeight: 700, fontSize: 9, color: currentDesignId(config.template) === t.id ? '#0B5EA8' : '#374151' }}>{t.fullName}</div>
                       <div style={{ fontSize: 7.5, color: '#64748B', marginTop: 2, lineHeight: 1.3 }}>{t.desc}</div>
                     </div>
                   </div>

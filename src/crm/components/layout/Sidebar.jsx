@@ -59,12 +59,11 @@ function NavItem({ to, icon: Icon, label, end = false, collapsed, onClick, color
       className={({ isActive }) => `
         group relative mx-2 flex items-center gap-2 rounded-lg transition-all duration-150
         ${collapsed ? 'justify-center px-0 py-1' : 'px-1.5 py-[3px]'}
-        ${isActive ? 'bg-gradient-to-r from-[#0e8a85] to-[#0e8a85]/25 text-white shadow-[0_4px_14px_-6px_rgba(34,195,166,.8)]' : 'text-white hover:bg-white/[.09]'}
+        ${isActive ? 'bg-[#0e8a85] text-white' : 'text-white hover:bg-white/[.09]'}
       `}
     >
       {({ isActive }) => (
         <>
-          {isActive && !collapsed && <span className="absolute -left-2 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#22c3a6]" />}
           <span className="grid h-[22px] w-[22px] flex-shrink-0 place-items-center rounded-md" style={{ background: isActive ? 'rgba(255,255,255,.2)' : `${color}26`, color: isActive ? '#fff' : color }}><Icon className="h-[13.5px] w-[13.5px]" strokeWidth={2.2} /></span>
           {!collapsed && <span className={`truncate text-[12px] leading-tight antialiased ${isActive ? 'font-bold' : 'font-semibold'}`}>{label}</span>}
           {collapsed && (
@@ -172,7 +171,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
           ${collapsed ? 'w-14' : 'w-[196px]'}
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
-        style={{ background: 'linear-gradient(180deg, #16295c 0%, #0f1c42 55%, #0b2b45 100%)', boxShadow: '4px 0 24px rgba(0,0,0,0.35)' }}
+        style={{ background: '#13234f' }}
       >
         {/* Brand */}
         <div className={`flex h-12 flex-shrink-0 items-center ${collapsed ? 'justify-center' : 'justify-between px-3'}`} style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
@@ -220,7 +219,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
             {!collapsed ? (
               <>
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white ring-2 ring-white/15" style={{ background: 'linear-gradient(135deg,#22c3a6,#0e8a85)', boxShadow: '0 4px 12px rgba(14,138,133,.45)' }}>
+                  <div className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white ring-2 ring-white/15" style={{ background: '#0e8a85' }}>
                     {user?.name?.charAt(0).toUpperCase() || 'A'}
                   </div>
                   <div className="flex min-w-0 flex-col leading-tight">

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { ExternalLink, RefreshCw, Search, Bed, Download, LayoutDashboard, SlidersHorizontal, Plus, Eye, CheckCircle, Clock3, XCircle, Users, TrendingUp, MoreVertical, FileText, MapPin } from "lucide-react";
+import { ExternalLink, RefreshCw, Search, Bed, Download, LayoutDashboard, SlidersHorizontal, Plus, Eye, CheckCircle, Clock3, XCircle, Users, Wallet, FileText } from "lucide-react";
 import toast from "react-hot-toast";
 import { downloadExcelTable } from "../../lib/exportTable";
 import { useNavigate } from "react-router-dom";
@@ -11,8 +11,9 @@ import {
 } from "../../lib/bookingPayments";
 import { formatDate } from "../../lib/date";
 import DateInput from "../../components/ui/DateInput";
-import StatTile from "../../components/ui/StatTile";
-import MiniBars from "../../components/ui/MiniBars";
+import PageHero, { StatCard, heroButton, heroPrimary } from "../../components/ui/PageHero";
+import ExpandText from "../../components/ui/ExpandText";
+import StatusMenu from "../../components/ui/StatusMenu";
 
 const RESERVATION_STATUSES = [
   "Pending",
@@ -46,6 +47,8 @@ const EXPORTABLE = {
 const inputClass =
   "h-8 min-w-28 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100";
 const dateOnly = (value) => String(value || "").slice(0, 10);
+// two-digit year keeps the two date columns narrow
+const shortDate = (value) => formatDate(value).replace(/-\d{2}(\d{2})$/, "-$1");
 const attachmentUrl = (value) => {
   if (!value) return "";
   if (typeof value === "string") return value.trim();
@@ -97,14 +100,13 @@ const roomLines = (hotel = {}, booking = {}) => {
   const n = Number(hotel.roomsRequired || (typeof hotel.rooms !== "object" && hotel.rooms) || booking.rooms || 0);
   return [n > 0 ? `${n} Room${n === 1 ? "" : "s"}` : "On request"];
 };
-const statusStyle = (status) =>
-  status === "Confirmed"
-    ? "bg-emerald-100 text-emerald-700"
-    : status === "Cancelled"
-      ? "bg-red-100 text-red-700"
-      : status === "On Hold"
-        ? "bg-violet-100 text-violet-700"
-        : "bg-amber-100 text-amber-700";
+const STATUS_OPTIONS = [
+  { value: "Pending", color: "#d97706", text: "#b45309", icon: Clock3 },
+  { value: "Requested", color: "#0284c7", text: "#0369a1", icon: ExternalLink },
+  { value: "Confirmed", color: "#059669", text: "#047857", icon: CheckCircle },
+  { value: "On Hold", color: "#7c3aed", text: "#6d28d9", icon: Users },
+  { value: "Cancelled", color: "#e11d48", text: "#be123c", icon: XCircle },
+];
 const paymentStyle = (status) =>
   status === "Paid"
     ? "bg-emerald-100 text-emerald-700"
@@ -167,9 +169,10 @@ export default function HotelReservation() {
   const [toDate, setToDate] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [companyFilter, setCompanyFilter] = useState("All");
+  const [hotelFilter, setHotelFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [savingKey, setSavingKey] = useState("");
-  const rows = useMemo(
+  const matchingRows = useMemo(
     () =>
       bookings
         .flatMap((booking) => {
@@ -215,12 +218,21 @@ export default function HotelReservation() {
             (!fromDate || row.checkIn >= fromDate) &&
             (!toDate || row.checkIn <= toDate) &&
             (!search || haystack.includes(search.toLowerCase())) &&
-            (statusFilter === "All" || row.status === statusFilter) &&
+            (hotelFilter === "All" || String(row.hotel.name || row.hotel.hotel || "Hotel") === hotelFilter) &&
             (companyFilter === "All" || company === companyFilter)
           );
         }),
-    [bookings, hotels, fromDate, toDate, statusFilter, companyFilter, search],
+    [bookings, hotels, fromDate, toDate, hotelFilter, companyFilter, search],
   );
+  // Status is applied last so every status card keeps showing its own count.
+  const activeStatus = RESERVATION_STATUSES.includes(statusFilter) ? statusFilter : "All";
+  const rows = activeStatus === "All" ? matchingRows : matchingRows.filter((row) => row.status === activeStatus);
+  const hotelNames = useMemo(
+    () => [...new Set(bookings.flatMap((booking) => (booking.hotels || []).map((hotel) => String(hotel.name || hotel.hotel || "Hotel"))))].sort(),
+    [bookings],
+  );
+  const guestCount = rows.reduce((n, r) => n + Number(r.booking.adults || 0) + Number(r.booking.children || 0), 0);
+  const totalProfit = rows.reduce((n, r) => n + Number(r.payment.grossProfit || 0), 0);
   const companies = useMemo(
     () => [
       ...new Set(bookings.map((booking) => booking.company).filter(Boolean)),
@@ -258,32 +270,25 @@ export default function HotelReservation() {
     setToDate("");
     setStatusFilter("All");
     setCompanyFilter("All");
+    setHotelFilter("All");
     setSearch("");
   };
+  const statusCards = [
+    ["All", "All stays", Bed, "navy"], ["Pending", "Pending", Clock3, "amber"], ["Requested", "Requested", ExternalLink, "sky"],
+    ["Confirmed", "Confirmed", CheckCircle, "green"], ["On Hold", "On hold", Users, "violet"], ["Cancelled", "Cancelled", XCircle, "rose"],
+  ];
   return (
-    <div className="flex flex-col h-full overflow-y-auto lg:overflow-hidden bg-slate-50">
-      {/* ── Page Header ── */}
-      <div className="flex flex-col shrink-0 gap-2 px-3 sm:px-5 pt-3 sm:pt-4 pb-2.5 bg-white border-b border-slate-200">
-        <div className="flex items-center sm:items-start justify-between gap-2 sm:gap-3">
-          <div className="min-w-0 flex items-center gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 text-[#0e8a85]"><Bed className="h-5 w-5" /></div>
-            <div className="min-w-0">
-              <h1 className="truncate text-[17px] font-extrabold leading-tight tracking-tight text-[#13234f]">Hotel Reservation</h1>
-              <p className="hidden sm:block text-xs text-slate-500 mt-0.5">Manage hotel bookings, room allocation, confirmation, payment and operations.</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} className={`flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-bold ${filtersOpen ? "bg-blue-50 border-blue-300 text-blue-700" : "bg-slate-50 border-slate-200 text-slate-700"}`}><SlidersHorizontal className="h-3.5 w-3.5" /></button>
-            <button type="button" onClick={() => refreshData(["bookings"])} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold hover:bg-slate-100 transition-colors shadow-sm">
-              <RefreshCw className="h-3.5 w-3.5" /> <span className="hidden min-[480px]:inline">Save</span>
-            </button>
-            <button type="button" onClick={exportCsv} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 hover:bg-slate-100 transition-colors shadow-sm">
-              <Download className="h-3.5 w-3.5" /> <span className="hidden min-[480px]:inline">Export</span>
-            </button>
-            <div className="relative">
-              <button type="button" onClick={() => setColsOpen((o) => !o)} aria-expanded={colsOpen} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 hover:bg-slate-100 transition-colors shadow-sm">
-                <LayoutDashboard className="h-3.5 w-3.5" /> <span className="hidden min-[480px]:inline">Columns</span>
-              </button>
+    <div className="min-h-full space-y-2.5 bg-gradient-to-b from-[#eaf3f8] to-[#f6f8fc] p-3 sm:px-4">
+      <PageHero icon={Bed} title="Hotel Reservation" subtitle={<>Rooms, confirmations and payments · <b>{guestCount}</b> guests · <b>THB {totalProfit.toLocaleString()}</b> profit</>}>
+        <div className="relative min-w-[180px] flex-1 sm:w-64 sm:flex-none">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search hotel, booking, guest…" className="h-9 w-full rounded-xl border-0 bg-white pl-9 pr-3 text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-teal-300" />
+        </div>
+        <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} className={heroButton}><SlidersHorizontal className="h-3.5 w-3.5" /> Filters</button>
+        <button type="button" onClick={() => refreshData(["bookings"])} title="Reload the latest bookings" className={heroButton}><RefreshCw className="h-3.5 w-3.5" /> Refresh</button>
+        <button type="button" onClick={exportCsv} className={heroButton}><Download className="h-3.5 w-3.5" /> Export</button>
+        <div className="relative">
+          <button type="button" onClick={() => setColsOpen((o) => !o)} aria-expanded={colsOpen} className={heroButton}><LayoutDashboard className="h-3.5 w-3.5" /> Columns</button>
               {colsOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setColsOpen(false)} />
@@ -304,50 +309,32 @@ export default function HotelReservation() {
                   </div>
                 </>
               )}
-            </div>
-            <button type="button" onClick={() => setAddOpen(true)} className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg bg-gradient-to-r from-[#173567] to-[#0e8a85] text-white text-xs font-extrabold shadow-sm hover:opacity-95">
-              <Plus className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Add Hotel Booking</span><span className="sm:hidden">Add</span>
-            </button>
-          </div>
         </div>
+        <button type="button" onClick={() => setAddOpen(true)} className={heroPrimary}><Plus className="h-3.5 w-3.5" /> Add hotel booking</button>
+      </PageHero>
 
-        {/* ── Filter Bar ── */}
-        <div className={`${filtersOpen ? "grid sm:flex" : "hidden"} grid-cols-2 sm:flex-wrap items-center gap-1.5 sm:rounded-xl sm:border sm:border-slate-300 sm:bg-slate-50 sm:p-2 [&>*]:min-w-0 max-sm:[&_input]:!w-full max-sm:[&_select]:!w-full`}>
-          <div className="sm:w-[128px]"><DateInput ariaLabel="Start date" value={fromDate} onChange={setFromDate} className={`${inputClass} w-full`} compact /></div>
-          <div className="sm:w-[128px]"><DateInput ariaLabel="End date" value={toDate} onChange={setToDate} className={`${inputClass} w-full`} compact /></div>
-          <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className={`${inputClass} w-[130px]`}>
-            <option>All Status</option>
-            {RESERVATION_STATUSES.map(status => <option key={status}>{status}</option>)}
-          </select>
-          <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)} className={`${inputClass} w-[130px]`}>
-            <option>All Company</option>
+      {filtersOpen && (
+        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200/70 bg-white p-2 shadow-sm sm:flex sm:flex-wrap sm:items-center [&>*]:min-w-0">
+          <div className="sm:w-[140px]"><DateInput ariaLabel="Check-in from" value={fromDate} onChange={setFromDate} className={`${inputClass} w-full`} compact /></div>
+          <div className="sm:w-[140px]"><DateInput ariaLabel="Check-in to" value={toDate} onChange={setToDate} className={`${inputClass} w-full`} compact /></div>
+          <select aria-label="Company" value={companyFilter} onChange={e => setCompanyFilter(e.target.value)} className={`${inputClass} sm:w-[160px]`}>
+            <option value="All">All companies</option>
             {companies.map(company => <option key={company}>{company}</option>)}
           </select>
-          <select className={`${inputClass} w-[130px] max-sm:col-span-2`}>
-             <option>All Hotels</option>
+          <select aria-label="Hotel" value={hotelFilter} onChange={e => setHotelFilter(e.target.value)} className={`${inputClass} sm:w-[220px]`}>
+            <option value="All">All hotels</option>
+            {hotelNames.map(name => <option key={name}>{name}</option>)}
           </select>
-          <label className="relative sm:min-w-64 sm:flex-1 col-span-2">
-            <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search hotel, booking, guest, query..." className={`${inputClass} w-full pl-8`} />
-          </label>
-          <button type="button" onClick={() => refreshData(["bookings"])} className="h-7 px-4 rounded-lg bg-blue-600 max-sm:w-full text-white text-xs font-bold hover:bg-blue-700 transition-colors inline-flex items-center justify-center gap-1">
-            <Search className="h-3 w-3" /> Search
-          </button>
-          <button type="button" onClick={clearFilters} className="h-7 px-4 rounded-lg bg-slate-100 max-sm:w-full text-slate-600 text-xs font-semibold hover:bg-slate-200 transition-colors">
-            Reset
-          </button>
+          <button type="button" onClick={clearFilters} className="h-8 rounded-lg bg-slate-100 px-4 text-xs font-bold text-slate-600 hover:bg-slate-200">Reset</button>
         </div>
-      </div>
+      )}
 
-      {/* ── Status tabs ── */}
-      <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 py-1.5 sm:px-5 [scrollbar-width:none]">
-        {[['All Status', 'All', rows.length], ...RESERVATION_STATUSES.map((st) => [st, st, rows.filter(r => r.status === st).length])].map(([val, label, n]) => (
-          <button key={val} type="button" onClick={() => setStatusFilter(val)} className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${statusFilter === val ? 'bg-[#13234f] text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>{label}<span className={`rounded-full px-1.5 text-[10px] ${statusFilter === val ? 'bg-white/20' : 'bg-white'}`}>{n}</span></button>
-        ))}
-        <span className="ml-auto hidden shrink-0 gap-3 pl-3 text-[11px] font-semibold text-slate-500 md:flex">
-          <span>{rows.reduce((n, r) => n + Number(r.booking.adults || 0) + Number(r.booking.children || 0), 0)} guests</span>
-          <span>Profit <b className="text-[#0e8a85]">THB {rows.reduce((n, r) => n + Number(r.payment.grossProfit || 0), 0).toLocaleString()}</b></span>
-        </span>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+        {statusCards.map(([value, label, icon, tone]) => {
+          const count = value === "All" ? matchingRows.length : matchingRows.filter((r) => r.status === value).length;
+          const share = matchingRows.length ? Math.round((count / matchingRows.length) * 100) : 0;
+          return <StatCard key={value} label={label} value={count} note={value === "All" ? "hotel bookings" : `${share}% of all`} icon={icon} tone={tone} share={value === "All" ? undefined : share} active={activeStatus === value} onClick={() => setStatusFilter(value)} />;
+        })}
       </div>
 
       {hiddenCss && <style>{`${hiddenCss}{display:none}`}</style>}
@@ -402,29 +389,34 @@ export default function HotelReservation() {
       })()}
 
       {/* ── Reservations table ── */}
-      <div className="flex-none p-3 sm:p-4 lg:flex-1 lg:overflow-auto">
-        {rows.length > 0 ? (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-            <table className="w-full min-w-[1500px] border-collapse text-left">
+      {rows.length > 0 ? (
+        <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_10px_28px_-20px_rgba(19,35,79,.4)]">
+          <div className="overflow-x-auto">
+            <table className="tn-grid tn-tight w-full min-w-[1470px]">
               <thead>
-                <tr className="bg-[#eef3f9] text-[10px] font-bold uppercase tracking-wider text-[#475b7a]">
-                  <th data-col="query" className="px-3 py-2.5">Query ID</th>
-                  <th data-col="guest" className="px-3 py-2.5">Guest</th>
-                  <th data-col="pax" className="px-2 py-2.5 text-center">Pax</th>
-                  <th data-col="hotel" className="px-3 py-2.5">Hotel</th>
-                  <th data-col="stay" className="px-3 py-2.5">Check-in → Out</th>
-                  <th data-col="room" className="px-3 py-2.5">Room · Meal</th>
-                  <th data-col="paxs" className="px-3 py-2.5">Room pax</th>
-                  <th data-col="supplier" className="px-3 py-2.5">Supplier</th>
-                  <th data-col="confirm" className="px-3 py-2.5">Conf. no</th>
-                  <th data-col="status" className="px-2 py-2.5">Status</th>
-                  <th data-col="payment" className="px-3 py-2.5">Payment</th>
-                  <th data-col="profit" className="px-3 py-2.5 text-right">Profit</th>
-                  <th data-col="action" className="px-2 py-2.5 text-right">Action</th>
+                <tr>
+                  <th data-col="query">Query ID</th>
+                  <th data-col="guest">Guest</th>
+                  <th data-col="pax">Pax</th>
+                  <th data-col="hotel" className="tn-flex" style={{ width: "16%" }}>Hotel</th>
+                  <th data-col="hotel">City</th>
+                  <th data-col="stay">Check-in</th>
+                  <th data-col="stay">Check-out</th>
+                  <th data-col="stay">Nts</th>
+                  <th data-col="room">Room</th>
+                  <th data-col="room">Meal</th>
+                  <th data-col="paxs" className="tn-flex" style={{ width: "10%" }}>Room pax</th>
+                  <th data-col="supplier" className="tn-flex" style={{ width: "13%" }}>Supplier</th>
+                  <th data-col="confirm">Conf. no</th>
+                  <th data-col="status">Status</th>
+                  <th data-col="payment">Client</th>
+                  <th data-col="payment">Supp.</th>
+                  <th data-col="profit" className="!text-right">Profit</th>
+                  <th data-col="action" className="sticky right-0 z-[1] !text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row, ri) => {
+                {rows.map((row) => {
                   const hotel = row.hotel;
                   const hotelName = hotel.name || hotel.hotel || "Hotel";
                   const bookingStatus = row.clientPayment.remaining > 0 ? (row.clientPayment.paid > 0 ? "Part Paid" : "Pending") : "Paid";
@@ -432,45 +424,42 @@ export default function HotelReservation() {
                   const busy = savingKey === `${row.booking.id}:${row.key}`;
                   const pax = Number(row.booking.adults || 0) + Number(row.booking.children || 0);
                   const nights = row.nights.length;
+                  const city = hotel.city || hotel.itineraryDestination || row.booking.destination || '—';
+                  const profit = Number(row.payment.grossProfit || 0);
                   return (
-                    <tr key={`${row.booking.id}-${row.key}`} className={`hv-row border-t border-slate-100 align-middle hover:bg-[#e9f6f5] ${ri % 2 ? 'bg-[#f9fbfd]' : 'bg-white'} ${busy ? 'opacity-60' : ''}`}>
-                      <td data-col="query" className="whitespace-nowrap px-3 py-1.5 font-mono text-[10.5px] font-bold text-[#0e8a85]">{row.booking.queryId || row.booking.id}</td>
-                      <td data-col="guest" className="whitespace-nowrap px-3 py-1.5 text-[12px] font-bold text-[#13234f]">{row.booking.guestName || "Guest"}</td>
-                      <td data-col="pax" className="px-2 py-1.5 text-center text-[11.5px] font-semibold text-slate-600">{pax}</td>
-                      <td data-col="hotel" className="max-w-[240px] px-3 py-1.5">
-                        <div className="flex items-center gap-2">
-                          <div className="h-8 w-11 shrink-0 overflow-hidden rounded bg-slate-100">
-                            {row.imageUrl ? <img src={row.imageUrl} className="h-full w-full object-cover" alt={hotelName} onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <Bed className="m-auto mt-2 h-4 w-4 text-slate-300" />}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="truncate text-[12px] font-extrabold text-[#13234f]" title={hotelName}>{hotelName}</div>
-                            <div className="flex items-center gap-1 truncate text-[10.5px] text-slate-500"><MapPin className="h-3 w-3 text-[#0e8a85]" />{hotel.city || hotel.itineraryDestination || row.booking.destination || '—'}</div>
-                          </div>
-                        </div>
+                    <tr key={`${row.booking.id}-${row.key}`} className={`hv-row bg-white ${busy ? 'opacity-60' : ''}`}>
+                      <td data-col="query" className="font-mono !text-[11px] font-bold text-[#0e8a85]">{row.booking.queryId || row.booking.id}</td>
+                      <td data-col="guest"><ExpandText text={row.booking.guestName || "Guest"} title="Guest" width={114} className="font-extrabold text-[#13234f]" /></td>
+                      <td data-col="pax"><span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-extrabold text-slate-600">{pax}</span></td>
+                      <td data-col="hotel" className="tn-flex">
+                        <span className="flex w-full min-w-0 items-center gap-1.5">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded bg-slate-100">
+                            {row.imageUrl ? <img src={row.imageUrl} className="h-full w-full object-cover" alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <Bed className="h-3.5 w-3.5 text-slate-300" />}
+                          </span>
+                          <ExpandText text={hotelName} title="Hotel" width="fill" className="font-bold text-[#13234f]" />
+                        </span>
                       </td>
-                      <td data-col="stay" className="whitespace-nowrap px-3 py-1.5 text-[11.5px] font-bold text-[#13234f]">{formatDate(row.nights[0] || hotel.checkIn)} <span className="text-slate-300">→</span> {formatDate(hotel.checkOut)} <span className="ml-1 rounded bg-[#0e8a85]/10 px-1.5 text-[10px] text-[#0e8a85]">{nights || '—'}N</span></td>
-                      <td data-col="room" className="px-3 py-1.5"><div className="max-w-[160px] truncate text-[11.5px] font-semibold text-slate-700">{hotel.roomType || "Room"}</div><div className="text-[10px] font-bold text-emerald-700">{hotel.mealPlan || hotel.boardBasis || "—"}</div></td>
-                      <td data-col="paxs" className="max-w-[180px] truncate px-3 py-1.5 text-[11px] text-slate-500" title={roomLines(hotel, row.booking).join(' · ')}>{roomLines(hotel, row.booking).join(' · ') || '—'}</td>
-                      <td data-col="supplier" className="max-w-[170px] truncate px-3 py-1.5 text-[11.5px] font-semibold text-slate-700">{hotel.supplier || hotel.supplierName || '—'}</td>
-                      <td data-col="confirm" className="whitespace-nowrap px-3 py-1.5 text-[11.5px] font-bold text-slate-700">{hotel.confirmationNo || hotel.confirmationNumber || '—'}</td>
-                      <td data-col="status" className="w-[120px] px-2 py-1.5">
-                        <select value={row.status} onChange={(event) => saveHotel(row, { reservationStatus: event.target.value, reservationStatusManuallySet: true, status: event.target.value })} className={`h-7 w-full cursor-pointer rounded-md border border-slate-200 px-1.5 text-[11px] font-bold outline-none ${statusStyle(row.status)}`}>
-                          {RESERVATION_STATUSES.map((status) => <option key={status}>{status}</option>)}
-                        </select>
+                      <td data-col="hotel"><ExpandText text={city} title="City" width={90} className="text-slate-600" /></td>
+                      <td data-col="stay" className="font-semibold text-slate-700">{shortDate(row.nights[0] || hotel.checkIn)}</td>
+                      <td data-col="stay" className="font-semibold text-slate-700">{shortDate(hotel.checkOut)}</td>
+                      <td data-col="stay"><span className="rounded-md bg-teal-50 px-1.5 py-0.5 text-[10.5px] font-extrabold text-[#0b6f6b]">{nights || '—'}N</span></td>
+                      <td data-col="room"><ExpandText text={hotel.roomType || "Room"} title="Room type" width={110} className="text-slate-700" /></td>
+                      <td data-col="room" className="font-extrabold text-emerald-700">{hotel.mealPlan || hotel.boardBasis || "—"}</td>
+                      <td data-col="paxs" className="tn-flex"><ExpandText items={roomLines(hotel, row.booking)} title="Room pax" width="fill" className="text-slate-500" /></td>
+                      <td data-col="supplier" className="tn-flex"><ExpandText text={hotel.supplier || hotel.supplierName} title="Supplier" width="fill" className="font-semibold text-slate-700" /></td>
+                      <td data-col="confirm" className="font-mono !text-[11px] font-semibold text-slate-600">{hotel.confirmationNo || hotel.confirmationNumber || '—'}</td>
+                      <td data-col="status">
+                        <StatusMenu label="Booking status" value={row.status} options={STATUS_OPTIONS} disabled={busy} onChange={(status) => saveHotel(row, { reservationStatus: status, reservationStatusManuallySet: true, status })} />
                       </td>
-                      <td data-col="payment" className="px-3 py-1.5">
-                        <div className="flex flex-col items-start gap-0.5">
-                          <span className={`whitespace-nowrap rounded-full px-2 py-px text-[10px] font-bold ${paymentStyle(bookingStatus)}`}>Client: {bookingStatus}</span>
-                          <span className={`whitespace-nowrap rounded-full px-2 py-px text-[10px] font-bold ${supplierDone ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>Supplier: {supplierDone ? 'Paid' : 'Due'}</span>
-                        </div>
-                      </td>
-                      <td data-col="profit" className={`whitespace-nowrap px-3 py-1.5 text-right text-[12px] font-extrabold ${Number(row.payment.grossProfit || 0) >= 0 ? "text-emerald-600" : "text-red-600"}`}>฿{Number(row.payment.grossProfit || 0).toLocaleString()}</td>
-                      <td data-col="action" className="px-2 py-1.5">
-                        <div className="flex justify-end gap-1">
-                          <button type="button" title="Voucher" onClick={() => navigate(`/app/bookings/${row.booking.id}/voucher`)} className="grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#0e8a85] hover:text-[#0e8a85]"><FileText className="h-3.5 w-3.5" /></button>
-                          <button type="button" title="Open booking" onClick={() => navigate(`/app/bookings/${row.booking.id}?tab=Hotels`)} className="grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#0e8a85] hover:text-[#0e8a85]"><Eye className="h-3.5 w-3.5" /></button>
-                          <button type="button" title="Payments" onClick={() => navigate(`/app/bookings/${row.booking.id}?tab=Payments`)} className="grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:border-[#0e8a85] hover:text-[#0e8a85]"><MoreVertical className="h-3.5 w-3.5" /></button>
-                        </div>
+                      <td data-col="payment"><span className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${paymentStyle(bookingStatus)}`}>{bookingStatus}</span></td>
+                      <td data-col="payment"><span className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${supplierDone ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{supplierDone ? 'Paid' : 'Due'}</span></td>
+                      <td data-col="profit" className={`!text-right font-extrabold tabular-nums ${profit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>฿{profit.toLocaleString()}</td>
+                      <td data-col="action" className="sticky right-0 bg-inherit shadow-[-8px_0_10px_-10px_rgba(19,35,79,.35)]">
+                        <span className="flex justify-end gap-0.5">
+                          <button data-col="voucher" type="button" title="Voucher" onClick={() => navigate(`/app/bookings/${row.booking.id}/voucher`)} className="grid h-6 w-6 place-items-center rounded-full bg-violet-50 text-violet-600 hover:bg-violet-600 hover:text-white"><FileText className="h-3.5 w-3.5" /></button>
+                          <button type="button" title="Open booking" onClick={() => navigate(`/app/bookings/${row.booking.id}?tab=Hotels`)} className="grid h-6 w-6 place-items-center rounded-full bg-teal-50 text-[#0e8a85] hover:bg-[#0e8a85] hover:text-white"><Eye className="h-3.5 w-3.5" /></button>
+                          <button type="button" title="Payments" onClick={() => navigate(`/app/bookings/${row.booking.id}?tab=Payments`)} className="grid h-6 w-6 place-items-center rounded-full bg-amber-50 text-amber-600 hover:bg-amber-500 hover:text-white"><Wallet className="h-3.5 w-3.5" /></button>
+                        </span>
                       </td>
                     </tr>
                   );
@@ -478,10 +467,11 @@ export default function HotelReservation() {
               </tbody>
             </table>
           </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm font-semibold text-slate-400">No live hotel stays match these filters.</div>
-        )}
-      </div>
+          <div className="border-t border-slate-100 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-500">Showing {rows.length} hotel booking{rows.length === 1 ? '' : 's'}</div>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm font-semibold text-slate-400">No live hotel stays match these filters.</div>
+      )}
     </div>
   );
 }

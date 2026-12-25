@@ -26,7 +26,7 @@ const richHtml = (value) => {
   return /<\/?[a-z][^>]*>/i.test(source) ? source : escapeHtml(source).replace(/\r?\n/g, '<br />');
 };
 const richTextStyle = `.pdf-rich-text p{margin:0 0 3px}.pdf-rich-text ul,.pdf-rich-text ol{display:block;margin:3px 0 3px 16px;padding:0}.pdf-rich-text ul{list-style:disc outside}.pdf-rich-text ol{list-style:decimal outside}.pdf-rich-text li{display:list-item;margin:1px 0}.pdf-rich-text strong,.pdf-rich-text b{font-weight:700}.pdf-rich-text h1,.pdf-rich-text h2,.pdf-rich-text h3{font-size:inherit;line-height:inherit;margin:4px 0 2px;font-weight:700}`;
-const RichText = ({ html, style }) => {
+export const RichText = ({ html, style }) => {
   const markup = richHtml(html);
   if (!markup) return null;
   return <><style>{richTextStyle}</style><div className="pdf-rich-text" style={style} dangerouslySetInnerHTML={{ __html: markup }} /></>;
@@ -143,6 +143,7 @@ export function ResponsiveCardRows({ items = [], maxColumns = 3, gap = 8, style,
       {rows.map((row, rowIndex) => (
         <div
           key={`card-row-${rowIndex}`}
+          data-pdf-atom
           style={{
             display: 'grid',
             gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))`,

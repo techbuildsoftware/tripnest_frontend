@@ -790,7 +790,7 @@ export default function QueryForm() {
               value={form.status}
               onChange={e => set('status', e.target.value)}
               aria-label="Query status"
-              className="form-select h-9 w-28 cursor-pointer rounded-xl border-slate-200 bg-white text-xs font-bold text-[#13234f] shadow-sm"
+              className="form-select h-9 w-24 min-w-0 shrink cursor-pointer sm:w-28 rounded-xl border-slate-200 bg-white text-xs font-bold text-[#13234f] shadow-sm"
             >
               {statuses.map(s => <option key={s}>{s}</option>)}
             </select>
@@ -800,7 +800,7 @@ export default function QueryForm() {
             <button onClick={handleSave} className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#bfe6e2] bg-[#e6f6f4] px-3.5 text-xs font-bold text-[#0b6f6b] transition hover:bg-[#d5f0ec]">
               <Save className="h-3.5 w-3.5" /> Save
             </button>
-            <button onClick={handleSaveAndQuote} className="flex h-9 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0e8a85] px-4 text-xs font-bold text-white transition hover:bg-[#0b7773] md:flex-none">
+            <button onClick={handleSaveAndQuote} className="flex h-9 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#0e8a85] px-2.5 sm:px-4 text-xs font-bold text-white transition hover:bg-[#0b7773] md:flex-none">
               <span className="sm:hidden">Save & Quote</span><span className="hidden sm:inline">Save & Create Quotation</span> <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -808,7 +808,7 @@ export default function QueryForm() {
       </div>
 
       {/* ── Main Grid ──────────────────────────────────────────── */}
-      <div className="flex-1 overflow-y-auto p-2 sm:p-3 [&_.form-input]:!h-8 [&_.form-select]:!h-8 [&_.form-input]:!py-0 [&_.form-select]:!py-0 [&_.form-input]:!text-xs [&_.form-select]:!text-xs [&_input:not([type=checkbox]):not([type=radio])]:!py-1.5 [&_select]:!py-1.5 [&_label]:!text-[10.5px]">
+      <div className="flex-1 overflow-y-auto p-2 sm:p-3 [&_label]:!mb-1 [&_label]:!text-[11px] [&_label]:!font-bold [&_label]:!normal-case [&_label]:!tracking-normal [&_label]:!text-slate-600">
         <div className="w-full grid grid-cols-1 xl:grid-cols-2 items-start gap-3">
           
           {/* LEFT COLUMN */}
@@ -824,14 +824,14 @@ export default function QueryForm() {
                 <div className="grid grid-cols-1 md:grid-cols-[250px_1fr] gap-2.5 sm:gap-3 items-end">
                   <div className="w-full">
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">Type <span className="text-red-500">*</span></label>
-                    <div className="flex gap-2 p-1 bg-slate-50 border border-slate-200 rounded-lg w-full">
+                    <div className="flex h-9 gap-1 p-[3px] bg-slate-50 border border-[#d5deea] rounded-[9px] w-full">
                       <button
                         type="button"
                         onClick={() => {
                           setForm(current => ({ ...current, clientType: 'Agent', agentId: '', agentName: '', leadSource: 'Agent' }));
                           setErrors(current => { const { agentName, ...remaining } = current; return remaining; });
                         }}
-                        className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-colors ${form.clientType === 'Agent' ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-200'}`}
+                        className={`flex-1 text-xs font-bold rounded-md transition-colors ${form.clientType === 'Agent' ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-200'}`}
                       >
                         Agent
                       </button>
@@ -841,7 +841,7 @@ export default function QueryForm() {
                           setForm(current => ({ ...current, clientType: 'B2C', agentId: '', agentName: '', leadSource: 'B2C' }));
                           setErrors(current => { const { agentName, ...remaining } = current; return remaining; });
                         }}
-                        className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-colors ${form.clientType === 'B2C' ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-200'}`}
+                        className={`flex-1 text-xs font-bold rounded-md transition-colors ${form.clientType === 'B2C' ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-200'}`}
                       >
                         Direct Client
                       </button>}
@@ -863,7 +863,7 @@ export default function QueryForm() {
                         />
                         {errors.agentName && <p className="text-[10px] text-red-500 mt-1">{errors.agentName}</p>}
                       </div>
-                      {!agentPortal && <button type="button" onClick={openQuickCreate} className="px-6 py-2 border border-primary-600 text-primary-700 rounded-lg text-[13px] font-bold hover:bg-primary-50 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap">
+                      {!agentPortal && <button type="button" onClick={openQuickCreate} className="h-9 px-4 border border-primary-600 text-primary-700 rounded-[9px] text-[13px] font-bold hover:bg-primary-50 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap">
                         <Plus className="w-4 h-4" /> New
                       </button>}
                     </div>
@@ -887,7 +887,7 @@ export default function QueryForm() {
                         value={COUNTRY_DIAL_CODES.some((item) => item.code === (form.mobileCountryCode || '+66')) ? (form.mobileCountryCode || '+66') : '+66'}
                         onChange={(event) => set('mobileCountryCode', event.target.value)}
                         aria-label="Mobile country calling code"
-                        className="h-8 max-w-[154px] border border-r-0 border-slate-200 rounded-l-lg bg-slate-50 px-2 text-[11px] font-semibold text-slate-700 outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+                        className="mr-2 w-[172px] shrink-0 border border-[#d5deea] bg-white px-2.5 text-slate-700 outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
                       >
                         {COUNTRY_DIAL_CODES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
                       </select>
@@ -918,7 +918,7 @@ export default function QueryForm() {
               </SectionHeader>
               
               <div className="border border-slate-200 rounded-lg overflow-hidden">
-                <table className="w-full text-left">
+                <table data-sortable="false" className="w-full text-left">
                   <thead className="bg-slate-50 text-[10px] font-bold text-slate-700 border-b border-slate-200">
                     <tr>
                       <th className="px-3 py-2.5 w-10 text-center">#</th>
@@ -1131,19 +1131,19 @@ export default function QueryForm() {
                     </div>
                   </div>
                 </div>
-                <table className="hidden sm:table w-full table-fixed text-left [&_td_.form-input]:!text-[11px] [&_td_.form-select]:!text-[11px] [&_td_.form-select]:!pr-6">
+                <table data-sortable="false" className="qf-legs hidden sm:table w-full table-fixed text-left [&_th]:!px-2 [&_td]:!px-2 [&_td_select]:!min-w-0 [&_td]:!min-w-0">
                   <colgroup>
-                    <col className="w-[16%]" />
-                    <col className="w-[19%]" />
+                    <col className="w-[20%]" />
+                    <col className="w-[20%]" />
                     <col className="w-[21%]" />
                     <col className="w-[21%]" />
-                    <col className="w-[13%]" />
+                    <col className="w-[8%]" />
                     <col className="w-[10%]" />
                   </colgroup>
                   <thead className="bg-slate-50 text-[10px] font-bold text-slate-700 border-b border-slate-200">
                     <tr>
-                      <th className="px-2 py-2 whitespace-nowrap">Departure From</th>
-                      <th className="px-2 py-2 whitespace-nowrap">Arrival Destination <span className="text-red-500">*</span></th>
+                      <th className="px-2 py-2 whitespace-nowrap">From City</th>
+                      <th className="px-2 py-2 whitespace-nowrap">Destination <span className="text-red-500">*</span></th>
                       <th className="px-2 py-2 whitespace-nowrap">From Date <span className="text-red-500">*</span></th>
                       <th className="px-2 py-2 whitespace-nowrap">To Date <span className="text-red-500">*</span></th>
                       <th className="px-2 py-2 text-center whitespace-nowrap">Nights</th>
@@ -1184,7 +1184,7 @@ export default function QueryForm() {
                     <tr className="bg-slate-50 border-t border-slate-200">
                       <td className="px-2 py-2">
                         <select className="form-select w-full text-[11px] py-1.5 px-2 rounded-md" value={newSeg.departureDestination} onChange={e => setNS('departureDestination', e.target.value)}>
-                          <option value="">Departure city</option>
+                          <option value="">City</option>
                           {destinationMasters.map(d => (
                             <option key={d.id} value={d.name}>{d.name}</option>
                           ))}
@@ -1192,7 +1192,7 @@ export default function QueryForm() {
                       </td>
                       <td className="px-2 py-2">
                         <select className="form-select w-full text-[11px] py-1.5 px-2 rounded-md" value={newSeg.arrivalDestination} onChange={e => setNS('arrivalDestination', e.target.value)}>
-                          <option value="">Select destination</option>
+                          <option value="">Select</option>
                           {destinationMasters.map(d => (
                             <option key={d.id} value={d.name}>{d.name}</option>
                           ))}
@@ -1210,7 +1210,7 @@ export default function QueryForm() {
                       <td className="px-2 py-2 text-center">
                         <button
                           onClick={handleAddSegment}
-                          className="w-full bg-primary-600 text-white rounded px-2 py-1.5 text-[11px] font-bold hover:bg-primary-700"
+                          className="h-9 w-full rounded-[9px] bg-primary-600 px-2 text-xs font-bold text-white hover:bg-primary-700"
                         >
                           Add
                         </button>

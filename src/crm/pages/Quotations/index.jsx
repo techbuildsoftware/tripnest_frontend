@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import PageHeader from '../../components/ui/PageHeader';
+import PageHero, { StatCard, heroButton, heroPrimary } from '../../components/ui/PageHero';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -12,6 +12,8 @@ import MiniBars from '../../components/ui/MiniBars';
 import StatusBadge from '../../components/ui/StatusBadge';
 import TablePagination from '../../components/ui/TablePagination';
 import RemoteSortHeader from '../../components/ui/RemoteSortHeader';
+import useRowSelection from '../../hooks/useRowSelection';
+import { BulkDeleteBar, SelectAllCell, SelectCell } from '../../components/ui/BulkSelect';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { formatDate, isTodayDate } from '../../lib/date';
 import { apiClient } from '../../lib/api';
@@ -37,6 +39,7 @@ export default function Quotations() {
   const { records: quotations, pagination, summary, loading, setPage, reload } = usePaginatedRecords('/quotations', {
     search, filters: { status: statusFilter }, sortBy, sortDir,
   });
+  const selection = useRowSelection(quotations);
   const statusCount = (status) => status === 'All' ? summary.total : (summary.statusCounts?.[status] || 0);
   const [exporting, setExporting] = useState(false);
   const exportQuotations = async () => {
@@ -108,71 +111,68 @@ export default function Quotations() {
   const SortTh = ({ column, children, className = '' }) => (
     <RemoteSortHeader column={column} sortBy={sortBy} sortDir={sortDir} onSort={handleSort} className={className}>{children}</RemoteSortHeader>
   );
+  const CARD_TONE = { All: 'navy', Draft: 'slate', Sent: 'sky', 'Follow-up': 'violet', Revised: 'amber', Accepted: 'teal', Confirmed: 'green', Rejected: 'rose', Expired: 'slate', Cancelled: 'rose' };
+  const initialsOf = (name = '') => String(name).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
   const TONE = { Draft: '#94a3b8', Sent: '#0ea5e9', 'Follow-up': '#8b5cf6', Revised: '#f59e0b', Accepted: '#14b8a6', Confirmed: '#10b981', Rejected: '#e11d48', Expired: '#64748b', Cancelled: '#f43f5e' };
 
   return (
-    <div className="space-y-3 p-3 sm:p-5">
-      <PageHeader icon={FileText} title="Quotations" sub={<><b className="text-[#0e8a85]">{statusCount('All')}</b> quotations · build, send and convert</>}>
+    <div className="min-h-full space-y-2.5 bg-gradient-to-b from-[#eaf3f8] to-[#f6f8fc] p-3 sm:px-4">
+      <PageHero icon={FileText} title="Quotations" subtitle={<><b>{statusCount('All')}</b> quotations · <b>{statusCount('Sent') + statusCount('Follow-up')}</b> awaiting reply · <b>{statusCount('Accepted') + statusCount('Confirmed')}</b> won</>}>
         <div className="relative min-w-[190px] flex-1 sm:w-72 sm:flex-none">
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search ID, agent, guest…" className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#0e8a85] focus:ring-2 focus:ring-[#0e8a85]/20" />
-          {search && <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search ID, agent, guest…" className="h-9 w-full rounded-xl border-0 bg-white pl-9 pr-8 text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-teal-300" />
+          {search && <button aria-label="Clear search" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" /></button>}
         </div>
-        <button type="button" onClick={exportQuotations} disabled={exporting} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-[#0e8a85] hover:text-[#0e8a85] disabled:opacity-60"><Download className="h-3.5 w-3.5" />{exporting ? 'Exporting…' : 'Export'}</button>
-        <button onClick={() => navigate('/app/quotations/new')} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0e8a85] hover:bg-[#0b7773] px-4 text-xs font-extrabold text-white shadow-sm "><Plus className="h-4 w-4" /> New quotation</button>
-      </PageHeader>
+        <button type="button" onClick={exportQuotations} disabled={exporting} className={heroButton}><Download className="h-3.5 w-3.5" />{exporting ? 'Exporting…' : 'Export'}</button>
+        <button onClick={() => navigate('/app/quotations/new')} className={heroPrimary}><Plus className="h-4 w-4" /> New quotation</button>
+      </PageHero>
 
-      <div className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 [scrollbar-width:none]">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 xl:grid-cols-10">
         {statCards.map((c) => {
           const key = c.label === 'Total' ? 'All' : c.label;
-          const on = statusFilter === key;
-          return (
-            <button key={c.label} type="button" onClick={() => setStatusFilter(key)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${on ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-500 hover:bg-slate-100'}`}>
-              {key !== 'All' && <i className="h-2 w-2 rounded-full" style={{ background: TONE[key] }} />}
-              {key}
-              <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${on ? 'bg-white text-[#0b6f6b]' : 'bg-slate-100 text-slate-500'}`}>{c.count}</span>
-            </button>
-          );
+          const total = statusCount('All');
+          return <StatCard key={key} label={key} value={c.count} icon={c.icon} tone={CARD_TONE[key]} share={total ? Math.round((c.count / total) * 100) : 0} active={statusFilter === key} onClick={() => setStatusFilter(key)} />;
         })}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_10px_28px_-20px_rgba(19,35,79,.4)]">
         <div className="overflow-x-auto">
-          <table data-sortable="false" className="w-full min-w-[960px]">
-            <thead className="border-b border-slate-200 bg-[#eef3f9] [&_th]:!bg-transparent [&_th]:!px-2 [&_th]:!py-2.5 [&_th]:!text-[10px] [&_th]:!font-extrabold [&_th]:!uppercase [&_th]:!tracking-wider [&_th]:!text-[#475b7a]">
+          <table data-sortable="false" className="tn-grid w-full min-w-[1180px]">
+            <thead>
               <tr>
-                <SortTh column="id" className="pl-4">Quotation</SortTh>
-                <SortTh column="guestName">Guest · Agent</SortTh>
-                <SortTh column="travelDate">Travel</SortTh>
+                <SelectAllCell selection={selection} disabled={!quotations.length} label="quotations" />
+                <SortTh column="id">Quotation</SortTh>
+                <th>Ver</th>
+                <th>Booking</th>
+                <SortTh column="guestName">Guest</SortTh>
+                <SortTh column="agentName">Agent</SortTh>
+                <SortTh column="travelDate">Travel date</SortTh>
                 <SortTh column="adults">Pax</SortTh>
                 <SortTh column="pricing.totalSelling">Selling</SortTh>
                 <SortTh column="pricing.margin">Margin</SortTh>
                 <SortTh column="status">Status</SortTh>
                 <SortTh column="validUntil">Valid until</SortTh>
-                <th> </th>
+                <th className="!text-right !pr-4">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {quotations.map(q => (
-                <tr key={q.id} className="hv-row cursor-pointer bg-white hover:bg-slate-50" onClick={() => navigate(`/app/quotations/${q.id}`)}>
-                  <td className="whitespace-nowrap py-1.5 pl-4 pr-2">
-                    <div className="flex items-center gap-1.5">
-                      <div>
-                        <div className="flex items-center gap-1.5"><span className="font-mono text-[11.5px] font-bold text-[#0e8a85]">{q.id}</span><span className="rounded bg-slate-100 px-1 text-[9px] font-extrabold text-slate-500">V{q.version}</span>{isRecordNew(q.quotationDate || q.createdAt || q.date) && <span className="rounded bg-emerald-100 px-1 text-[8.5px] font-extrabold uppercase text-emerald-700">New</span>}</div>
-                        {q.bookingId && <div className="text-[10px] font-semibold text-slate-400">→ {q.bookingId}</div>}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-2 py-1.5"><div className="max-w-[220px] truncate text-[12.5px] font-extrabold text-[#13234f]">{q.guestName || '—'}</div><div className="max-w-[220px] truncate text-[10.5px] text-slate-500">{q.agentName || '—'}</div></td>
-                  <td className="whitespace-nowrap px-2 py-1.5 text-xs font-semibold text-[#13234f]">{formatDate(q.travelDate)}</td>
-                  <td className="whitespace-nowrap px-2 py-1.5 text-xs font-semibold text-slate-600">{q.adults}A {q.children}C</td>
-                  <td className="whitespace-nowrap px-2 py-1.5 text-[12.5px] font-extrabold tabular-nums text-[#13234f]">{fmt(q.pricing?.totalSelling)}</td>
-                  <td className="whitespace-nowrap px-2 py-1.5"><span className={`rounded-md px-1.5 py-0.5 text-[11px] font-extrabold ${q.pricing?.margin >= 15 ? 'bg-emerald-50 text-emerald-700' : q.pricing?.margin >= 10 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>{q.pricing?.margin?.toFixed(1) ?? '0.0'}%</span></td>
-                  <td className="px-2 py-1.5"><StatusBadge status={q.status} /></td>
-                  <td className="whitespace-nowrap px-2 py-1.5 text-xs text-slate-500">{formatDate(q.validUntil)}</td>
-                  <td className="px-2 py-1.5">
-                    <div className="flex items-center gap-1">
-                      <button onClick={(e) => { e.stopPropagation(); navigate(`/app/quotations/${q.id}`); }} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded" title="Open">
+                <tr key={q.id} aria-selected={selection.isSelected(q.id)} className={`hv-row cursor-pointer ${selection.isSelected(q.id) ? 'bg-teal-50' : 'bg-white hover:bg-slate-50'}`} onClick={() => navigate(`/app/quotations/${q.id}`)}>
+                  <SelectCell selection={selection} id={q.id} />
+                  <td><span className="font-mono text-[11.5px] font-bold text-[#0e8a85]">{q.id}</span>{isRecordNew(q.quotationDate || q.createdAt || q.date) && <span className="ml-1.5 rounded bg-emerald-100 px-1 text-[8.5px] font-extrabold uppercase text-emerald-700">New</span>}</td>
+                  <td><span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-500">V{q.version}</span></td>
+                  <td className="font-mono !text-[11px] font-semibold text-slate-500">{q.bookingId || <span className="text-slate-300">—</span>}</td>
+                  <td><div className="flex items-center gap-2"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[9px] font-extrabold text-white" style={{ background: TONE[q.status] || '#13234f' }}>{initialsOf(q.guestName)}</span><span className="inline-block max-w-[220px] overflow-hidden text-ellipsis !whitespace-nowrap font-extrabold text-[#13234f]" title={q.guestName}>{q.guestName || '—'}</span></div></td>
+                  <td className="max-w-[190px] truncate text-slate-600" title={q.agentName}>{q.agentName || '—'}</td>
+                  <td className="font-semibold text-[#13234f]">{formatDate(q.travelDate)}</td>
+                  <td className="font-semibold text-slate-600"><b className="text-[#13234f]">{q.adults || 0}</b>A <b className="text-[#13234f]">{q.children || 0}</b>C</td>
+                  <td className="!text-right font-extrabold tabular-nums text-[#13234f]">{fmt(q.pricing?.totalSelling)}</td>
+                  <td><span className={`rounded-md px-1.5 py-0.5 text-[11px] font-extrabold ${q.pricing?.margin >= 15 ? 'bg-emerald-50 text-emerald-700' : q.pricing?.margin >= 10 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>{q.pricing?.margin?.toFixed(1) ?? '0.0'}%</span></td>
+                  <td><StatusBadge status={q.status} /></td>
+                  <td className="text-slate-500">{formatDate(q.validUntil)}</td>
+                  <td>
+                    <div className="flex items-center justify-end gap-1">
+                      <button onClick={(e) => { e.stopPropagation(); navigate(`/app/quotations/${q.id}`); }} className="grid h-7 w-7 place-items-center rounded-full bg-violet-50 text-violet-600 transition hover:bg-violet-600 hover:text-white" title="Open">
                         <Eye className="w-3.5 h-3.5" />
                       </button>
                       <div className="relative">
@@ -193,7 +193,8 @@ export default function Quotations() {
                               setOpenMenuId(q.id);
                             }
                           }}
-                          className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded"
+                          aria-label="More actions"
+                          className="grid h-7 w-7 place-items-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-[#13234f] hover:text-white"
                         >
                           <MoreVertical className="w-3.5 h-3.5" />
                         </button>
@@ -227,13 +228,17 @@ export default function Quotations() {
                 </tr>
               ))}
               {!loading && quotations.length === 0 && (
-                <tr><td colSpan="9" className="py-12 text-center"><div className="text-sm font-extrabold text-[#13234f]">No quotations found</div><p className="mt-0.5 text-xs text-slate-400">Try another status or start a new quotation.</p></td></tr>
+                <tr><td colSpan="13" className="py-12 text-center"><div className="text-sm font-extrabold text-[#13234f]">No quotations found</div><p className="mt-0.5 text-xs text-slate-400">Try another status or start a new quotation.</p></td></tr>
               )}
             </tbody>
           </table>
         </div>
         <TablePagination pagination={pagination} loading={loading} onPageChange={setPage} label="quotations" />
       </div>
+
+      <BulkDeleteBar selection={selection} one="quotation" many="quotations" deleteOne={deleteQuotation}
+        note={(rows) => { const booked = rows.filter((row) => row.bookingId).map((row) => row.bookingId); return booked.length ? `Already booked: ${booked.slice(0, 4).join(', ')}${booked.length > 4 ? ` and ${booked.length - 4} more` : ''}. The booking stays, but its quotation will be gone.` : 'The selected quotations and their versions will be permanently deleted.'; }}
+        onDone={({ failed }) => { if (!failed && selection.allSelected && pagination.page > 1 && pagination.page >= pagination.totalPages) setPage(pagination.page - 1); reload(); }} />
 
       <ConfirmDialog isOpen={!!deleteId} onClose={() => setDeleteId(null)}
         onConfirm={async () => { try { await deleteQuotation(deleteId); reload(); toast.success('Quotation deleted'); } catch (error) { toast.error(error.message); } }}

@@ -464,8 +464,8 @@ function DayCard({
     <>
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         {/* header bar */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-slate-200 bg-[#f8fafc] px-4 py-2.5">
-          <span className="rounded-lg bg-[#13234f] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">Day {day.day}</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-slate-200 bg-gradient-to-r from-[#e6f6f4] to-white px-4 py-2.5">
+          <span className="rounded-lg bg-gradient-to-r from-[#13234f] to-[#0e8a85] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">Day {day.day}</span>
           <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-slate-600"><Calendar className="h-3.5 w-3.5 text-slate-400" />{formatDayDate(day.date)}</span>
           {day.destination && <span className="inline-flex items-center gap-1 rounded-full bg-[#0e8a85]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0e8a85]"><MapPin className="h-3 w-3" />{day.destination}</span>}
           <span className="ml-auto text-[11.5px] font-semibold text-slate-500">
@@ -1226,10 +1226,10 @@ export default function ItineraryBuilder({
           </button>
         </div>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[250px_minmax(0,1fr)]">
+        <div className="grid items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)]">
           {/* ── Outline: legs and days ── */}
           <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-0">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-[#f8fafc] px-3 py-2.5">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-[#e6f6f4] to-white px-3 py-2.5">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#13234f]">Trip outline</span>
               <span className="text-[11px] font-semibold text-slate-500">{days.length} days</span>
             </div>
@@ -1266,7 +1266,7 @@ export default function ItineraryBuilder({
                             key={d.day}
                             type="button"
                             onClick={() => selectExpandedDay(d.day)}
-                            className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition ${on ? 'bg-[#13234f] text-white shadow' : 'hover:bg-slate-100'}`}
+                            className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition ${on ? 'bg-gradient-to-r from-[#13234f] to-[#0e8a85] text-white shadow' : 'hover:bg-slate-100'}`}
                           >
                             <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md text-[12px] font-extrabold ${on ? 'bg-white/15 text-white' : 'bg-slate-100 text-[#13234f]'}`}>{d.day}</span>
                             <span className="min-w-0 flex-1">

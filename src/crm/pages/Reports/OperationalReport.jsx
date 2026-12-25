@@ -1,4 +1,5 @@
 import StatTile from '../../components/ui/StatTile';
+import PageHero, { heroButton } from '../../components/ui/PageHero';
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -406,36 +407,25 @@ export default function OperationalReport({ type }) {
   }, [type, model?.rows, summary?.destinations]);
 
   return (
-    <div className="report-page min-h-screen space-y-3 sm:space-y-4 p-3 sm:p-5">
-      {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/app/reports')} className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 shadow-sm transition-colors">
-            <ArrowLeft size={15} />
-          </button>
-          <div>
-            <h1 className="page-title leading-tight">{config.title}</h1>
-            <p className="text-[11px] text-slate-500 leading-tight">{config.description}</p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <button onClick={() => window.print()} className="btn-secondary inline-flex h-8 items-center gap-1.5 px-3 text-xs shadow-sm">
+    <div className="report-page min-h-screen space-y-2.5 bg-gradient-to-b from-[#eaf3f8] to-[#f6f8fc] p-3 sm:px-4">
+      <PageHero icon={BarChart3} title={config.title} subtitle={config.description}>
+        <button type="button" onClick={() => navigate('/app/reports')} className={heroButton}><ArrowLeft className="h-3.5 w-3.5" /> All reports</button>
+<button onClick={() => window.print()} className={heroButton}>
             <Printer size={13} /> Print
           </button>
-          <button onClick={exportRows} disabled={!visibleRows.length} className="btn-secondary inline-flex h-8 items-center gap-1.5 px-3 text-xs disabled:opacity-50 shadow-sm">
+          <button onClick={exportRows} disabled={!visibleRows.length} className={heroButton}>
             <Download size={13} /> Export Excel
           </button>
-          <button onClick={() => downloadPdfTables({ filename: config.title.toLowerCase().replaceAll(' ', '-'), title: config.title, sections: [{ head: model.columns.map(([label]) => label), rows: visibleRows.map((row) => model.columns.map(([, key]) => row[key] ?? '')) }] })} disabled={!visibleRows.length} className="btn-secondary inline-flex h-8 items-center gap-1.5 px-3 text-xs disabled:opacity-50 shadow-sm">
+          <button onClick={() => downloadPdfTables({ filename: config.title.toLowerCase().replaceAll(' ', '-'), title: config.title, sections: [{ head: model.columns.map(([label]) => label), rows: visibleRows.map((row) => model.columns.map(([, key]) => row[key] ?? '')) }] })} disabled={!visibleRows.length} className={heroButton}>
             <Download size={13} /> Export PDF
           </button>
-        </div>
-      </header>
+      </PageHero>
 
       <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} className={`lg:hidden flex w-full items-center justify-center gap-1.5 h-9 rounded-xl border text-xs font-bold shadow-sm ${filtersOpen ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-700'}`}><SlidersHorizontal size={14} /> {filtersOpen ? 'Hide filters' : 'Filters'}</button>
-      {/* Filter panel in Single Row */}
+      {/* Filters: wrap onto a second row instead of hiding buttons */}
       <section className={`card p-2.5 bg-white border border-slate-200/90 shadow-sm rounded-xl overflow-hidden ${filtersOpen ? 'block' : 'hidden'} lg:block`}>
-        <div className="grid grid-cols-2 gap-2 lg:flex lg:items-end lg:overflow-x-auto lg:flex-nowrap pb-1 pt-0.5 hide-scrollbar w-full">
-          <div className="flex flex-col gap-0.5 flex-[1.4] lg:min-w-[215px] col-span-2 lg:col-span-1">
+        <div className="grid grid-cols-2 gap-2 lg:flex lg:items-end lg:flex-wrap pb-1 pt-0.5 hide-scrollbar w-full">
+          <div className="flex flex-col gap-0.5 flex-[1.4] lg:min-w-[270px] col-span-2 lg:col-span-1">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">Travel Date Range</span>
             <TravelDateRange from={filters.from} to={filters.to} onChange={updateFilter} />
           </div>

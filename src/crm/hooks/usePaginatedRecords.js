@@ -20,6 +20,7 @@ export default function usePaginatedRecords(path, { search = '', filters = {}, s
   const requestId = useRef(0);
   const loadingKey = useRef(`paginated-records-${Math.random().toString(36).slice(2)}`);
   const previousCriteria = useRef(null);
+  const hasLoaded = useRef(false); // after the first response, searches and filters keep the list on screen
   const filterKey = JSON.stringify(filters);
   const criteriaKey = `${path}|${debouncedSearch}|${filterKey}|${sortBy || ''}|${sortDir || ''}|${limit}|${timeZone}`;
 
@@ -32,7 +33,7 @@ export default function usePaginatedRecords(path, { search = '', filters = {}, s
   // a flash of an empty table while its initial server request begins.
   useLayoutEffect(() => {
     if (!pageLoading || !enabled) return undefined;
-    setPageLoading(loadingKey.current, true);
+    setPageLoading(loadingKey.current, true, hasLoaded.current);
     return () => setPageLoading(loadingKey.current, false);
   }, [enabled, pageLoading, setPageLoading]);
 
@@ -42,7 +43,7 @@ export default function usePaginatedRecords(path, { search = '', filters = {}, s
     // fetch of an old page whenever a search or filter changes.
     if (previousCriteria.current !== criteriaKey && page !== 1) {
       previousCriteria.current = criteriaKey;
-      if (pageLoading) setPageLoading(loadingKey.current, true);
+      if (pageLoading) setPageLoading(loadingKey.current, true, hasLoaded.current);
       setPage(1);
       return undefined;
     }
@@ -57,7 +58,7 @@ export default function usePaginatedRecords(path, { search = '', filters = {}, s
       if (value !== undefined && value !== null && value !== '' && value !== 'All') params.set(key, String(value));
     });
     setLoading(true);
-    if (pageLoading) setPageLoading(loadingKey.current, true);
+    if (pageLoading) setPageLoading(loadingKey.current, true, hasLoaded.current);
     apiClient.get(`${path}?${params.toString()}`)
       .then((response) => {
         if (currentRequest !== requestId.current) return;
@@ -73,6 +74,7 @@ export default function usePaginatedRecords(path, { search = '', filters = {}, s
       })
       .finally(() => {
         if (currentRequest !== requestId.current) return;
+        hasLoaded.current = true;
         setLoading(false);
         if (pageLoading) setPageLoading(loadingKey.current, false);
       });

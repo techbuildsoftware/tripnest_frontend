@@ -1,4 +1,5 @@
 import StatTile from '../../components/ui/StatTile';
+import PageHero, { heroButton } from '../../components/ui/PageHero';
 import React, { useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -268,41 +269,17 @@ export default function AgentPerformanceReport() {
   };
 
   return (
-    <div className="report-page p-3 sm:p-5 space-y-3 sm:space-y-4 min-h-screen">
+    <div className="report-page min-h-screen space-y-2.5 bg-gradient-to-b from-[#eaf3f8] to-[#f6f8fc] p-3 sm:px-4">
 
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate('/app/reports')}
-            className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors shadow-sm"
-            title="Back to Reports"
-          >
-            <ArrowLeft size={15} className="text-slate-600" />
-          </button>
-          <div className="flex items-center gap-2.5">
-            <div className="h-10 w-10 rounded-2xl bg-[#0e8a85]/10 border border-[#0e8a85]/25 flex items-center justify-center text-[#0e8a85]">
-              <Users size={17} />
-            </div>
-            <div>
-              <h1 className="page-title leading-tight">{audienceLabel} Performance Report</h1>
-              <p className="text-[11px] text-slate-500 leading-tight">Agent-wise revenue, conversion volume and profitability performance</p>
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            {summary.agents.length} Active {clientType === 'B2C' ? 'Customers' : 'Partners'}
-          </span>
-        </div>
-      </div>
+      <PageHero icon={Users} title={`${audienceLabel} performance analysis`} subtitle={<><b>{summary.agents.length}</b> active {clientType === 'B2C' ? 'customers' : 'partners'}</>}>
+        <button type="button" onClick={() => navigate('/app/reports')} className={heroButton}><ArrowLeft className="h-3.5 w-3.5" /> All reports</button>
+      </PageHero>
 
       <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} className={`lg:hidden flex w-full items-center justify-center gap-1.5 h-9 rounded-xl border text-xs font-bold shadow-sm ${filtersOpen ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-700'}`}><SlidersHorizontal size={14} /> {filtersOpen ? 'Hide filters' : 'Filters'}</button>
-      {/* Filter panel in Single Row */}
+      {/* Filters: wrap onto a second row instead of hiding buttons */}
       <div className={`card p-2.5 bg-white border border-slate-200/90 shadow-sm rounded-xl overflow-hidden ${filtersOpen ? 'block' : 'hidden'} lg:block`}>
-        <div className="grid grid-cols-2 gap-2 lg:flex lg:items-end lg:overflow-x-auto lg:flex-nowrap pb-1 pt-0.5 hide-scrollbar w-full">
-          <div className="flex flex-col gap-0.5 flex-[1.4] lg:min-w-[215px] col-span-2 lg:col-span-1">
+        <div className="grid grid-cols-2 gap-2 lg:flex lg:items-end lg:flex-wrap pb-1 pt-0.5 hide-scrollbar w-full">
+          <div className="flex flex-col gap-0.5 flex-[1.4] lg:min-w-[270px] col-span-2 lg:col-span-1">
             <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">Travel Date Range</span>
             <TravelDateRange from={filters.from} to={filters.to} onChange={updateFilter} />
           </div>

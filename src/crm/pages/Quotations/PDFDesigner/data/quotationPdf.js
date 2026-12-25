@@ -447,6 +447,7 @@ export function quotationForPdf(quotation, masters = {}) {
     return {
       day: entry.day || index + 1,
       date: entry.date || '',
+      destination: entry.destination || '',
       title: entry.title || entry.destination || `Day ${index + 1}`,
       description: entry.description || entry.notes || dayServices.map((service) => service.label).join(' • '),
       hotel: dayServices.find((service) => service.type === 'Hotel')?.label || null,
@@ -471,6 +472,7 @@ export function quotationForPdf(quotation, masters = {}) {
     }));
   return {
     quotationNo: quotation?.quotationNo || quotation?.quotationNumber || quotation?.id || '', quotationDate: quotation?.quotationDate || quotation?.createdAt || '', status: quotation?.status || 'Draft',
+    validUntil: quotation?.validUntil || '',
     agent: { name: quotation?.agentName || 'Direct', email: quotation?.agentEmail || '', phone: quotation?.agentPhone || '' },
     guest: { name: quotation?.guestName || quotation?.guests?.[0]?.name || '', email: quotation?.guests?.[0]?.email || '', phone: quotation?.guests?.[0]?.phone || '' },
     travelStartDate: quotation?.travelDate || '', travelEndDate: quotation?.endDate || '', duration: quotation?.duration || durationFromDates(quotation?.travelDate, quotation?.endDate), adults: quotation?.adults || 0, children: quotation?.children || 0, rooms: quotation?.rooms || 0,

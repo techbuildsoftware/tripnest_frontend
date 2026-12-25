@@ -1,5 +1,6 @@
 import html2canvas from 'html2canvas-pro';
 import { jsPDF } from 'jspdf';
+import fallbackPhoto from '../assets/thailand_phuket.jpg';
 
 const clamp = (value, min, max, fallback) => {
   const numeric = Number(value);
@@ -207,6 +208,189 @@ const keepTogetherRanges = (source, canvas, pageHeightPx) => {
     .sort((left, right) => left.start - right.start || left.priority - right.priority);
 };
 
+// html2canvas paints a copy of the page in an iframe. In a production build that
+// copy can be painted before its linked stylesheet has loaded, giving a PDF with
+// no styling. Copy the rules that are already loaded so it is always styled, and
+// stop transitions so borders are not captured halfway through an animation.
+const inlineLoadedStyles = (clonedDocument) => {
+  const rules = [...document.styleSheets].map((sheet) => {
+    try { return [...sheet.cssRules].map((rule) => rule.cssText).join('\n'); } catch { return ''; }
+  }).join('\n');
+  const style = clonedDocument.createElement('style');
+  style.textContent = `${rules}\n@layer theme { *, *::before, *::after { transition: none !important; animation: none !important; } }`;
+  clonedDocument.head.appendChild(style);
+};
+
+// ─── Flowing quotation designs ──────────────────────────────────────────────
+// Page breaks are planned on the live layout before it is captured:
+//   1. a break only falls where no text line, row or card is crossed;
+//   2. spare space at the foot of a page is shared between its blocks;
+//   3. the closing panel grows to finish the last page.
+// Pages are never stretched, so text keeps its proportions.
+const FLOW_TOP_MM = 9;
+const FLOW_BOTTOM_MM = 11;
+const FLOW_ATOMS = '[data-pdf-atom], [data-pdf-keep-together="true"], [data-pdf-itinerary-service], tr, li, p, img, h1, h2, h3, h4';
+
+const planFlowPages = (source, width, pageHeight, insets, coverGrowth = 0) => {
+  source.style.width = `${width}px`;
+  const cover = source.querySelector('[data-pdf-cover]');
+  if (cover) {
+    if (cover.dataset.flowCover === undefined) cover.dataset.flowCover = cover.style.minHeight;
+    cover.style.minHeight = cover.dataset.flowCover;
+    if (coverGrowth) cover.style.minHeight = `${cover.getBoundingClientRect().height + coverGrowth}px`;
+  }
+  source.querySelectorAll('[data-flow-margin], [data-flow-height]').forEach((node) => {
+    if (node.dataset.flowMargin !== undefined) { node.style.marginTop = node.dataset.flowMargin; node.style.paddingBottom = node.dataset.flowPadding; }
+    if (node.dataset.flowHeight !== undefined) node.style.minHeight = node.dataset.flowHeight;
+  });
+  const top = () => source.getBoundingClientRect().top;
+  const box = (node) => { const rect = node.getBoundingClientRect(); const offset = top(); return { top: rect.top - offset, bottom: rect.bottom - offset }; };
+  const textBlocks = [...source.querySelectorAll('div, span, b')].filter((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()));
+  const atoms = [...new Set([...source.querySelectorAll(FLOW_ATOMS), ...textBlocks])];
+  const marked = [...source.querySelectorAll('[data-pdf-atom], [data-pdf-keep-together="true"], tr, li, p')];
+  const measure = () => {
+    const limit = pageHeight - insets.top - insets.bottom;
+    const ranges = atoms.map(box);
+    source.querySelectorAll('[data-pdf-keep-next], [data-pdf-section-heading="true"]').forEach((node) => {
+      const own = box(node);
+      const next = marked.map(box).filter((range) => range.top >= own.bottom - 1).sort((a, b) => a.top - b.top)[0];
+      // When the block after a heading is not a marked card, keep its first lines with the heading.
+      if (next) ranges.push({ top: own.top, bottom: next.top - own.bottom > 45 ? own.bottom + 45 : next.bottom });
+    });
+    return ranges.filter((range) => range.bottom - range.top > 0.5 && range.bottom - range.top <= limit);
+  };
+  // Captured text can sit a few pixels lower than on screen, so keep a small margin at the page foot.
+  const breakBefore = (ranges, start, limit) => {
+    let y = limit;
+    for (let guard = 0; guard < 400; guard += 1) {
+      const crossing = ranges.filter((range) => range.top < y - 0.5 && range.bottom > (y === limit ? y - 4 : y + 0.5) && range.top > start + 4);
+      if (!crossing.length) return y;
+      y = Math.min(...crossing.map((range) => range.top));
+    }
+    return y;
+  };
+
+  const flowing = Boolean(source.querySelector('[data-pdf-flow="true"]'));
+  // The older designs have no gap markers: their stacked cards share the space instead.
+  const gapNodes = () => (flowing ? [...source.querySelectorAll('[data-pdf-gap]')]
+    : [...source.querySelectorAll('[data-pdf-keep-together="true"], [data-pdf-atom], [data-pdf-section-heading="true"]')].filter((node) => !node.classList.contains('a4-page') && !node.parentElement.closest('[data-pdf-keep-together="true"], [data-pdf-atom]') && !['row', 'row-reverse'].includes(window.getComputedStyle(node.parentElement).display === 'flex' ? window.getComputedStyle(node.parentElement).flexDirection : '') && window.getComputedStyle(node.parentElement).display !== 'grid'));
+
+  const pages = [];
+  let start = 0;
+  let total = source.scrollHeight;
+  const filler = source.querySelector('[data-pdf-fill]');
+  while (start < total - 1 && pages.length < 80) {
+    const inset = pages.length ? insets.top : 0;
+    // The closing panel bleeds to the edge, so the final page needs no footer strip.
+    if (total - start <= pageHeight - inset + 0.5) {
+      const spare = pageHeight - inset - (total - start);
+      const fillHeight = filler ? filler.getBoundingClientRect().height : 0;
+      if (filler && spare > 0) {
+        filler.dataset.flowHeight = filler.style.minHeight;
+        filler.style.minHeight = `${fillHeight + spare}px`;
+        total = source.scrollHeight;
+      }
+      pages.push({ start, end: Math.min(total, start + pageHeight - inset), inset, blank: spare, panel: fillHeight + (filler ? spare : 0) });
+      break;
+    }
+    const limit = start + pageHeight - inset - insets.bottom;
+    let end = breakBefore(measure(), start, Math.min(limit, total));
+    const spare = limit - end;
+    // The cover photo takes up what is left on the first page.
+    if (!pages.length && cover && spare > 24) {
+      cover.style.minHeight = `${cover.getBoundingClientRect().height + Math.min(spare - 14, 170)}px`;
+      total = source.scrollHeight;
+      end = breakBefore(measure(), start, limit);
+    } else if (spare > 3) {
+      const gaps = gapNodes().filter((node) => { const range = box(node); return range.top > start + 6 && range.bottom <= end + 1; });
+      const add = gaps.length ? Math.max(0, Math.min((spare - 8) / gaps.length, flowing ? 20 : 32)) : 0;
+      if (add > 0.3) {
+        gaps.forEach((node) => {
+          const style = window.getComputedStyle(node);
+          node.dataset.flowMargin = node.style.marginTop; node.dataset.flowPadding = node.style.paddingBottom;
+          // Timeline blocks grow inside, so the line that joins them stays unbroken.
+          if (node.dataset.pdfGap === 'pad') node.style.paddingBottom = `${parseFloat(style.paddingBottom) + add}px`;
+          else node.style.marginTop = `${parseFloat(style.marginTop) + add}px`;
+        });
+        end = breakBefore(measure(), start, start + pageHeight - inset - insets.bottom);
+        total = source.scrollHeight;
+      }
+    }
+    pages.push({ start, end, inset, blank: limit - end });
+    start = end;
+  }
+  return pages;
+};
+
+const renderFlowPages = async (source, host, options) => {
+  const margin = Math.max(0, Number(options.margin || 0));
+  const settings = source.querySelector('[data-pdf-flow="true"]') || host;
+  const elastic = Boolean(source.querySelector('[data-pdf-flow="true"]'));
+  const color = settings.dataset.pdfPageColor || '#ffffff';
+  const geometry = (width) => { const px = width / (210 - margin * 2); return { px, height: 297 * px, insets: { top: FLOW_TOP_MM * px, bottom: FLOW_BOTTOM_MM * px } }; };
+  const plan = (width, growth = 0) => { const { height, insets } = geometry(width); return planFlowPages(source, width, height, insets, growth); };
+
+  source.querySelectorAll('.a4-page').forEach((sheet) => { sheet.style.borderBottom = '0'; });
+  // A broken picture link must not leave an empty box in a customer document.
+  source.querySelectorAll('img').forEach((image) => { if (image.complete && !image.naturalWidth) image.src = fallbackPhoto; });
+  await Promise.all([...source.querySelectorAll('img')].map((image) => image.decode?.().catch(() => undefined)));
+
+  // Try slightly different text scales and keep the one whose last page is best filled.
+  let width = 595;
+  let growth = 0;
+  if (elastic) {
+    const candidates = [595, 580, 610, 625, 640, 655, 670].flatMap((candidate) => [0, 70, 140, 210].map((extra) => [candidate, extra]));
+    const scored = candidates.map(([candidate, extra]) => {
+      const pages = plan(candidate, extra); const last = pages[pages.length - 1]; const { height } = geometry(candidate);
+      const wasted = pages.slice(0, -1).reduce((sum, page) => sum + Math.max(0, page.blank / height - 0.04), 0);
+      return { candidate, extra, score: Math.max(0, (last.panel || 0) / height - 0.42) * 3 + wasted * 2 + pages.length * 0.12 + Math.abs(candidate - 595) / 900 + extra / 1800 };
+    });
+    const best = scored.sort((a, b) => a.score - b.score)[0];
+    width = best.candidate; growth = best.extra;
+  }
+  let pages = plan(width, growth);
+  // A closing photo that would need a page of its own is left out when the design already ends with the contact details.
+  const optional = source.querySelector('[data-pdf-optional]');
+  if (optional && pages.length > 1 && optional.getBoundingClientRect().top - source.getBoundingClientRect().top <= pages[pages.length - 1].start + 20) {
+    optional.remove();
+    pages = plan(width, growth);
+  }
+  const { px, height, insets } = geometry(width);
+  // 300 dpi print quality (it was 144, which looked blurred when zoomed). Very long
+  // documents step down a little to stay inside the browser's canvas limits.
+  const scale = Math.min((2480 / 210) * (210 - margin * 2) / width, 32000 / source.scrollHeight);
+  const captured = await html2canvas(source, { scale, useCORS: true, backgroundColor: color, logging: false, onclone: inlineLoadedStyles, windowWidth: source.scrollWidth });
+  const ratio = captured.width / width;
+  const pageWidth = Math.round(210 * px * ratio);
+  const pageHeight = Math.round(height * ratio);
+  const draw = (quality) => pages.map((page, index) => {
+    const sheet = document.createElement('canvas');
+    sheet.width = pageWidth; sheet.height = pageHeight;
+    const context = sheet.getContext('2d');
+    context.fillStyle = color; context.fillRect(0, 0, pageWidth, pageHeight);
+    const from = Math.round(page.start * ratio);
+    const slice = Math.min(captured.height - from, Math.round((page.end - (index === pages.length - 1 ? 0 : 1.2)) * ratio) - from);
+    if (slice > 0) context.drawImage(captured, 0, from, captured.width, slice, Math.round(margin * px * ratio), Math.round(page.inset * ratio), captured.width, slice);
+    const isLast = index === pages.length - 1;
+    if (pages.length > 1 && !(isLast && source.querySelector('[data-pdf-fill]'))) {
+      context.fillStyle = settings.dataset.pdfFooterColor || '#64748b';
+      context.font = `600 ${Math.round(7.6 * ratio)}px Inter, sans-serif`;
+      const y = pageHeight - Math.round(insets.bottom * ratio * 0.38);
+      const side = Math.round(24 * ratio);
+      context.textAlign = 'left'; context.fillText(settings.dataset.pdfFooter || '', side, y, pageWidth * 0.7);
+      context.textAlign = 'right'; context.fillText(`${index + 1} / ${pages.length}`, pageWidth - side, y);
+    }
+    return { image: sheet.toDataURL('image/jpeg', quality), x: 0, width: 210, height: 297 };
+  });
+  // WhatsApp accepts attachments up to 5 MB, so long quotations are compressed a little more. The resolution stays the same.
+  let sheets;
+  for (const quality of [0.92, 0.84, 0.74, 0.62]) {
+    sheets = draw(quality);
+    if (sheets.reduce((total, sheet) => total + sheet.image.length * 0.75, 0) < 4.7 * 1024 * 1024) break;
+  }
+  return sheets;
+};
+
 const renderPdfPagesFromElement = async (element, prepareSource, options = {}) => {
   const source = element?.cloneNode(true);
   if (!source) throw new Error('Document content is not ready yet.');
@@ -254,7 +438,7 @@ const renderPdfPagesFromElement = async (element, prepareSource, options = {}) =
     .voucher-page .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(1rem * var(--voucher-card-spacing-scale)) !important; }
     .voucher-page .itinerary-day > .flex, .voucher-page .itinerary-day article { padding: calc(.75rem * var(--voucher-card-padding-scale)) !important; }
     .civ-timeline-wrapper { padding-top: calc(5mm * var(--voucher-card-spacing-scale)) !important; padding-bottom: calc(5mm * var(--voucher-card-spacing-scale)) !important; }
-    .civ-timeline-item { margin-bottom: calc(6mm * var(--voucher-card-spacing-scale)) !important; }
+    .civ-timeline-item { margin-bottom: calc(2mm * var(--voucher-card-spacing-scale)) !important; }
     .civ-day-service { padding: calc(5px * var(--voucher-card-padding-scale)) calc(6px * var(--voucher-card-padding-scale)) !important; }
     .tiv-body { padding: calc(16px * var(--voucher-card-padding-scale)) !important; }
     .tiv-card { padding: calc(12px * var(--voucher-card-padding-scale)) !important; }
@@ -278,11 +462,16 @@ const renderPdfPagesFromElement = async (element, prepareSource, options = {}) =
     ]);
     if (document.fonts?.ready) await document.fonts.ready;
 
+    const flowHost = source.querySelector('[data-pdf-flow-host="true"]');
+    if (flowHost) return { pages: await renderFlowPages(source, flowHost, options), margin: 0, topMargin: 0 };
+
     const canvas = await html2canvas(source, {
-      scale: 2,
+      // 300 dpi on A4, less for very long documents so the canvas stays within browser limits.
+      scale: Math.min(Math.max(2, 2480 / Math.max(1, source.scrollWidth)), 32000 / Math.max(1, source.scrollHeight)),
       useCORS: true,
       backgroundColor,
       logging: false,
+      onclone: inlineLoadedStyles,
       windowWidth: source.scrollWidth,
     });
     const printWidth = 210 - (margin * 2);
@@ -295,7 +484,9 @@ const renderPdfPagesFromElement = async (element, prepareSource, options = {}) =
     const pageFillPercent = clamp(options.pageFillPercent, 60, 100 - footerGapPercent, 100 - footerGapPercent);
     let sourceY = 0;
     const pages = [];
-    while (sourceY < canvas.height) {
+    // A leftover of about a millimetre is only rounding, not content: it must not become an empty page.
+    const contentEnd = canvas.height - Math.ceil(pageHeightPx * 0.004);
+    while (sourceY < contentEnd) {
       if (options.singlePage && pages.length >= 1) break;
       const maximumSliceEnd = Math.min(sourceY + pageHeightPx, canvas.height);
       const minimumSliceHeight = Math.max(8, Math.floor(pageHeightPx * 0.015));
@@ -324,7 +515,7 @@ const renderPdfPagesFromElement = async (element, prepareSource, options = {}) =
       const outputScale = contentScale;
       const naturalPageHeight = ((sliceHeight * printWidth) / canvas.width) * outputScale;
       const printableHeight = 297 - topMargin;
-      const hasFollowingContent = protectedStart < canvas.height;
+      const hasFollowingContent = protectedStart < contentEnd;
       // When a completed non-final page already occupies most of the sheet,
       // expand it vertically so the footer gap is no larger than 10%. This
       // uses the space that would otherwise be an empty white block, without
@@ -338,7 +529,7 @@ const renderPdfPagesFromElement = async (element, prepareSource, options = {}) =
       slice.height = sliceHeight;
       slice.getContext('2d').drawImage(canvas, 0, sourceY, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
       pages.push({
-        image: slice.toDataURL('image/jpeg', 0.98),
+        image: slice.toDataURL('image/jpeg', 0.92),
         x: margin + ((printWidth - (printWidth * outputScale)) / 2),
         width: printWidth * outputScale,
         height: naturalPageHeight * verticalFillScale,

@@ -17,6 +17,7 @@ import { hasVoucherTermText, hasVoucherTerms as hasSelectedVoucherTerms } from '
 import ModernJourneyVoucher from '../Documents/ModernJourneyVoucher';
 import TravelItineraryVoucher from '../Documents/TravelItineraryVoucher';
 import ConfirmationItineraryVoucher from '../Documents/ConfirmationItineraryVoucher';
+import { DesignVoucher, DesignVoucherPreview, voucherDesign } from '../Documents/vouchers';
 import { keepSourceVehicleSelection, sortVoucherFlights, sortVoucherRows, voucherVehicleLabel } from '../../lib/voucherPresentation';
 
 const VOUCHER_SECTIONS = [
@@ -47,7 +48,7 @@ const VOUCHER_LAYOUT_LIVE_CSS = `
   .voucher-page .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(1rem * var(--voucher-card-spacing-scale)) !important; }
   .voucher-page .itinerary-day > .flex, .voucher-page .itinerary-day article { padding: calc(.75rem * var(--voucher-card-padding-scale)) !important; }
   .civ-timeline-wrapper { padding-top: calc(5mm * var(--voucher-card-spacing-scale)) !important; padding-bottom: calc(5mm * var(--voucher-card-spacing-scale)) !important; }
-  .civ-timeline-item { margin-bottom: calc(6mm * var(--voucher-card-spacing-scale)) !important; }
+  .civ-timeline-item { margin-bottom: calc(2mm * var(--voucher-card-spacing-scale)) !important; }
   .civ-day-service { padding: calc(5px * var(--voucher-card-padding-scale)) calc(6px * var(--voucher-card-padding-scale)) !important; }
   .tiv-body { padding: calc(16px * var(--voucher-card-padding-scale)) !important; }
   .tiv-card { padding: calc(12px * var(--voucher-card-padding-scale)) !important; }
@@ -532,7 +533,7 @@ export default function VoucherPreview() {
       if (selected) {
         setActiveTemplateId(selected.id);
         // Editorial layouts have their own configuration schema.
-        const isEditorial = ['modern-journey', 'travel-itinerary', 'confirmation-itinerary'].includes(selected.config?._templateType);
+        const isEditorial = ['modern-journey', 'travel-itinerary', 'confirmation-itinerary'].includes(selected.config?._templateType) || Boolean(voucherDesign(selected.config?._templateType));
         setTemplate(isEditorial ? mergeVoucherSettings() : mergeVoucherSettings(selected.config));
       }
     }).catch((error) => toast.error(error.message || 'Unable to load voucher templates.'));
@@ -782,7 +783,7 @@ export default function VoucherPreview() {
         printRef.current,
         voucherPdfFilename(booking, { ...voucher, voucherType }),
         prepareVoucherPrintSource,
-        { ...pdfLayoutOptionsFromConfig(activeTemplate), backgroundColor: activeTemplate?.theme === 'luxury' ? '#111111' : '#ffffff' },
+        { ...pdfLayoutOptionsFromConfig(activeTemplate), ...(voucherDesign(selectedTemplate?.config?._templateType) ? { margin: 0 } : {}), backgroundColor: activeTemplate?.theme === 'luxury' ? '#111111' : '#ffffff' },
       );
       toast.success('Voucher PDF downloaded.');
     } catch (error) {
@@ -799,7 +800,7 @@ export default function VoucherPreview() {
         printRef.current,
         voucherPdfFilename(booking, { ...voucher, voucherType }),
         prepareVoucherPrintSource,
-        { ...pdfLayoutOptionsFromConfig(activeTemplate), backgroundColor: activeTemplate?.theme === 'luxury' ? '#111111' : '#ffffff' },
+        { ...pdfLayoutOptionsFromConfig(activeTemplate), ...(voucherDesign(selectedTemplate?.config?._templateType) ? { margin: 0 } : {}), backgroundColor: activeTemplate?.theme === 'luxury' ? '#111111' : '#ffffff' },
       );
       toast.success('Chrome print dialog opened.');
     } catch (error) {
@@ -812,7 +813,9 @@ export default function VoucherPreview() {
   // selected editorial design must therefore also render hotel and every other
   // individual voucher scope.
   const editorialTemplateType = selectedTemplate?.config?._templateType || '';
-  const isEditorialTemplate = ['modern-journey', 'travel-itinerary', 'confirmation-itinerary'].includes(editorialTemplateType);
+  const design = voucherDesign(editorialTemplateType);
+  const hasSections = editorialTemplateType === 'confirmation-itinerary' || Boolean(design);
+  const isEditorialTemplate = ['modern-journey', 'travel-itinerary', 'confirmation-itinerary'].includes(editorialTemplateType) || Boolean(design);
   const editorialSettings = isEditorialTemplate ? { ...selectedTemplate.config, ...layoutOverrides } : null;
   const EditorialVoucher = editorialTemplateType === 'confirmation-itinerary' ? ConfirmationItineraryVoucher : editorialTemplateType === 'travel-itinerary' ? TravelItineraryVoucher : ModernJourneyVoucher;
   const confirmationSectionDefinitions = [
@@ -828,11 +831,12 @@ export default function VoucherPreview() {
     importantNotes: hasVoucherTerms,
     itinerary: rows.itinerary.length > 0,
   };
-  const availableConfirmationSections = editorialTemplateType === 'confirmation-itinerary'
+  const availableConfirmationSections = hasSections
     ? confirmationSectionDefinitions.filter(([key]) => (
       allowedSections.includes(CONFIRMATION_SECTION_TO_VOUCHER_SECTION[key])
       && confirmationSectionHasData[key]
       && editorialSettings?.sections?.[key] !== false
+      && !(design && key === 'itinerary' && settings.showDayWiseItinerary === false)
     ))
     : [];
   const confirmationSavedOrder = Array.isArray(editorialSettings?.sectionOrder) ? editorialSettings.sectionOrder : [];
@@ -840,6 +844,9 @@ export default function VoucherPreview() {
     ...confirmationSavedOrder.map((key) => availableConfirmationSections.find(([sectionKey]) => sectionKey === key)).filter(Boolean),
     ...availableConfirmationSections.filter(([key]) => !confirmationSavedOrder.includes(key)),
   ];
+  const designSections = confirmationSections.map(([key]) => key);
+  // Privacy choices made on this voucher win over the template's.
+  const designSettings = design ? { ...editorialSettings, showPassport: settings.showPassport, showDOB: settings.showDOB } : null;
   const safeConfirmationPage = Math.min(Math.max(page, 1), Math.max(confirmationSections.length, 1));
   const activeConfirmationSection = confirmationSections[safeConfirmationPage - 1]?.[0] || 'cover';
 
@@ -856,13 +863,13 @@ export default function VoucherPreview() {
             <p className="text-[10px] text-blue-600">{booking.id}</p>
             <div className="mt-3 rounded-lg bg-slate-50 px-2 py-1.5 text-[10px] font-semibold text-slate-600">{selectedTemplate?.name || 'Default voucher template'}</div>
             <select value={activeTemplateId} onChange={(event) => selectTemplate(event.target.value)} className="form-select mt-2 h-8 w-full text-xs" aria-label="Voucher template">{templates.map((item) => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? ' (Default)' : ''}</option>)}</select>
-            <div className="mt-3 px-2 py-1.5 rounded-lg text-[10px] font-semibold" style={{ background: editorialTemplateType === 'confirmation-itinerary' ? '#eff6ff' : '#eff6ff', color: editorialTemplateType === 'confirmation-itinerary' ? '#0b6f6b' : '#173B8F' }}>{editorialTemplateType === 'confirmation-itinerary' ? 'Confirmation Itinerary Voucher' : editorialTemplateType === 'travel-itinerary' ? 'Travel Itinerary Voucher' : 'Modern Journey Voucher'}</div>
+            <div className="mt-3 px-2 py-1.5 rounded-lg text-[10px] font-semibold" style={{ background: editorialTemplateType === 'confirmation-itinerary' ? '#eff6ff' : '#eff6ff', color: editorialTemplateType === 'confirmation-itinerary' ? '#0b6f6b' : '#173B8F' }}>{design ? design.about : editorialTemplateType === 'confirmation-itinerary' ? 'Confirmation Itinerary Voucher' : editorialTemplateType === 'travel-itinerary' ? 'Travel Itinerary Voucher' : 'Modern Journey Voucher'}</div>
           </div>
-          {editorialTemplateType === 'confirmation-itinerary' && <nav className="flex-1 overflow-y-auto p-2 border-b border-slate-100">
+          {hasSections && <nav className="flex-1 overflow-y-auto p-2 border-b border-slate-100">
             <div className="px-2 pt-1 pb-2 text-[10px] font-bold uppercase tracking-wide text-slate-400">Voucher sections</div>
-            {confirmationSections.map(([key, label], index) => <button key={key} onClick={() => setPage(index + 1)} className={`mb-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition ${safeConfirmationPage === index + 1 ? 'bg-orange-50 text-orange-700 ring-1 ring-orange-200' : 'text-slate-600 hover:bg-slate-50'}`}><span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] ${safeConfirmationPage === index + 1 ? 'bg-orange-500 text-white' : 'bg-slate-100 text-slate-500'}`}>{index + 1}</span>{label}</button>)}
+            {confirmationSections.map(([key, label], index) => <button key={key} onClick={() => { setPage(index + 1); if (design) document.querySelector(`#voucher-canvas [data-voucher-section="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className={`mb-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition ${safeConfirmationPage === index + 1 ? 'bg-[#e6f6f4] text-[#0b6f6b] ring-1 ring-[#bfe6e2]' : 'text-slate-600 hover:bg-slate-50'}`}><span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] ${safeConfirmationPage === index + 1 ? 'bg-[#0e8a85] text-white' : 'bg-slate-100 text-slate-500'}`}>{index + 1}</span>{label}</button>)}
           </nav>}
-          <VoucherPrintLayoutControls layout={activeTemplate} onChange={changeLayout} onSave={saveLayout} saving={savingLayout} />
+          {!design && <VoucherPrintLayoutControls layout={activeTemplate} onChange={changeLayout} onSave={saveLayout} saving={savingLayout} />}
           <div className="p-3 border-t space-y-2">
             <div className="grid grid-cols-2 gap-2"><button onClick={downloadPdf} disabled={downloadingPdf} className="btn-primary h-8 text-xs disabled:opacity-60"><Download className="w-3.5 h-3.5" /> {downloadingPdf ? 'Preparing...' : 'Download PDF'}</button><button onClick={printPdf} disabled={downloadingPdf} className="btn-secondary h-8 text-xs disabled:opacity-60"><Printer className="w-3.5 h-3.5" /> Print PDF</button></div>
             <div className="grid grid-cols-2 gap-2">
@@ -872,14 +879,14 @@ export default function VoucherPreview() {
           </div>
         </aside>
         <main className="flex-1 overflow-auto p-6 bg-slate-100">
-          <div className="mx-auto" style={{ width: 'fit-content', ...voucherPreviewCanvasStyle(activeTemplate) }}>
-            {editorialTemplateType === 'confirmation-itinerary'
+          <div id="voucher-canvas" className="mx-auto" style={{ width: 'fit-content', ...voucherPreviewCanvasStyle(activeTemplate), ...(design ? { padding: 0, boxShadow: '0 4px 20px rgba(0,0,0,.12)' } : {}) }}>
+            {design ? <DesignVoucherPreview type={design.type} settings={designSettings} booking={booking} voucher={renderVoucher} brand={brand} data={rows} only={designSections} /> : editorialTemplateType === 'confirmation-itinerary'
               ? <ConfirmationItineraryVoucher settings={editorialSettings} booking={booking} voucher={renderVoucher} brand={brand} data={rows} destinations={masters.destinations} sectionKey={activeConfirmationSection} />
               : <EditorialVoucher settings={editorialSettings} booking={booking} voucher={renderVoucher} brand={brand} />}
           </div>
         </main>
-        <div ref={printRef} aria-hidden="true" style={{ position: 'fixed', left: '-9999px', width: '210mm', pointerEvents: 'none' }}>
-          {editorialTemplateType === 'confirmation-itinerary'
+        <div ref={printRef} aria-hidden="true" style={{ position: 'fixed', left: '-9999px', width: design ? 595 : '210mm', pointerEvents: 'none' }}>
+          {design ? <DesignVoucher type={design.type} settings={designSettings} booking={booking} voucher={renderVoucher} brand={brand} data={rows} only={designSections} /> : editorialTemplateType === 'confirmation-itinerary'
             ? confirmationSections.map(([key]) => <ConfirmationItineraryVoucher key={key} settings={editorialSettings} booking={booking} voucher={renderVoucher} brand={brand} data={rows} destinations={masters.destinations} sectionKey={key} />)
             : <EditorialVoucher settings={editorialSettings} booking={booking} voucher={renderVoucher} brand={brand} />}
         </div>

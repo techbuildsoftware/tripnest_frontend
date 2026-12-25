@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import PageLoader from '../../components/ui/PageLoader';
 import { createPortal } from 'react-dom';
-import {
+import { CheckCircle2,
   Plus, Search, Filter, Download, Eye, Edit3, Copy, Trash2,
   FileText, CheckCircle, Clock, AlertCircle, TrendingUp,
   Send, X, ChevronDown, ChevronUp, Printer, Mail, MessageCircle,
@@ -10,6 +11,10 @@ import {
   ChevronRight, BarChart2, Wallet, Loader2, SlidersHorizontal,
   MapPin, Phone, Globe, Plane, Hotel, Camera, Ship, Users, Bed, Tag, Luggage, Landmark,
 } from 'lucide-react';
+import useRowSelection from '../../hooks/useRowSelection';
+import { BulkDeleteBar, SelectAllCell, SelectCell } from '../../components/ui/BulkSelect';
+import ExpandText from '../../components/ui/ExpandText';
+import PageHero, { StatCard as SummaryCard, heroButton, heroPrimary } from '../../components/ui/PageHero';
 import toast from 'react-hot-toast';
 import { apiClient } from '../../lib/api';
 import { CLIENT_PAYMENT_SCOPES, bookingClientPaymentScopes, bookingInvoicePaymentState, bookingPaymentLines, normaliseClientPaymentScope } from '../../lib/bookingPayments';
@@ -1578,40 +1583,13 @@ function SectionCard({ num, title, children, className = '' }) {
 // ─── Template Card ─────────────────────────────────────────────────────────
 
 function TemplateCard({ tpl, selected, onSelect }) {
+  const on = selected === tpl.id;
   return (
-    <button
-      onClick={() => onSelect(tpl.id)}
-      className={`relative flex-shrink-0 w-44 rounded-xl border-2 overflow-hidden transition-all hover:shadow-lg hover:-translate-y-0.5 ${selected === tpl.id ? 'border-blue-500 shadow-lg shadow-blue-200/50' : 'border-slate-200'}`}
-    >
-      {/* Mini template preview */}
-      <div className={`bg-gradient-to-br ${tpl.color} p-2.5`}>
-        <div className="flex items-center justify-between mb-2">
-          <div className="text-white text-[8px] font-bold">TripNest</div>
-          <div className="bg-white/20 text-white text-[7px] font-extrabold px-1.5 py-0.5 rounded">{tpl.tag}</div>
-        </div>
-        <div className="text-white font-black text-[13px] tracking-tight">{tpl.label}</div>
-        <div className="text-white/60 text-[7px] mt-0.5">Thailand</div>
-      </div>
-      <div className="bg-white p-2 space-y-1">
-        {[40, 60, 50, 40, 55].map((w, i) => (
-          <div key={i} className="flex gap-1 items-center">
-            <div className="h-1.5 bg-slate-200 rounded-full" style={{ width: `${w}%` }} />
-            <div className="h-1.5 bg-slate-100 rounded-full flex-1" />
-          </div>
-        ))}
-        <div className="mt-2 flex justify-end">
-          <div className="h-2 bg-blue-200 rounded-full w-16" />
-        </div>
-      </div>
-      {/* Overlay selected check */}
-      {selected === tpl.id && (
-        <div className="absolute top-1.5 right-1.5">
-          <CheckCircle className="h-4 w-4 text-blue-500 bg-white rounded-full" />
-        </div>
-      )}
-      <div className="px-2 pb-2 bg-white">
-        <div className="text-[10px] font-bold text-slate-700 text-center">{tpl.name}</div>
-      </div>
+    <button type="button" onClick={() => onSelect(tpl.id)} aria-pressed={on}
+      className={`relative flex min-w-0 items-center gap-2 overflow-hidden rounded-xl border p-2 text-left transition hover:-translate-y-0.5 hover:shadow-md ${on ? 'border-[#0e8a85] bg-teal-50 ring-1 ring-[#0e8a85]' : 'border-slate-200 bg-white'}`}>
+      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${tpl.color} text-[9px] font-extrabold text-white`}>{tpl.tag}</span>
+      <span className="min-w-0 flex-1 truncate text-[11.5px] font-extrabold text-[#13234f]">{tpl.name}</span>
+      {on && <CheckCircle className="h-4 w-4 shrink-0 text-[#0e8a85]" />}
     </button>
   );
 }
@@ -1635,6 +1613,7 @@ export default function InvoicesPayments() {
   const [actionMenuPosition, setActionMenuPosition] = useState(null);
   const [actionInvoice, setActionInvoice] = useState(null);
   const [invoices, setInvoices] = useState([]);
+  const selection = useRowSelection(invoices);
   const [bookingOptions, setBookingOptions] = useState([]);
   const [agentOptions, setAgentOptions] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 25, total: 0, totalPages: 1 });
@@ -1838,22 +1817,18 @@ export default function InvoicesPayments() {
   const inputCls = "h-7 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all";
 
   return (
-    <div className="space-y-3 sm:space-y-3.5 p-3 sm:p-5 pb-8">
+    <div className="min-h-full space-y-2.5 bg-gradient-to-b from-[#eaf3f8] to-[#f6f8fc] p-3 sm:px-4 pb-8">
       {/* ── Top bar ── */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="mr-auto min-w-0">
-          <h1 className="text-[19px] font-extrabold leading-tight tracking-tight text-[#13234f]">Invoices &amp; Payments</h1>
-          <p className="text-[12px] font-medium text-slate-500">Accounts <ChevronRight className="inline h-3 w-3" /> billing ledger</p>
-        </div>
-        <div className="flex rounded-xl border border-slate-200 bg-white p-1">
+      <PageHero icon={FileText} title="Invoices & Payments" subtitle={<>Accounts · billing ledger · <b>{fmt(totalOutstanding)}</b> outstanding</>}>
+        <div className="flex rounded-xl border border-white/25 bg-white/10 p-0.5">
           {[['booking', 'Booking invoices'], ['proforma', 'Proforma']].map(([k, label]) => (
-            <button key={k} type="button" onClick={() => setActiveLedgerTab(k)} className={`rounded-lg px-3.5 py-1.5 text-xs font-bold ${activeLedgerTab === k ? 'bg-[#13234f] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>{label}</button>
+            <button key={k} type="button" onClick={() => setActiveLedgerTab(k)} className={`rounded-lg px-3.5 py-1.5 text-xs font-bold ${activeLedgerTab === k ? 'bg-white text-[#13234f] shadow-sm' : 'text-white hover:bg-white/15'}`}>{label}</button>
           ))}
         </div>
-        {activeLedgerTab === 'booking' && <button type="button" title="Filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(o => !o)} className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold ${filtersOpen ? 'border-[#0e8a85] bg-[#0e8a85]/10 text-[#0e8a85]' : 'border-slate-200 bg-white text-slate-600'}`}><Search className="h-3.5 w-3.5" /> Filters</button>}
-        <button onClick={openCreateProforma} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-[#173567] hover:border-[#0e8a85]"><Plus className="h-3.5 w-3.5" /> Proforma</button>
-        <button onClick={openCreateInvoice} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#173567] to-[#0e8a85] px-4 text-xs font-extrabold text-white shadow-sm hover:opacity-95"><Plus className="h-3.5 w-3.5" /> Booking invoice</button>
-      </div>
+        {activeLedgerTab === 'booking' && <button type="button" title="Filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(o => !o)} className={`${heroButton} ${filtersOpen ? '!bg-white/25' : ''}`}><Search className="h-3.5 w-3.5" /> Filters</button>}
+        <button onClick={openCreateProforma} className={heroButton}><Plus className="h-3.5 w-3.5" /> Proforma</button>
+        <button onClick={openCreateInvoice} className={heroPrimary}><Plus className="h-3.5 w-3.5" /> Booking invoice</button>
+      </PageHero>
 
       {activeLedgerTab === 'proforma' && (
         <div className="rounded-xl border border-blue-100 bg-white overflow-hidden">
@@ -1861,22 +1836,18 @@ export default function InvoicesPayments() {
             <div><h2 className="text-sm font-bold text-slate-800">Proforma records</h2><p className="text-[10px] text-slate-500">Separate commercial records; they do not change booking accounts or payment balances.</p></div>
             <button onClick={openCreateProforma} className="text-xs font-semibold text-blue-700 hover:text-blue-800">+ New Proforma</button>
           </div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[700px] text-xs"><thead className="bg-slate-50 text-slate-500"><tr>{['Proforma No.', 'Source', 'Customer', 'Quotation', 'Date', 'Currency', 'Amount', ''].map((label) => <th key={label} className="px-3 py-2 text-left text-[10px] font-bold uppercase tracking-wide">{label}</th>)}</tr></thead><tbody>{proformas.map((record) => <tr key={record.id} className="border-t border-slate-100 hover:bg-blue-50"><td className="px-3 py-2 font-bold text-blue-700">{record.id}</td><td className="px-3 py-2 capitalize text-slate-600">{record.source}</td><td className="px-3 py-2 font-medium text-slate-700">{record.customer}</td><td className="px-3 py-2 text-slate-600">{record.quotationNumber || 'Manual'}</td><td className="px-3 py-2 text-slate-500">{formatInvoiceDate(record.date)}</td><td className="px-3 py-2 text-slate-600">{record.currency}</td><td className="px-3 py-2 font-bold text-slate-800">{fmtAmount(record.amount, record.currency)}</td><td className="px-3 py-2"><div className="flex items-center gap-1"><button onClick={() => setPreviewInvoice(proformaInvoice(record))} className="rounded-md p-1 text-blue-700 hover:bg-blue-100" title="Preview proforma"><Eye className="h-3.5 w-3.5" /></button><button onClick={() => openEditProforma(record)} className="rounded-md p-1 text-indigo-700 hover:bg-indigo-100" title="Edit proforma"><Edit3 className="h-3.5 w-3.5" /></button><button onClick={() => deleteProforma(record)} className="rounded-md p-1 text-rose-600 hover:bg-rose-100" title="Delete proforma"><Trash2 className="h-3.5 w-3.5" /></button></div></td></tr>)}{!proformas.length && <tr><td colSpan="8" className="px-3 py-12 text-center text-xs text-slate-400">No proforma invoices have been created yet.</td></tr>}</tbody></table></div>
+          <div className="overflow-x-auto"><table data-sortable="false" className="tn-grid w-full min-w-[800px] text-xs"><thead><tr>{['Proforma No.', 'Source', 'Customer', 'Quotation', 'Date', 'Currency', 'Amount', ''].map((label) => <th key={label} className="px-3 py-2 text-left text-[10px] font-bold uppercase tracking-wide">{label}</th>)}</tr></thead><tbody>{proformas.map((record) => <tr key={record.id} className="border-t border-slate-100 hover:bg-blue-50"><td className="px-3 py-2 font-bold text-blue-700">{record.id}</td><td className="px-3 py-2 capitalize text-slate-600">{record.source}</td><td className="px-3 py-2 font-medium text-slate-700">{record.customer}</td><td className="px-3 py-2 text-slate-600">{record.quotationNumber || 'Manual'}</td><td className="px-3 py-2 text-slate-500">{formatInvoiceDate(record.date)}</td><td className="px-3 py-2 text-slate-600">{record.currency}</td><td className="px-3 py-2 font-bold text-slate-800">{fmtAmount(record.amount, record.currency)}</td><td className="px-3 py-2"><div className="flex items-center gap-1"><button onClick={() => setPreviewInvoice(proformaInvoice(record))} className="rounded-md p-1 text-blue-700 hover:bg-blue-100" title="Preview proforma"><Eye className="h-3.5 w-3.5" /></button><button onClick={() => openEditProforma(record)} className="rounded-md p-1 text-indigo-700 hover:bg-indigo-100" title="Edit proforma"><Edit3 className="h-3.5 w-3.5" /></button><button onClick={() => deleteProforma(record)} className="rounded-md p-1 text-rose-600 hover:bg-rose-100" title="Delete proforma"><Trash2 className="h-3.5 w-3.5" /></button></div></td></tr>)}{!proformas.length && <tr><td colSpan="8" className="px-3 py-12 text-center text-xs text-slate-400">No proforma invoices have been created yet.</td></tr>}</tbody></table></div>
         </div>
       )}
 
       {activeLedgerTab === 'booking' && <>
       {/* ── Ledger strip ── */}
-      <div className="grid grid-cols-2 divide-x divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white sm:grid-cols-3 sm:divide-y-0 lg:grid-cols-5">
-        {[
-          ['Total invoiced', fmt(totalInvoiced), 'text-[#13234f]', 'this month'],
-          ['Received', fmt(totalReceived), 'text-[#0e8a85]', `${totalInvoiced ? Math.round(totalReceived / totalInvoiced * 100) : 0}% of invoiced`],
-          ['Outstanding', fmt(totalOutstanding), 'text-amber-600', `${totalInvoiced ? Math.round(totalOutstanding / totalInvoiced * 100) : 0}% open`],
-          ['Overdue', fmt(totalOverdue), 'text-red-600', `${overdueCount} invoices`],
-          ['Matching', summary.invoiceCount, 'text-slate-800', 'under current filters'],
-        ].map(([label, value, tone, sub]) => (
-          <div key={label} className="px-4 py-2.5"><div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</div><div className={`text-[17px] font-black leading-tight ${tone}`}>{value}</div><div className="text-[10.5px] font-medium text-slate-400">{sub}</div></div>
-        ))}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <SummaryCard label="Total invoiced" value={fmt(totalInvoiced)} note="this month" icon={FileText} tone="navy" />
+        <SummaryCard label="Received" value={fmt(totalReceived)} note={`${totalInvoiced ? Math.round(totalReceived / totalInvoiced * 100) : 0}% of invoiced`} share={totalInvoiced ? Math.round(totalReceived / totalInvoiced * 100) : 0} icon={CheckCircle2} tone="teal" />
+        <SummaryCard label="Outstanding" value={fmt(totalOutstanding)} note={`${totalInvoiced ? Math.round(totalOutstanding / totalInvoiced * 100) : 0}% open`} share={totalInvoiced ? Math.round(totalOutstanding / totalInvoiced * 100) : 0} icon={Clock} tone="amber" />
+        <SummaryCard label="Overdue" value={fmt(totalOverdue)} note={`${overdueCount} invoices`} icon={AlertTriangle} tone="rose" active={statusFilter === 'Overdue'} onClick={() => { setStatusFilter(statusFilter === 'Overdue' ? 'All Status' : 'Overdue'); setPagination(current => ({ ...current, page: 1 })); }} />
+        <SummaryCard label="Matching" value={summary.invoiceCount} note="under current filters" icon={Search} tone="violet" />
       </div>
 
       {/* ── Filters ── */}
@@ -1913,64 +1884,50 @@ export default function InvoicesPayments() {
       </div>
 
       {/* ── Invoice Table ── */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-[0_10px_28px_-20px_rgba(19,35,79,.4)]">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-xs">
-            <thead className="bg-[#eef3f9] text-[#475b7a]">
+          <table data-sortable="false" className="tn-grid w-full min-w-[1150px]">
+            <thead>
               <tr>
-                {['', 'Invoice No.', 'Type', 'Booking ID', 'Agent / Customer', 'Guest / Group', 'Invoice Date', 'Due Date', 'Amount', 'Paid', 'Balance', 'Status', 'Action'].map((h, i) => (
-                  <th key={h} data-sort-header={h && h !== 'Action' && h !== '' ? 'true' : undefined} className={`px-3 py-2.5 text-left text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap ${i === 0 ? 'w-8' : ''} ${['Amount', 'Paid', 'Balance'].includes(h) ? 'text-right' : ''}`}>
-                    {h}
-                  </th>
+                <SelectAllCell selection={selection} disabled={!invoices.length} label="invoices" />
+                {['Invoice No.', 'Type', 'Booking ID', 'Agent / Customer', 'Guest / Group', 'Invoice date', 'Due date', 'Amount', 'Paid', 'Balance', 'Status', 'Actions'].map((h) => (
+                  <th key={h} className={['Amount', 'Paid', 'Balance', 'Actions'].includes(h) ? '!text-right' : ''}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {loading && <tr><td colSpan="13" className="py-14 text-center text-slate-400"><RefreshCw className="h-6 w-6 mx-auto mb-2 animate-spin" />Loading booking invoices…</td></tr>}
+              {loading && <tr><td colSpan="13"><PageLoader label="Loading booking invoices…" /></td></tr>}
               {!loading && invoices.map((inv) => (
                 <tr
                   key={inv.id}
-                  className="hv-row group cursor-pointer border-b border-slate-100 odd:bg-white even:bg-slate-50/50 hover:bg-[#e9f6f5] transition-colors"
+                  aria-selected={selection.isSelected(inv.id)}
+                  className={`hv-row group cursor-pointer ${selection.isSelected(inv.id) ? 'bg-teal-50' : 'bg-white'}`}
                   onClick={() => setPreviewInvoice(inv)}
                 >
-                  <td className="px-3 py-2" onClick={e => e.stopPropagation()}>
-                    <input type="checkbox" className="accent-blue-600 h-3.5 w-3.5 rounded" />
-                  </td>
-                  <td className="px-3 py-2">
-                    <span className="font-bold text-[#0e8a85] hover:underline cursor-pointer">{inv.id}</span>
-                  </td>
-                  <td className="px-3 py-2"><TypeBadge type={inv.type} /></td>
-                  <td className="px-3 py-2">
-                    {inv.bookingId !== '-' ? (
-                      <span className="font-bold text-blue-600">{inv.bookingId}</span>
-                    ) : <span className="text-slate-400">—</span>}
-                  </td>
-                  <td className="px-3 py-2 font-medium text-slate-700">{inv.agent}</td>
-                  <td className="px-3 py-2 text-slate-600">{inv.guest}</td>
-                  <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{formatInvoiceDate(inv.date)}</td>
-                  <td className={`px-3 py-2 whitespace-nowrap font-medium ${inv.status === 'Overdue' ? 'text-red-600' : 'text-slate-500'}`}>{formatInvoiceDate(inv.due)}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right font-bold tabular-nums text-[#13234f]">
-                    <span className={inv.amount < 0 ? 'text-red-700' : ''}>฿{Math.abs(inv.amount).toLocaleString()}</span>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right font-semibold tabular-nums text-[#0e8a85]">
-                    {inv.paid ? `฿${Math.abs(inv.paid).toLocaleString()}` : <span className="text-slate-400">฿0</span>}
-                  </td>
-                  <td className={`px-3 py-2 whitespace-nowrap text-right font-bold tabular-nums ${inv.balance > 0 ? 'text-red-600' : 'text-slate-400'}`}>
-                    {fmt(inv.balance)}
-                  </td>
-                  <td className="px-3 py-2"><StatusBadge status={inv.status} /></td>
-                  <td className="px-3 py-2" onClick={e => e.stopPropagation()}>
-                    <div className="flex items-center gap-1 transition-opacity">
+                  <SelectCell selection={selection} id={inv.id} />
+                  <td><span className="font-mono text-[11.5px] font-bold text-[#0e8a85] hover:underline">{inv.id}</span></td>
+                  <td><TypeBadge type={inv.type} /></td>
+                  <td>{inv.bookingId !== '-' ? <span className="font-mono text-[11.5px] font-bold text-blue-600">{inv.bookingId}</span> : <span className="text-slate-300">—</span>}</td>
+                  <td><ExpandText text={inv.agent} title="Agent / customer" width={160} className="font-semibold text-slate-700" /></td>
+                  <td><ExpandText text={inv.guest} title="Guest / group" width={160} className="font-extrabold text-[#13234f]" /></td>
+                  <td className="text-slate-600">{formatInvoiceDate(inv.date)}</td>
+                  <td className={inv.status === 'Overdue' ? 'font-bold text-rose-600' : 'text-slate-600'}>{formatInvoiceDate(inv.due)}</td>
+                  <td className="!text-right font-extrabold tabular-nums text-[#13234f]"><span className={inv.amount < 0 ? 'text-red-700' : ''}>฿{Math.abs(inv.amount).toLocaleString()}</span></td>
+                  <td className="!text-right font-semibold tabular-nums text-[#0e8a85]">{inv.paid ? `฿${Math.abs(inv.paid).toLocaleString()}` : <span className="text-slate-400">฿0</span>}</td>
+                  <td className={`!text-right font-extrabold tabular-nums ${inv.balance > 0 ? 'text-rose-600' : 'text-slate-400'}`}>{fmt(inv.balance)}</td>
+                  <td><StatusBadge status={inv.status} /></td>
+                  <td onClick={e => e.stopPropagation()}>
+                    <div className="flex items-center justify-end gap-1">
                       <button
                         onClick={() => setPreviewInvoice(inv)}
-                        className="rounded-md p-1.5 text-slate-500 hover:bg-blue-100 hover:text-blue-700 transition-colors"
+                        className="grid h-7 w-7 place-items-center rounded-full bg-violet-50 text-violet-600 transition hover:bg-violet-600 hover:text-white"
                         title="Preview"
                       >
                         <Eye className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={() => setEditInvoice(inv)}
-                        className="rounded-md p-1.5 text-slate-500 hover:bg-indigo-100 hover:text-indigo-700 transition-colors"
+                        className="grid h-7 w-7 place-items-center rounded-full bg-amber-50 text-amber-600 transition hover:bg-amber-500 hover:text-white"
                         title="Edit"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
@@ -1992,7 +1949,8 @@ export default function InvoicesPayments() {
                             setOpenActionMenu(inv.id);
                             setActionInvoice(inv);
                           }}
-                          className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 transition-colors"
+                          aria-label="More actions"
+                          className="grid h-7 w-7 place-items-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-[#13234f] hover:text-white"
                         >
                           <MoreVertical className="h-3.5 w-3.5" />
                         </button>
@@ -2022,6 +1980,11 @@ export default function InvoicesPayments() {
         </div>
       </div>
 
+      <BulkDeleteBar selection={selection} one="invoice" many="invoices"
+        deleteOne={async (id) => { const record = invoices.find((item) => item.id === id); const bookingId = record?.bookingId || record?.booking?.id; if (!bookingId || bookingId === '-') throw new Error('This invoice has no linked booking.'); await apiClient.delete(`/accounts/booking-invoices/${encodeURIComponent(bookingId)}`); }}
+        note={() => 'Only the invoices are removed. The bookings and all recorded payments stay.'}
+        onDone={() => setReloadKey((key) => key + 1)} />
+
       {/* ── Invoice Templates ── */}
       <div>
         <div className="flex items-center gap-2 mb-3">
@@ -2029,7 +1992,7 @@ export default function InvoicesPayments() {
           <h2 className="text-sm font-bold text-slate-700">Invoice Templates</h2>
           <span className="text-xs text-slate-400 ml-1">— Click a template to select it for new invoices</span>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           {TEMPLATES.map(tpl => (
             <TemplateCard key={tpl.id} tpl={tpl} selected={selectedTemplate} onSelect={setSelectedTemplate} />
           ))}
